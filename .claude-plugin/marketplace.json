@@ -1,0 +1,20 @@
+{
+  "name": "cunkoncode",
+  "owner": {
+    "name": "cunkoncode",
+    "url": "https://github.com/cunkoncode"
+  },
+  "metadata": {
+    "description": "Hand-run skills, agents, and playbooks for DevSecOps practice."
+  },
+  "plugins": [
+    {
+      "name": "cunk",
+      "source": "./",
+      "description": "Hand-run skills, agents, and playbooks for DevSecOps practice: spec, threat model, acceptance tests, TDD, CI checks, and writing.",
+      "version": "0.1.0",
+      "category": "workflow",
+      "keywords": ["devsecops", "atdd", "tdd", "threat-modeling", "ci", "technical-writing"]
+    }
+  ]
+}
