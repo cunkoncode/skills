@@ -1,15 +1,17 @@
 ---
-name: interview
+name: core-interview
 description: Interviews the user in short rounds to settle the open decisions a plan depends on, each with a recommended answer and its reason. Use when a request leaves choices open that would change what gets built.
 disable-model-invocation: true
 ---
 
 Settle the decisions that change what gets built, in short rounds. Finding facts is your job; making decisions is the user's.
 
+When another skill sends you here, ask only about that skill's open decisions, then go back to that skill with the answers.
+
 ## Before the first round
 
 1. Look first: files, git, configs. For a fact that takes digging, send a sub-agent with a fresh context, and meanwhile ask only questions that don't depend on it. Never ask the user for something you could look up.
-2. If nothing is left to decide, say so in one line and stop. Don't invent a question to fill a round.
+2. If nothing is left to decide, reply with one line that says so, and stop there: no understanding list, no question, no file edits, no starting the work. When another skill sent you here, don't stop at that line: go back to that skill. Don't invent a question to fill a round.
 3. If one missing fact blocks every other question (no code where code was expected), ask only that question this round.
 
 ## Choosing questions
@@ -17,6 +19,7 @@ Settle the decisions that change what gets built, in short rounds. Finding facts
 - Ask only when a different answer would change the next step or the design.
 - At most 3 questions a round, most consequential first: past that, users stop reading and answer "yes" to all.
 - A question that depends on another open question waits for a later round.
+- For a large request, end the first round with a short sketch of what would be built, and what would not, if the user accepts every recommendation. The user then knows what "yes" approves. The sketch only sums up the recommendations and `[Assume]` items already listed in this round; it adds no new decision.
 - Anything else you would decide on the user's behalf becomes an assumption, marked `[Assume]`. An assumption is a decision the user may care about and that is cheap to change later. Not assumptions: a decision that depends on an open question (it waits for a later round), and a step any sound implementation takes anyway (leave it out).
 
 ## Writing a question
@@ -73,20 +76,6 @@ client ──▶ nginx ──▶ Express /api/v1/* ──▶ handlers
 | b. IP only | one counter; a whole office behind one NAT shares a limit |
 
 ➡️ a, because your docs sell per-key quotas.
-</example>
-
-<example>
-Request: "this repo uses some framework I forget; add login", in an empty folder.
-
-**Understanding so far**
-- This folder is empty and is not a git repo.
-- You want login added to an app that already exists.
-
-**Q1. Where is the code?** I can't read the framework without it.
-- a. The repo lives elsewhere: give me the path, or copy it here, and I'll read the framework, database and any existing auth myself.
-- b. This is a new project with no code yet: we pick a framework first.
-
-➡️ a, because you said "this repo".
 </example>
 
 <example>

@@ -10,6 +10,9 @@
   "repository": "https://github.com/cunkoncode/skills",
   "keywords": ["devsecops", "atdd", "tdd", "threat-modeling", "ci", "technical-writing"],
   "skills": [
-    "./skills/interview"
+    "./skills/core-blast-radius",
+    "./skills/core-interview",
+    "./skills/core-technical-writing",
+    "./skills/core-unslop-writing"
   ]
 }
