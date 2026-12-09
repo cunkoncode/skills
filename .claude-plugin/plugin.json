@@ -13,6 +13,8 @@
     "./skills/core-blast-radius",
     "./skills/core-interview",
     "./skills/core-technical-writing",
-    "./skills/core-unslop-writing"
+    "./skills/core-unslop-writing",
+    "./skills/mock-prototype",
+    "./skills/mock-ui"
   ]
 }
