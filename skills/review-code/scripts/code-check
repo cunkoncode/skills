@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Collect code facts with real tools for C#, Go and C. Prints a short summary, writes details to JSON.
+
+Usage: code-check <repo> [--path FOLDER] [--show KIND] [--only csharp,go,c] [--out DIR]
+
+  --path FOLDER  report only files under this folder (the whole repo is still analysed, so references stay correct)
+  --show KIND    print the rows of one kind: long, deep, docs, async, fields, types, dead, deps (C#), lint (Go, C)
+
+Nothing is written into the repo, nothing from the repo is executed, and no package is downloaded.
+"""
+import argparse, collections, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent
+SKIP = {'.git', 'bin', 'obj', 'node_modules', 'vendor', 'Migrations', 'third_party', 'build'}
+
+
+def find(repo, *suffixes):
+    for dp, dirs, names in os.walk(repo):
+        dirs[:] = [d for d in dirs if d not in SKIP and not d.startswith('.')]
+        for n in names:
+            if n.endswith(suffixes):
+                yield Path(dp) / n
+
+
+PATH = ''   # --path: report only files under this folder
+SHOW = ''   # --show: kind of rows to print
+LIMIT = 150
+
+
+def inside(file):
+    return not PATH or file == PATH or file.startswith(PATH + '/')
+
+
+def rows(items):
+    out = [f'{len(items)} rows' + (f', first {LIMIT} shown: narrow with --path' if len(items) > LIMIT else '')]
+    return out + items[:LIMIT]
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
+
+
+def top(rows, key, n=5):
+    return sorted(rows, key=key)[:n]
+
+
+# ---------------------------------------------------------------- C#
+def csharp(repo, out):
+    if not shutil.which('dotnet'):
+        return {'status': 'skipped', 'reason': 'dotnet SDK not found'}
+    sdks = [line.split(' [') for line in run(['dotnet', '--list-sdks']).stdout.split('\n') if ' [' in line]
+    if not sdks:
+        return {'status': 'skipped', 'reason': 'no .NET SDK installed'}
+    version, base = sdks[-1][0], sdks[-1][1].rstrip(']')
+    roslyn = f'{base}/{version}/Roslyn/bincore'
+    src = [KIT / 'csharp/Program.cs', KIT / 'csharp/CodeFacts.csproj']
+    digest = hashlib.sha256(b''.join(p.read_bytes() for p in src) + version.encode()).hexdigest()[:12]
+    cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'cunk-code-check' / f'csharp-{digest}'
+    dll = cache / 'out' / 'CodeFacts.dll'
+    if not dll.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        for p in src:
+            shutil.copy(p, cache / p.name)
+        r = run(['dotnet', 'build', str(cache / 'CodeFacts.csproj'), '-c', 'Release', '-o', str(cache / 'out'), '--nologo', '-v', 'q',
+                 f'-p:RoslynDir={roslyn}', f'-p:SdkMajor={version.split(".")[0]}'], cwd=cache)
+        if r.returncode:
+            return {'status': 'failed', 'reason': (r.stdout + r.stderr)[-600:]}
+    detail = out / 'csharp.json'
+    r = run(['dotnet', str(dll), str(repo), str(detail)], cwd=out)
+    if r.returncode:
+        return {'status': 'failed', 'reason': r.stderr[-600:]}
+    f = json.loads(detail.read_text())
+    for key in ('methods', 'undocumented', 'asyncWithoutSuffix', 'privateFieldsWithoutUnderscore', 'filesWithSeveralTypes', 'noReferenceInSource'):
+        f[key] = [x for x in f[key] if inside(x['file'])]
+    for d in f['areaDependencies']:
+        d['files'] = [x for x in d['files'] if inside(x['file'])]
+    f['areaDependencies'] = [d for d in f['areaDependencies'] if d['files']]
+    if SHOW:
+        at = lambda x: f"{x['file']}:{x['line']}"
+        kinds = {
+            'long': [f"{at(m)} {m['name']} {m['lines']}" for m in sorted(f['methods'], key=lambda m: -m['lines']) if m['lines'] > 40],
+            'deep': [f"{at(m)} {m['name']} {m['nesting']}" for m in f['methods'] if m['nesting'] > 3],
+            'docs': [f"{k} {v}" for k, v in collections.Counter(x['file'] for x in f['undocumented']).most_common()],
+            'async': [f"{at(x)} {x['name']}" for x in f['asyncWithoutSuffix']],
+            'fields': [f"{at(x)} {x['name']}" for x in f['privateFieldsWithoutUnderscore']],
+            'types': [f"{x['file']} {', '.join(x['types'])}" for x in f['filesWithSeveralTypes']],
+            'dead': [f"{at(x)} {x['name']}" for x in f['noReferenceInSource']],
+            'deps': [f"{d['from']}->{d['to']} {at(x)}" for d in f['areaDependencies'] for x in d['files']],
+        }
+        wanted = [k for k in SHOW.split(',') if k in kinds]
+        if not wanted:
+            return {'status': 'skipped', 'reason': f'--show {SHOW}: C# kinds are {", ".join(kinds)}'}
+        shown = [line for k in wanted for line in [f'-- {k}', *rows(kinds[k])]]
+        return {'status': 'ok', 'tool': 'Roslyn, ' + SHOW, 'summary': shown, 'details': str(detail)}
+    long_ = [m for m in f['methods'] if m['lines'] > 40]
+    deep = [m for m in f['methods'] if m['nesting'] > 3]
+    lines = [f"{f['files']} files analysed, {len(f['methods'])} methods" + (f' under {PATH}' if PATH else '')]
+    lines.append(f"over 40 lines of code: {len(long_)}" + ''.join(f"\n    {m['file']}:{m['line']} {m['name']} {m['lines']}" for m in top(long_, lambda m: -m['lines'])))
+    lines.append(f"nesting deeper than 3: {len(deep)}")
+    for key, label in [('undocumented', 'public declarations without ///'), ('asyncWithoutSuffix', 'async methods without Async suffix'),
+                       ('privateFieldsWithoutUnderscore', 'private fields without _'), ('filesWithSeveralTypes', 'files with several types')]:
+        lines.append(f"{label}: {len(f[key])} in {len({x['file'] for x in f[key]})} files")
+    by_type = collections.Counter(x['name'].split('.')[0] for x in f['noReferenceInSource'])
+    lines.append(f"methods with no reference in source (candidates for dead code): {len(f['noReferenceInSource'])}"
+                 + (': ' + ', '.join(f'{k} {v}' for k, v in by_type.most_common(6)) if by_type else ''))
+    lines.append('folder dependencies: ' + ', '.join(f"{d['from']}->{d['to']} {len(d['files'])}" for d in f['areaDependencies']))
+    return {'status': 'ok', 'tool': 'Roslyn (source only, not built)', 'summary': lines, 'details': str(detail)}
+
+
+# ---------------------------------------------------------------- Go
+def golang(repo, out):
+    if not shutil.which('golangci-lint'):
+        return {'status': 'skipped', 'reason': 'golangci-lint not found'}
+    modules = [p.parent for p in find(repo, 'go.mod')]
+    if not modules:
+        return {'status': 'skipped', 'reason': 'no go.mod'}
+    env = dict(os.environ, GOPROXY='off', GOTOOLCHAIN='local', GOFLAGS='-mod=readonly')
+    issues, failed = [], []
+    for i, mod in enumerate(modules):
+        report = out / f'go-{i}.json'
+        r = run(['golangci-lint', 'run', '--config', str(KIT / 'golangci.yml'), '--output.json.path', str(report),
+                 '--path-mode', 'abs', './...'], cwd=mod, env=env)
+        if not report.exists() or r.returncode not in (0, 1):
+            failed.append(f'{mod.relative_to(repo) or "."}: {(r.stderr or r.stdout).strip()[-300:]}')
+            continue
+        for x in json.loads(report.read_text()).get('Issues') or []:
+            issues.append({'file': os.path.relpath(x['Pos']['Filename'], repo), 'line': x['Pos']['Line'], 'linter': x['FromLinter'], 'text': x['Text']})
+    if failed and not issues:
+        return {'status': 'failed', 'reason': '; '.join(failed) + ' (modules are not downloaded; run `go mod download` first if allowed)'}
+    return finish('golangci-lint', issues, failed, out / 'go.json')
+
+
+# ---------------------------------------------------------------- C
+def c_lang(repo, out):
+    if not shutil.which('gcc'):
+        return {'status': 'skipped', 'reason': 'gcc not found'}
+    sources = list(find(repo, '.c'))
+    includes = sorted({str(p.parent) for p in find(repo, '.h')})
+    flags_for = {}
+    for db in find(repo, 'compile_commands.json'):
+        for e in json.loads(db.read_text()):
+            words = e.get('arguments') or e.get('command', '').split()
+            keep = []
+            for j, w in enumerate(words):  # only preprocessor and language flags: never -fplugin, -B, -wrapper
+                if re.match(r'^(-I|-D|-U|-std=).+', w):
+                    keep.append(w)
+                elif w in ('-I', '-D', '-U', '-isystem', '-include') and j + 1 < len(words):
+                    keep += [w, words[j + 1]]
+            flags_for[str(Path(e['directory'], e['file']).resolve())] = (keep, e['directory'])
+    issues, failed, seen = [], [], set()
+    for src in sources:
+        keep, cwd = flags_for.get(str(src.resolve()), ([f'-I{d}' for d in includes], str(out)))
+        r = run(['gcc', '-c', '-o', os.devnull, '-fanalyzer', '-Wall', '-Wextra', '-fno-diagnostics-color', *keep, str(src.resolve())], cwd=cwd)
+        for m in re.finditer(r'^(.+?):(\d+):\d+: (warning|error|fatal error): (.*?)(?: \[(-W[^\]]+)\])?$', r.stderr, re.M):
+            path, line, level, text, flag = m.groups()
+            path = os.path.relpath(os.path.join(cwd, path), repo)
+            if level != 'warning':
+                failed.append(f'{path}:{line} {text}')
+            elif (path, line, flag) not in seen:
+                seen.add((path, line, flag))
+                issues.append({'file': path, 'line': int(line), 'linter': flag or 'gcc', 'text': text})
+    result = finish('gcc -fanalyzer -Wall -Wextra', issues, failed[:10], out / 'c.json')
+    result['summary'].insert(0, f'{len(sources)} .c files; function size and complexity not measured (no tool installed for C)')
+    if not flags_for:
+        result['summary'].append('no compile_commands.json: include paths and defines are guesses')
+    return result
+
+
+def finish(tool, issues, failed, detail):
+    issues = [i for i in issues if inside(i['file'])]
+    if SHOW:
+        found = [f"{i['file']}:{i['line']} [{i['linter']}] {i['text'][:160]}" for i in issues]
+        return {'status': 'ok', 'tool': tool, 'summary': rows(found), 'details': str(detail)}
+    detail.write_text(json.dumps({'issues': issues, 'failed': failed}))
+    by = collections.Counter(i['linter'] for i in issues)
+    lines = [f'{len(issues)} warnings' + (': ' + ', '.join(f'{k} {v}' for k, v in by.most_common(10)) if by else '')]
+    first = lambda i: (0 if re.search(r'gosec|analyzer|errcheck|govet|bodyclose', i['linter']) else 1, i['file'], i['line'])
+    lines += [f"    {i['file']}:{i['line']} [{i['linter']}] {i['text'][:110]}" for i in top(issues, first, 12)]
+    if failed:
+        lines.append(f'could not analyse {len(failed)} item(s): ' + failed[0][:200])
+    return {'status': 'ok', 'tool': tool, 'summary': lines, 'details': str(detail)}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('repo')
+    ap.add_argument('--out', help='folder for the detail files, outside the repo (default: a new temp folder)')
+    ap.add_argument('--only', help='comma separated: csharp,go,c')
+    ap.add_argument('--path', default='', help='report only files under this folder')
+    ap.add_argument('--show', default='', help='long, deep, docs, async, fields, types, dead, deps, lint')
+    args = ap.parse_args()
+    global PATH, SHOW
+    PATH, SHOW = args.path.strip('/').removeprefix('./'), args.show
+    repo = Path(args.repo).resolve()
+    out = Path(args.out).resolve() if args.out else Path(tempfile.mkdtemp(prefix='code-check-'))
+    if out == repo or repo in out.parents:
+        sys.exit('code-check: --out must be outside the repo')
+    out.mkdir(parents=True, exist_ok=True)
+    langs = {'csharp': ('.cs', csharp), 'go': ('.go', golang), 'c': ('.c', c_lang)}
+    wanted = args.only.split(',') if args.only else [k for k, (s, _) in langs.items() if next(find(repo, s), None)]
+    if not wanted:
+        print('code-check: no C#, Go or C source found')
+    for name in wanted:
+        r = langs[name][1](repo, out)
+        if r['status'] != 'ok':
+            print(f"== {name}: {r['status']}: {r['reason']}")
+            continue
+        print(f"== {name}: {r['tool']}")
+        print('\n'.join('  ' + x for x in r['summary']))
+        if not SHOW:
+            print('  rows: run again with --show long|deep|docs|async|fields|types|dead|deps|lint, and --path FOLDER')
+
+
+if __name__ == '__main__':
+    main()

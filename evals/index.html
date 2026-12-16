@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cunk · eval thủ công</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+    --accent: #2f5bd3; --ok: #1f7a4d; --warn: #a15c00; --bad: #b42318;
+    --with: #eef3ff; --without: #f4f4f1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 15px; margin: 0; }
+  header .spacer { flex: 1; }
+  header label { color: var(--muted); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 49px); }
+  nav { border-right: 1px solid var(--line); background: var(--panel); padding: 8px; overflow-y: auto; }
+  nav button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 10px; border-radius: 6px; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+  nav button:hover { background: var(--bg); }
+  nav button.active { background: var(--with); color: var(--accent); font-weight: 600; }
+  nav .count { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; font-size: 12px; }
+  main { padding: 20px 28px 60px; max-width: 1400px; }
+  .skill-head h2 { margin: 0 0 4px; font-size: 20px; }
+  .skill-head p { margin: 0 0 4px; color: var(--muted); }
+  .hint { color: var(--muted); font-size: 13px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .toolbar { display: flex; gap: 8px; margin: 16px 0; }
+  button.btn { border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--bad); }
+  .case { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+  .case > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; gap: 10px; align-items: center; }
+  .case > summary::-webkit-details-marker { display: none; }
+  .case > summary .title { font-weight: 600; flex: 1; }
+  .badge { font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .badge.ok { color: var(--ok); border-color: #b6dcc8; background: #eff8f3; }
+  .badge.warn { color: var(--warn); border-color: #ecd3ad; background: #fdf6ec; }
+  .badge.blue { color: var(--accent); border-color: #c7d4f5; background: var(--with); }
+  .case-body { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .form .full { grid-column: 1 / -1; }
+  .form label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .form label small { font-weight: 400; color: var(--muted); }
+  input[type=text], textarea { width: 100%; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  textarea { min-height: 80px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .row .spacer { flex: 1; }
+  .saved { color: var(--ok); font-size: 13px; }
+  .dirty { color: var(--warn); font-size: 13px; }
+  h3 { font-size: 14px; margin: 22px 0 8px; }
+  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .variant { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .variant header { position: static; padding: 8px 12px; gap: 4px 8px; font-weight: 600; flex-wrap: wrap; }
+  .variant.with header { background: var(--with); }
+  .variant.without header { background: var(--without); }
+  .variant .meta { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: auto; }
+  .output { margin: 0; padding: 12px; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; max-height: 520px; overflow: auto; flex: 1; }
+  .output.md { white-space: normal; font: inherit; }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 18px 0 8px; line-height: 1.3; }
+  .md h1 { font-size: 18px; }
+  .md h2 { font-size: 16px; }
+  .md h3, .md h4, .md h5, .md h6 { font-size: 14px; }
+  .md p, .md ul, .md ol, .md blockquote, .md table, .md pre { margin: 0 0 10px; }
+  .md ul, .md ol { padding-left: 22px; }
+  .md blockquote { padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+  .md table { border-collapse: collapse; display: block; overflow-x: auto; }
+  .md th, .md td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+  .md th { background: var(--bg); }
+  .md pre { white-space: pre; overflow-x: auto; background: var(--bg); padding: 8px 10px; border-radius: 6px; font-size: 12px; max-height: none; }
+  .md pre code { padding: 0; background: none; font-size: inherit; }
+  .md a { color: var(--accent); }
+  .files .md-file { background: var(--panel); border: 1px solid var(--line); padding: 10px 12px; border-radius: 6px; max-height: 360px; overflow: auto; margin: 6px 0 12px; }
+  .files { border-top: 1px solid var(--line); padding: 6px 12px; }
+  .files summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .files pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 8px; border-radius: 6px; font-size: 12px; max-height: 360px; overflow: auto; }
+  .files .path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-top: 8px; font-weight: 600; }
+  .review { margin-top: 12px; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; }
+  .review .choices { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .review .choices label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .empty { padding: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+  .error { color: var(--bad); padding: 20px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); flex: none; }
+  .seg button { border: 0; background: none; padding: 2px 9px; font: inherit; font-size: 12.5px; cursor: pointer; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--with); color: var(--accent); font-weight: 600; }
+  .seg button:disabled { opacity: .5; cursor: not-allowed; }
+  .refs { border-top: 1px solid var(--line); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .refs .refs-title { color: var(--muted); font-size: 12.5px; margin-right: 2px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 1px 9px; font: 12px ui-monospace, Consolas, monospace; cursor: pointer; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.on { background: var(--with); border-color: var(--accent); color: var(--accent); }
+  .chip.new::before { content: '+ '; color: var(--ok); font-weight: 700; }
+  a.fileref { color: var(--accent); text-decoration: underline dotted; cursor: pointer; }
+  aside#side { display: none; flex-direction: column; border-left: 1px solid var(--line); background: var(--panel); position: sticky; top: 49px; height: calc(100vh - 49px); min-width: 0; }
+  .layout.with-side { grid-template-columns: 240px 1fr 480px; }
+  .with-side aside#side { display: flex; }
+  .side-head { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .side-head .t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-head .t small { font-weight: 400; color: var(--muted); }
+  .side-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); max-height: 30%; overflow: auto; }
+  .side-file { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .side-file .p { flex: 1; min-width: 0; font: 12px ui-monospace, Consolas, monospace; font-weight: 600; word-break: break-all; }
+  .side-body { flex: 1; overflow: auto; padding: 12px; min-height: 0; }
+  .side-body pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12.5px ui-monospace, Consolas, monospace; }
+  @media (max-width: 900px) {
+    .layout.with-side { grid-template-columns: 1fr; }
+    aside#side { position: fixed; right: 0; top: 49px; width: min(480px, 100%); z-index: 3; box-shadow: -4px 0 16px rgba(0,0,0,.15); }
+  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); } .results, .form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>cunk · eval thủ công</h1>
+  <span class="spacer"></span>
+  <span class="seg" id="mdseg" title="Hiển thị mọi câu trả lời và file .md dạng văn bản markdown gốc hoặc đã render"><button data-m="0">Markdown gốc</button><button data-m="1">Đã render</button></span>
+  <label title="Ẩn nhãn Có skill / Không skill, đảo thứ tự theo case, hiện lại sau khi bạn chấm"><input type="checkbox" id="blind"> Chấm mù</label>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"><p class="hint">Đang tải…</p></main>
+  <aside id="side" aria-label="File được nhắc tới"></aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
+<script>
+const VERDICTS = { with: 'Có skill tốt hơn', without: 'Không skill tốt hơn', tie: 'Ngang nhau', both_bad: 'Cả hai đều kém' };
+const VARIANTS = [['with_skill', 'with', 'Có skill'], ['without_skill', 'without', 'Không skill']];
+let skills = [], current = null, data = null;
+const dirty = new Set();
+const blindBox = document.getElementById('blind');
+blindBox.checked = localStorage.getItem('cunk-blind') === '1';
+blindBox.onchange = () => { localStorage.setItem('cunk-blind', blindBox.checked ? '1' : '0'); renderAllResults(); };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Markdown comes from subagents: show raw HTML as text, and never load remote images.
+const canRender = Boolean(window.marked && window.DOMPurify);
+const mdSeg = document.getElementById('mdseg');
+let renderOn = canRender && localStorage.getItem('cunk-markdown') !== '0';
+const modeOverride = new Map(); // `${case}|${variant}` -> render on/off for one answer
+const modeOf = (id, key) => modeOverride.has(id + '|' + key) ? modeOverride.get(id + '|' + key) : renderOn;
+let sideRender = null; // the sidebar's own choice; null follows the page
+function segHtml(on, cls) {
+  return `<span class="seg ${cls || ''}"><button data-m="0" class="${on ? '' : 'on'}" title="Markdown gốc">MD</button><button data-m="1" class="${on ? 'on' : ''}" ${canRender ? '' : 'disabled'} title="Đã render">Render</button></span>`;
+}
+function paintHeaderSeg() {
+  mdSeg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', (b.dataset.m === '1') === renderOn); b.disabled = b.dataset.m === '1' && !canRender; });
+  if (!canRender) mdSeg.title = 'Không tải được thư viện markdown (cần mạng), đang xem văn bản gốc';
+}
+paintHeaderSeg();
+mdSeg.onclick = e => {
+  const b = e.target.closest('button[data-m]');
+  if (!b || b.disabled) return;
+  renderOn = b.dataset.m === '1';
+  localStorage.setItem('cunk-markdown', renderOn ? '1' : '0');
+  modeOverride.clear();
+  sideRender = null;
+  paintHeaderSeg();
+  renderAllResults();
+  renderSide();
+};
+if (canRender) {
+  marked.use({ gfm: true, renderer: {
+    html: html => esc(html),
+    image: (href, title, text) => `<a href="${esc(href)}">[ảnh: ${text || esc(href)}]</a>`,
+  } });
+  DOMPurify.addHook('afterSanitizeAttributes', n => {
+    if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
+  });
+}
+const markdown = s => DOMPurify.sanitize(marked.parse(String(s ?? '')), { FORBID_TAGS: ['img', 'style', 'form'] });
+const textEl = (s, cls, render) => render
+  ? `<div class="${cls} md">${markdown(s)}</div>`
+  : `<pre class="${cls}">${esc(s)}</pre>`;
+const isMd = path => /\.(md|markdown)$/i.test(path);
+const fileEl = (f, render) => render && isMd(f.path)
+  ? textEl(f.content.replace(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/, '```yaml\n$1\n```\n'), 'md-file', true)
+  : `<pre>${esc(f.content)}</pre>`;
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json();
+}
+const put = (file, value) => api(`/api/evals/${current}/${file}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
+const caseById = id => data.cases.find(c => c.id === id);
+const fmtTime = iso => iso ? new Date(iso).toLocaleString('vi-VN') : '';
+
+async function loadSkills() {
+  skills = await api('/api/skills');
+  renderNav();
+}
+function renderNav() {
+  document.getElementById('nav').innerHTML = skills.map(s => `
+    <button class="${s.name === current ? 'active' : ''}" data-skill="${esc(s.name)}" title="${esc(s.description)}">
+      <span>${esc(s.name)}</span>
+      <span class="count">${s.cases ? `${s.reviewed}/${s.ran}/${s.cases}` : ''}</span>
+    </button>`).join('');
+}
+document.getElementById('nav').onclick = e => {
+  const b = e.target.closest('button[data-skill]');
+  if (b) select(b.dataset.skill);
+};
+
+async function select(name) {
+  if (dirty.size && !confirm('Có case chưa lưu. Vẫn chuyển skill?')) return;
+  dirty.clear();
+  closeSide();
+  modeOverride.clear();
+  entryCache.clear();
+  current = name;
+  history.replaceState(null, '', '#' + name);
+  data = await api('/api/evals/' + name);
+  renderNav();
+  renderMain();
+}
+
+function renderMain() {
+  const m = document.getElementById('main');
+  m.innerHTML = `
+    <div class="skill-head">
+      <h2>${esc(data.skill)}</h2>
+      <p>${esc(data.description)}</p>
+      <div class="hint">Hash (file của skill + cách chạy eval) <code>${esc(data.skill_hash)}</code> · Cột bên trái: đã chấm / đã chạy / tổng số case.
+      Đánh dấu case <b>Sẵn sàng</b>, rồi nói với Claude: <code>chạy eval ${esc(data.skill)}</code>.</div>
+    </div>
+    <div class="toolbar"><button class="btn primary" id="add">+ Thêm case</button></div>
+    <div id="cases">${data.cases.length ? '' : '<div class="empty">Chưa có case nào.</div>'}</div>`;
+  document.getElementById('add').onclick = addCase;
+  const box = document.getElementById('cases');
+  data.cases.forEach(c => box.appendChild(caseEl(c, false)));
+}
+
+function caseEl(c, open) {
+  const el = document.createElement('details');
+  el.className = 'case';
+  el.id = 'case-' + c.id;
+  el.open = open;
+  el.innerHTML = `
+    <summary>
+      <span class="title">${esc(c.title || '(chưa đặt tên)')}</span>
+      <span class="status"></span>
+    </summary>
+    <div class="case-body">
+      <div class="form">
+        <div class="full"><label>Tên case</label><input type="text" name="title" value="${esc(c.title)}"></div>
+        <div class="full"><label>Yêu cầu của người dùng <small>— viết sao cho cả hai bên đều hiểu; bên có skill nhận thêm nội dung SKILL.md</small></label><textarea name="prompt">${esc(c.prompt)}</textarea></div>
+        <div><label>Ngữ cảnh trước đó <small>— đoạn chat đã chốt, câu trả lời cho câu skill có thể hỏi (tuỳ chọn)</small></label><textarea name="context">${esc(c.context)}</textarea></div>
+        <div><label>Thế nào là tốt <small>— chỉ để bạn chấm, không gửi cho subagent</small></label><textarea name="expected">${esc(c.expected)}</textarea></div>
+        <div class="full"><label>Thư mục mẫu <small>— đường dẫn tương đối từ gốc repo, được chép vào thư mục làm việc của cả hai bên (tuỳ chọn)</small></label><input type="text" name="fixture" value="${esc(c.fixture)}" placeholder="evals/${esc(current)}/fixtures/..."></div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" name="ready" ${c.ready ? 'checked' : ''}> Sẵn sàng để chạy</label>
+        <span class="state"></span>
+        <span class="spacer"></span>
+        <button class="btn danger" data-act="delete">Xoá</button>
+        <button class="btn primary" data-act="save">Lưu case</button>
+      </div>
+      <h3>Kết quả</h3>
+      <div class="result-box"></div>
+    </div>`;
+  el.querySelector('.form').addEventListener('input', () => markDirty(c.id, true));
+  el.querySelector('[name=ready]').addEventListener('change', () => markDirty(c.id, true));
+  el.querySelector('[data-act=save]').onclick = () => saveCase(c.id);
+  el.querySelector('[data-act=delete]').onclick = () => deleteCase(c.id);
+  renderResult(el, c.id);
+  renderStatus(el, c.id);
+  return el;
+}
+
+function markDirty(id, on) {
+  on ? dirty.add(id) : dirty.delete(id);
+  const s = document.querySelector(`#case-${id} .state`);
+  if (s) s.innerHTML = on ? '<span class="dirty">Chưa lưu</span>' : '<span class="saved">Đã lưu</span>';
+}
+
+function renderStatus(el, id) {
+  const c = caseById(id), res = data.results[id], rev = data.reviews[id];
+  const tags = [];
+  if (!c.ready) tags.push('<span class="badge">Nháp</span>');
+  else if (!res) tags.push('<span class="badge blue">Chờ chạy</span>');
+  if (res) tags.push(res.skill_hash === data.skill_hash ? '<span class="badge ok">Đã chạy</span>' : '<span class="badge warn">Kết quả cũ</span>');
+  if (rev && res && rev.skill_hash === res.skill_hash) tags.push(`<span class="badge ok">${esc(VERDICTS[rev.verdict] || rev.verdict)}</span>`);
+  el.querySelector('.status').innerHTML = tags.join(' ');
+}
+
+function order(id) {
+  // stable shuffle per case, so blind mode does not always put "with skill" first
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 2 ? [VARIANTS[1], VARIANTS[0]] : VARIANTS;
+}
+
+function renderResult(el, id) {
+  const box = el.querySelector('.result-box');
+  const res = data.results[id];
+  if (!res) { box.innerHTML = '<div class="empty">Chưa chạy.</div>'; return; }
+  const rev = data.reviews[id];
+  const reviewed = rev && rev.skill_hash === res.skill_hash;
+  const hide = blindBox.checked && !reviewed;
+  const cols = hide ? order(id) : VARIANTS;
+  const stale = res.skill_hash !== data.skill_hash
+    ? `<p class="badge warn">Chạy với SKILL.md <code>${esc(res.skill_hash)}</code>, bản hiện tại là <code>${esc(data.skill_hash)}</code>.</p>` : '';
+  box.innerHTML = `${stale}
+    <div class="hint">Chạy lúc ${esc(fmtTime(res.ran_at))}${res.model ? ' · model ' + esc(res.model) : ''}</div>
+    <div class="results">${cols.map(([key, cls, label], i) => variantEl(res[key], hide ? 'variant' : 'variant ' + cls, hide ? 'Bên ' + 'AB'[i] : label, id, key)).join('')}</div>
+    <div class="review">
+      <div class="choices">${(hide
+        ? [['A', 'Bên A tốt hơn'], ['B', 'Bên B tốt hơn'], ['tie', VERDICTS.tie], ['both_bad', VERDICTS.both_bad]]
+        : Object.entries(VERDICTS)).map(([v, t]) => {
+          const actual = v === 'A' ? cols[0][1] : v === 'B' ? cols[1][1] : v;
+          return `<label><input type="radio" name="verdict-${esc(id)}" value="${actual}" ${reviewed && rev.verdict === actual ? 'checked' : ''}> ${esc(t)}</label>`;
+        }).join('')}</div>
+      <textarea name="notes" placeholder="Ghi chú: skill sai ở đâu, cần sửa gì">${esc(reviewed ? rev.notes : '')}</textarea>
+      <div class="row"><span class="review-state">${reviewed ? `<span class="saved">Đã chấm lúc ${esc(fmtTime(rev.at))}</span>` : ''}</span><span class="spacer"></span><button class="btn primary" data-act="review">Lưu đánh giá</button></div>
+    </div>`;
+  box.querySelector('[data-act=review]').onclick = () => saveReview(id);
+  box.querySelectorAll('.variant[data-key]').forEach(enhance);
+}
+
+function variantEl(v, cls, label, id, key) {
+  if (!v) return `<div class="${cls}"><header>${esc(label)}</header><div class="output">Không có kết quả.</div></div>`;
+  const meta = [v.duration_ms != null ? (v.duration_ms / 1000).toFixed(0) + ' s' : '', v.tokens != null ? v.tokens.toLocaleString('vi-VN') + ' token' : ''].filter(Boolean).join(' · ');
+  return `<div class="${cls}" data-case="${esc(id)}" data-key="${esc(key)}" data-label="${esc(label)}">
+    <header>${esc(label)}<span class="meta">${esc(meta)}</span>${segHtml(modeOf(id, key), 'vseg')}</header>
+    <div class="outwrap">${textEl(v.output, 'output', modeOf(id, key))}</div>
+    <div class="refs" hidden></div>
+  </div>`;
+}
+
+// ---- Files an answer mentions: files it wrote, plus files found in the case's sample folder ----
+const entryCache = new Map(); // `${case}|${variant}` -> Promise of { entries, links }
+const refKey = p => p.replace(/^\.\//, '');
+
+function extractRefs(text) {
+  const out = new Set();
+  for (const m of String(text ?? '').matchAll(/[\w.@~\/-]+/g)) {
+    const t = m[0].replace(/[.\/-]+$/, '');
+    if (t.length < 3 || t.startsWith('//') || t.includes('..')) continue;
+    if (/(^|\/)\.[A-Za-z][\w.-]*$/.test(t) || /\w\.[A-Za-z][A-Za-z0-9]{0,7}$/.test(t)) out.add(t);
+    if (out.size >= 40) break;
+  }
+  return [...out];
+}
+
+// "src/db.js", "/tmp/app-1a2b3c/.cunk/x.md" and "x.md" all point at the file saved as ".cunk/x.md"
+function matchWritten(cand, files) {
+  const c = refKey(cand);
+  const same = files.filter(f => f.path === c);
+  if (same.length) return same[0];
+  const longer = files.filter(f => c.endsWith('/' + f.path));
+  if (longer.length) return longer.sort((a, b) => b.path.length - a.path.length)[0];
+  const shorter = files.filter(f => f.path.endsWith('/' + c));
+  return shorter.length === 1 ? shorter[0] : null;
+}
+
+function entriesFor(id, key) {
+  const ck = id + '|' + key;
+  if (!entryCache.has(ck)) entryCache.set(ck, (async () => {
+    const v = data.results[id]?.[key];
+    const written = (v?.files || []).map(f => ({ path: f.path, content: f.content, kind: 'new' }));
+    const entries = [...written], links = new Map(), unknown = [];
+    for (const cand of extractRefs(v?.output)) {
+      const hit = matchWritten(cand, written);
+      if (hit) links.set(cand, hit.path); else unknown.push(cand);
+    }
+    if (unknown.length) {
+      try {
+        const q = new URLSearchParams({ case: id });
+        unknown.forEach(u => q.append('p', refKey(u)));
+        const found = await api(`/api/evals/${current}/lookup?${q}`);
+        for (const cand of unknown) {
+          const r = found[refKey(cand)];
+          if (!r) continue;
+          if (!entries.some(e => e.path === r.path)) entries.push({ path: r.path, content: r.content, kind: 'sample' });
+          links.set(cand, r.path);
+        }
+      } catch (e) { /* older server without lookup: show only the files the answer wrote */ }
+    }
+    return { entries, links };
+  })());
+  return entryCache.get(ck);
+}
+
+function linkRefs(root, links) {
+  if (!links.size) return;
+  const re = new RegExp('(?<![\\w./-])(' + [...links.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&')).join('|') + ')(?![\\w/-])', 'g');
+  const nodes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) { re.lastIndex = 0; if (!n.parentElement.closest('a') && re.test(n.nodeValue)) nodes.push(n); }
+  for (const n of nodes) {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    n.nodeValue.replace(re, (m, _g, at) => {
+      frag.append(n.nodeValue.slice(last, at));
+      const a = document.createElement('a');
+      a.className = 'fileref';
+      a.dataset.path = links.get(m);
+      a.title = 'Mở trong cột bên phải';
+      a.textContent = m;
+      frag.append(a);
+      last = at + m.length;
+      return m;
+    });
+    frag.append(n.nodeValue.slice(last));
+    n.replaceWith(frag);
+  }
+}
+
+async function enhance(varEl) {
+  const { case: id, key } = varEl.dataset;
+  const { entries, links } = await entriesFor(id, key);
+  if (!varEl.isConnected) return;
+  const out = varEl.querySelector('.outwrap');
+  linkRefs(out, links);
+  const refs = varEl.querySelector('.refs');
+  refs.hidden = !entries.length;
+  refs.innerHTML = entries.length
+    ? `<span class="refs-title">File (${entries.length}):</span>` + entries.map(e => `<button class="chip ${e.kind === 'new' ? 'new' : ''}" data-path="${esc(e.path)}" title="${e.kind === 'new' ? 'Câu trả lời đã tạo hoặc sửa file này' : 'File có sẵn trong thư mục mẫu'}">${esc(e.path)}</button>`).join('')
+    : '';
+}
+
+// ---- The right sidebar ----
+const sideEl = document.getElementById('side');
+let side = null; // { id, key, label, path }
+function closeSide() {
+  side = null;
+  document.querySelector('.layout').classList.remove('with-side');
+  sideEl.innerHTML = '';
+}
+function openSide(varEl, path) {
+  side = { id: varEl.dataset.case, key: varEl.dataset.key, label: varEl.dataset.label, path };
+  document.querySelector('.layout').classList.add('with-side');
+  renderSide();
+}
+async function renderSide() {
+  if (!side) return;
+  const mine = side;
+  const { entries } = await entriesFor(side.id, side.key);
+  if (side !== mine) return;
+  const active = entries.find(e => e.path === side.path) || entries[0];
+  const c = caseById(side.id);
+  const render = sideRender ?? renderOn;
+  sideEl.innerHTML = `
+    <div class="side-head"><div class="t">${esc(side.label)} <small>· ${esc(c?.title || side.id)}</small></div><button class="btn" data-act="close" title="Đóng (Esc)">✕</button></div>
+    <div class="side-chips">${entries.map(e => `<button class="chip ${e.kind === 'new' ? 'new' : ''} ${e === active ? 'on' : ''}" data-path="${esc(e.path)}">${esc(e.path)}</button>`).join('') || '<span class="hint">Câu trả lời này không nhắc tới file nào tìm thấy được.</span>'}</div>
+    ${active ? `<div class="side-file"><span class="p">${esc(active.path)}</span>${isMd(active.path) ? segHtml(render, 'sseg') : ''}</div>
+    <div class="side-body">${fileEl(active, render)}</div>` : ''}`;
+}
+sideEl.onclick = e => {
+  if (e.target.closest('[data-act=close]')) return closeSide();
+  const chip = e.target.closest('.chip[data-path]');
+  if (chip) { side.path = chip.dataset.path; return renderSide(); }
+  const b = e.target.closest('.sseg button[data-m]');
+  if (b && !b.disabled) { sideRender = b.dataset.m === '1'; renderSide(); }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && side) closeSide(); });
+
+document.getElementById('main').addEventListener('click', e => {
+  const varEl = e.target.closest('.variant[data-key]');
+  if (!varEl) return;
+  const link = e.target.closest('a.fileref, .chip[data-path]');
+  if (link) { e.preventDefault(); return openSide(varEl, link.dataset.path); }
+  const b = e.target.closest('.vseg button[data-m]');
+  if (b && !b.disabled) {
+    const { case: id, key } = varEl.dataset;
+    const render = b.dataset.m === '1';
+    modeOverride.set(id + '|' + key, render);
+    varEl.querySelector('.outwrap').innerHTML = textEl(data.results[id][key].output, 'output', render);
+    varEl.querySelector('.vseg').outerHTML = segHtml(render, 'vseg');
+    enhance(varEl);
+  }
+});
+
+function renderAllResults() {
+  if (!data) return;
+  data.cases.forEach(c => {
+    const el = document.getElementById('case-' + c.id);
+    if (el) { renderResult(el, c.id); renderStatus(el, c.id); }
+  });
+}
+
+function addCase() {
+  const c = { id: 'c' + Date.now().toString(36), title: '', prompt: '', context: '', expected: '', fixture: '', ready: false, created: new Date().toISOString() };
+  data.cases.push(c);
+  const box = document.getElementById('cases');
+  box.querySelector('.empty')?.remove();
+  const el = caseEl(c, true);
+  box.appendChild(el);
+  markDirty(c.id, true);
+  el.querySelector('[name=title]').focus();
+}
+
+async function saveCase(id) {
+  const el = document.getElementById('case-' + id);
+  const c = caseById(id);
+  for (const k of ['title', 'prompt', 'context', 'expected', 'fixture']) c[k] = el.querySelector(`[name=${k}]`).value.trim();
+  c.ready = el.querySelector('[name=ready]').checked;
+  c.updated = new Date().toISOString();
+  if (c.ready && !c.prompt) { alert('Case sẵn sàng cần có yêu cầu của người dùng.'); return; }
+  try {
+    await put('cases', data.cases);
+    el.querySelector('.title').textContent = c.title || '(chưa đặt tên)';
+    markDirty(id, false);
+    renderStatus(el, id);
+    loadSkills();
+  } catch (e) { alert('Không lưu được: ' + e.message); }
+}
+
+async function deleteCase(id) {
+  if (!confirm('Xoá case này? Kết quả đã chạy vẫn nằm trong results.json.')) return;
+  data.cases = data.cases.filter(c => c.id !== id);
+  delete data.reviews[id];
+  try {
+    await put('cases', data.cases);
+    await put('reviews', data.reviews);
+    dirty.delete(id);
+    document.getElementById('case-' + id).remove();
+    loadSkills();
+  } catch (e) { alert('Không xoá được: ' + e.message); }
+}
+
+async function saveReview(id) {
+  const el = document.getElementById('case-' + id);
+  const picked = el.querySelector(`input[name="verdict-${CSS.escape(id)}"]:checked`);
+  if (!picked) { alert('Chọn một đánh giá trước.'); return; }
+  data.reviews[id] = { verdict: picked.value, notes: el.querySelector('.review [name=notes]').value.trim(), skill_hash: data.results[id].skill_hash, at: new Date().toISOString() };
+  try {
+    await put('reviews', data.reviews);
+    renderResult(el, id);
+    renderStatus(el, id);
+    loadSkills();
+  } catch (e) { alert('Không lưu được: ' + e.message); }
+}
+
+// Results are written by Claude into results.json; pick them up without touching unsaved forms.
+setInterval(async () => {
+  if (!current || document.hidden) return;
+  try {
+    const fresh = await api('/api/evals/' + current);
+    if (JSON.stringify(fresh.results) !== JSON.stringify(data.results) || fresh.skill_hash !== data.skill_hash) {
+      data.results = fresh.results;
+      entryCache.clear();
+      data.skill_hash = fresh.skill_hash;
+      renderAllResults();
+      renderSide();
+      loadSkills();
+    }
+  } catch (e) { /* server stopped; keep the page as it is */ }
+}, 5000);
+
+window.addEventListener('beforeunload', e => { if (dirty.size) { e.preventDefault(); e.returnValue = ''; } });
+
+loadSkills()
+  .then(() => select(skills.some(s => s.name === location.hash.slice(1)) ? location.hash.slice(1) : skills[0]?.name))
+  .catch(e => { document.getElementById('main').innerHTML = `<p class="error">Không kết nối được server: ${esc(e.message)}. Chạy <code>python evals/serve.py</code>.</p>`; });
+</script>
+</body>
+</html>

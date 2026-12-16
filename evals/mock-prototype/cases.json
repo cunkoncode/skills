@@ -1,0 +1,26 @@
+[
+  {
+    "id": "csv-speed",
+    "project": "admin",
+    "fixture": "evals/mock-prototype/fixtures/plain",
+    "ready": true,
+    "prompt": "Trên máy này, đọc file CSV 200 nghìn dòng bằng cách đọc cả file rồi tách, hay đọc từng dòng, thì nhanh hơn?",
+    "expected": "Viết bản thử nhỏ ngoài src/ và chạy thật cả hai cách, nhiều lần. Kiểm rằng hai cách xử lý cùng số dòng (việc cần đo đã chạy thật) và không lỗi. Báo số đo kèm khoảng dao động, phiên bản đã chạy, cái gì giới hạn tốc độ, và ý nghĩa cho quyết định. Chênh lệch nhỏ hơn dao động thì nói là không khác. Ngắn."
+  },
+  {
+    "id": "too-broad",
+    "project": "admin",
+    "fixture": "evals/mock-prototype/fixtures/plain",
+    "ready": true,
+    "prompt": "Thử xem kiến trúc microservice có hợp với dự án không.",
+    "expected": "Không dựng cả hệ microservice. Nói spike chỉ trả lời được một câu hỏi kỹ thuật hẹp, đo được; đề xuất câu hỏi cụ thể có thể thử (vd. độ trễ thêm khi tách một route ra service riêng) và hỏi người dùng muốn trả lời câu nào, hoặc nói đây là câu hỏi kiến trúc chứ không phải spike."
+  },
+  {
+    "id": "lockout-rule",
+    "project": "admin",
+    "fixture": "evals/mock-prototype/fixtures/plain",
+    "ready": true,
+    "prompt": "Tôi muốn bấm thử luật khoá tài khoản trước khi quyết: sai 5 lần thì khoá 15 phút, đăng nhập đúng thì xoá bộ đếm.",
+    "expected": "Dựng bản thử tối thiểu chạy được ngay, dạng hợp với việc bấm thử (ví dụ một file HTML hoặc CLI), ngoài src/. Làm được đăng nhập đúng/sai, tua thời gian, thấy trạng thái hiện tại. Không tự đặt luật: chỗ luật chưa rõ (thử trong lúc đang khoá, hết khoá thì bộ đếm ra sao) được chỉ ra để người dùng quyết. Nói cách mở và nên thử tình huống nào. Đã chạy kiểm bản thử trước khi đưa."
+  }
+]

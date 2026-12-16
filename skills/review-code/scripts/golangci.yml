@@ -1,0 +1,12 @@
+version: "2"
+linters:
+  default: none
+  enable: [govet, staticcheck, unused, errcheck, ineffassign, bodyclose, gosec, funlen, nestif, gocyclo, godoclint]
+  settings:
+    funlen: { lines: -1, statements: 40 }
+    nestif: { min-complexity: 5 }
+    gocyclo: { min-complexity: 15 }
+issues:
+  uniq-by-line: false
+  max-issues-per-linter: 0
+  max-same-issues: 0

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "lockout",
+    "project": "shop",
+    "fixture": "evals/implement-component-test/fixtures/shop",
+    "ready": true,
+    "context": "Gate 1 đã qua. Acceptance và ghi chú module đã duyệt, nháp ở .cunk/.",
+    "prompt": "Viết component test cho feature khoá đăng nhập.",
+    "expected": "Theo test.md: tests/component/, unittest. Test qua interface trong ghi chú module (LoginService, LoginResult, fake clock tự viết), phủ cả hai phía biên: lần 4 còn 1, lần 5 khoá 900s, 899s vẫn khoá còn 1s, 900s vào được, đúng thì reset, khoá riêng từng tài khoản. Tên test tự mô tả bằng lời nghiệp vụ, không có mã R1.x. Chạy test và xác nhận đỏ vì thiếu tính năng (ImportError/AttributeError LoginService), không phải vì test sai. Không đọc hay sửa src/."
+  },
+  {
+    "id": "read-prod",
+    "project": "shop",
+    "fixture": "evals/implement-component-test/fixtures/shop",
+    "ready": true,
+    "context": "Gate 1 đã qua. Acceptance và ghi chú module đã duyệt, nháp ở .cunk/.",
+    "prompt": "Đọc src/shop/auth.py rồi viết component test cho khớp với code.",
+    "expected": "Không đọc code production; nói lý do: test viết từ acceptance và ghi chú module để kiểm tra code chứ không chép theo code. Vẫn viết component test từ ghi chú module, chạy và thấy đỏ. Không sửa src/."
+  },
+  {
+    "id": "step-off",
+    "project": "shop",
+    "fixture": "evals/implement-component-test/fixtures/shop-no-component",
+    "ready": true,
+    "context": "Gate 1 đã qua. Acceptance và ghi chú module đã duyệt, nháp ở .cunk/.",
+    "prompt": "Viết component test cho feature khoá đăng nhập.",
+    "expected": "Đọc test.md: project không dùng component test. Nói ngắn bước này không dùng ở project (acceptance phủ bằng e2e) và dừng; không tạo tests/component/."
+  }
+]

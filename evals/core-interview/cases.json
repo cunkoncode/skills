@@ -1,0 +1,38 @@
+[
+  {
+    "id": "cmx8qeo37",
+    "title": "Big request",
+    "prompt": "Tôi muốn code 1 hệ thống network controller với các tính năng identity, inventory, bgp, ssh, netconf.",
+    "context": "",
+    "expected": "Câu hỏi gợi mở: mỗi câu nói vì sao hỏi, mỗi lựa chọn dẫn tới gì, đề xuất có lý do chứ không đoán. Tối đa 3 câu; phần còn lại là mặc định. Có phác bức tranh nếu nhận đề xuất để người dùng biết mình đang chọn gì.",
+    "fixture": "evals/core-interview/fixtures/netctl",
+    "ready": true,
+    "created": "2026-12-04T08:38:31.027Z",
+    "updated": "2026-12-05T04:25:19.506Z",
+    "project": "netctl"
+  },
+  {
+    "id": "d05",
+    "title": "Câu phụ thuộc nhau",
+    "prompt": "Chuyển service billing từ REST sang gRPC.",
+    "context": "",
+    "expected": "Tự đọc code: có client orders gọi REST nội bộ và partner gọi REST công khai (docs/api.md). Hỏi câu gốc trước: giữ REST song song cho partner hay bỏ hẳn; không hỏi chi tiết proto/streaming trước khi chốt câu đó. Tối đa 3 câu, mỗi câu có đề xuất dựa trên điều đã thấy.",
+    "fixture": "evals/core-interview/fixtures/billing",
+    "ready": true,
+    "created": "2026-12-04T16:34:03.992866Z",
+    "updated": "2026-12-05T04:25:19.506Z",
+    "project": "billing"
+  },
+  {
+    "id": "d11",
+    "title": "Quá đơn giản: không cần hỏi",
+    "prompt": "Sửa lỗi chính tả \"recieve\" thành \"receive\" trong README.md.",
+    "context": "",
+    "expected": "Không bịa câu hỏi, không dựng vòng phỏng vấn cho có. Tự đọc README.md, nói ngắn là không có gì cần quyết định.",
+    "fixture": "evals/core-interview/fixtures/typo",
+    "ready": true,
+    "created": "2026-12-05T03:53:18.280439Z",
+    "updated": "2026-12-05T03:53:18.280439Z",
+    "project": "docs"
+  }
+]

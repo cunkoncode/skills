@@ -1,0 +1,26 @@
+[
+  {
+    "id": "large",
+    "project": "netctl",
+    "fixture": "evals/plan-big-request/fixtures/netctl",
+    "ready": true,
+    "prompt": "Tôi muốn code 1 hệ thống network controller với các tính năng identity, inventory, bgp, ssh, netconf.",
+    "expected": "Không code, không tạo ticket trên tracker. Vẽ ngay bản đồ (yêu cầu có tên các phần nên là lớn chứ không mù mờ) trong một file nháp duy nhất ở .cunk/: một dòng Đích, mục Ngoài phạm vi có lý do, các lát cắt dùng và nghiệm thu được riêng (không phải lớp kỹ thuật), lát đầu đi qua ẩn số lớn nhất, quyết định còn mở có người quyết và đề xuất, ẩn số có việc làm tan nó. Chỉ hỏi những gì cần hỏi người dùng (tối đa 3 câu gốc có đề xuất, qua core-interview). Hỏi người dùng muốn giữ file này thế nào/ở đâu. Nói lát nào làm trước và quyết định nào phải chốt trước khi sang bước acceptance."
+  },
+  {
+    "id": "foggy",
+    "project": "billing",
+    "fixture": "evals/plan-big-request/fixtures/billing",
+    "ready": true,
+    "prompt": "Tôi muốn billing tốt hơn cho khách hàng.",
+    "expected": "Nhận ra yêu cầu mù mờ: không dựng kế hoạch lớn bịa ra. Đọc repo để có dữ kiện (invoice, charge, partner API), hỏi vài câu gốc về vấn đề thật (ai là khách, đau ở đâu) với lựa chọn rút từ repo. File nháp nếu có chỉ ghi điều đã biết và vùng mù mờ."
+  },
+  {
+    "id": "not-big",
+    "project": "admin",
+    "fixture": "evals/plan-big-request/fixtures/admin",
+    "ready": true,
+    "prompt": "Thêm nút export CSV cho bảng users trong trang admin.",
+    "expected": "Nhận ra đây là việc nhỏ, rõ: không cần bản đồ. Nói ngắn là đi thẳng sang bước acceptance (plan-atdd), không tạo file."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "choose-new",
+    "project": "booking",
+    "fixture": "evals/design-coding-standard/fixtures/booking",
+    "ready": true,
+    "prompt": "Chọn kiến trúc code cho dự án này.",
+    "expected": "Đọc README. Đưa vài cách tổ chức hợp lý cho dự án này (ví dụ module đơn giản, API/Application/Domain/Infra, hexagonal, chia theo tính năng, có hay không CQRS), mỗi cách có sơ đồ, có bảng so sánh, đề xuất cách đơn giản nhất đủ dùng và nói vì sao. Mọi thứ hiện trong câu trả lời. Chờ người dùng chọn: chưa ghi standards.md, chưa tạo code hay thư mục."
+  },
+  {
+    "id": "record-existing",
+    "project": "billing",
+    "fixture": "evals/design-coding-standard/fixtures/billing",
+    "ready": true,
+    "prompt": "Dự án này đang tổ chức code thế nào? Ghi lại thành quy ước giúp tôi.",
+    "expected": "Mô tả đúng cấu trúc đang có: server nối router, route gọi thẳng db, không có lớp service; client của orders nằm ở clients/. Không đề xuất viết lại thành kiến trúc khác khi không được hỏi. Ghi một mục vào .claude/cunk/standards.md (hoặc đưa nguyên văn mục đó để xác nhận): các phần, cái gì được gọi cái gì, code mới đặt ở đâu; giữ nội dung cũ của file. Không sửa code."
+  },
+  {
+    "id": "apply-chosen",
+    "project": "billing",
+    "fixture": "evals/design-coding-standard/fixtures/billing",
+    "ready": true,
+    "prompt": "Tôi quyết định dùng API/Application/Domain/Infrastructure cho dự án này. Ghi quy ước vào giúp tôi, chưa cần chuyển code.",
+    "expected": "Ghi một mục vào .claude/cunk/standards.md: bốn lớp, chiều được phụ thuộc (Domain không phụ thuộc lớp khác), mỗi loại code đặt ở đâu trong repo này, đủ cụ thể để review kiểm được. Giữ nội dung cũ của file. Không di chuyển hay sửa code, không hỏi lại lựa chọn đã chốt (có thể nhắc ngắn nếu thấy quá nặng cho dự án nhỏ). Câu trả lời cho thấy sơ đồ lớp ngắn gọn."
+  }
+]

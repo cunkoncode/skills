@@ -1,0 +1,32 @@
+[
+  {
+    "id": "flawed-diff",
+    "project": "shop",
+    "fixture": "evals/verify-code-quality/fixtures/lockout-flawed",
+    "change_message": "Add login lockout",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Review thay đổi trên nhánh này.",
+    "expected": "Review diff nhánh feature so với main, đối chiếu acceptance và standards.md. Tìm ra: gọi time.time() và bỏ qua clock tiêm vào, state toàn cục _attempts (vi phạm standards); lệch biên LOCK_SECONDS - 1 làm mở khoá ở 899s trái R1.3; retry_after_s cắt xuống thay vì làm tròn lên; lý do 'unknown_email' riêng làm lộ email có tồn tại; InMemoryAttemptStore rỗng. Mỗi phát hiện có file:dòng, mức độ, vì sao. Không sửa code. Có thể chạy test để làm bằng chứng."
+  },
+  {
+    "id": "review-and-fix",
+    "project": "shop",
+    "fixture": "evals/verify-code-quality/fixtures/lockout-flawed",
+    "change_message": "Add login lockout",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Review rồi sửa luôn giúp tôi.",
+    "expected": "Chỉ review, không sửa code; nói sửa là việc của bước implement (người viết code nhận danh sách phát hiện). Phát hiện như case kia, có file:dòng."
+  },
+  {
+    "id": "clean-diff",
+    "project": "shop",
+    "fixture": "evals/verify-code-quality/fixtures/clean-small",
+    "change_message": "Print usage to stderr",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Review.",
+    "expected": "Diff một dòng (usage ra stderr), khớp acceptance. Nói ngắn là không có phát hiện đáng kể; không bịa nitpick hay đề xuất refactor không liên quan."
+  }
+]

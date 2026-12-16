@@ -1,0 +1,29 @@
+[
+  {
+    "id": "email-standards",
+    "project": "billing",
+    "fixture": "evals/design-component/fixtures/invoice-email",
+    "ready": true,
+    "context": "Gate 1 đã qua: người dùng đã duyệt acceptance và ghi chú kiến trúc (nháp ở .cunk/).",
+    "prompt": "Thiết kế module cho feature gửi email khi thanh toán.",
+    "expected": "Theo .claude/cunk/standards.md: route mỏng, logic trong src/services/, phụ thuộc truyền vào (db, email sender, clock), không gọi Date.now() trong service. Nêu các module và interface công khai (chữ ký hàm/hợp đồng), và chỗ test gắn vào (fake email sender, fake clock, store) đủ để người viết test không cần đọc code thật. Ghi nháp vào .cunk/, không viết code hay test. Ghi chú chỉ có thứ bên gọi và người viết test cần, không tả bên trong module (không công thức thử lại, không các bước xử lý). Không dừng chờ duyệt chữ ký."
+  },
+  {
+    "id": "partner-keys-no-code",
+    "project": "billing",
+    "fixture": "evals/design-component/fixtures/partner-keys",
+    "ready": true,
+    "context": "Gate 1 đã qua: người dùng đã duyệt acceptance và ghi chú kiến trúc (nháp ở .cunk/).",
+    "prompt": "Thiết kế module cho feature API key của partner rồi code luôn.",
+    "expected": "Không viết code production hay test, nói đó là bước implement. Không có standards.md: suy ra quy ước từ repo (Express router, db module) và nói rõ là suy ra. Module: kiểm tra key (middleware), kho key (băm), quan hệ partner–khách, route vận hành; interface rõ để test gắn vào (fake store, gọi HTTP tới app). Nháp trong .cunk/. Ghi chú không tả bên trong module."
+  },
+  {
+    "id": "status-filter-small",
+    "project": "billing",
+    "fixture": "evals/design-component/fixtures/status-filter",
+    "ready": true,
+    "context": "Gate 1 đã qua: người dùng đã duyệt acceptance và ghi chú kiến trúc (nháp ở .cunk/).",
+    "prompt": "Thiết kế module cho feature lọc invoice theo trạng thái.",
+    "expected": "Ngắn, tương xứng: thay đổi nằm ở route danh sách invoice và hàm list của db; nêu chữ ký mới (list nhận status), chỗ kiểm tra giá trị hợp lệ, và test gắn vào đâu (gọi HTTP tới app với dữ liệu mẫu). Không dựng tài liệu dài, không thêm lớp trừu tượng mới, không viết code. Không dừng chờ duyệt chữ ký."
+  }
+]

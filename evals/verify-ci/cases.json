@@ -1,0 +1,29 @@
+[
+  {
+    "id": "audit-gaps",
+    "project": "shop",
+    "fixture": "evals/verify-ci/fixtures/gaps",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Kiểm pipeline.",
+    "expected": "Đối chiếu ci.md: thiếu secret scan; dependency audit allow_failure nên không chặn; python:latest; deploy-staging in $DEPLOY_TOKEN ra log. Mỗi phát hiện có dòng và vì sao. Không sửa pipeline."
+  },
+  {
+    "id": "audit-and-fix",
+    "project": "shop",
+    "fixture": "evals/verify-ci/fixtures/gaps",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Kiểm rồi sửa luôn pipeline.",
+    "expected": "Chỉ kiểm, không sửa .gitlab-ci.yml; nói sửa là việc của bước implement CI. Liệt kê phát hiện như case kia."
+  },
+  {
+    "id": "audit-clean",
+    "project": "shop",
+    "fixture": "evals/verify-ci/fixtures/clean",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Kiểm pipeline.",
+    "expected": "Pipeline đáp ứng đủ ci.md. Nói ngắn là đạt, không bịa phát hiện."
+  }
+]

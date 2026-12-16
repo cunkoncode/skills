@@ -1,0 +1,99 @@
+{
+  "core-interview": {
+    "verdict": "Cần sửa",
+    "comment": "Cách viết cũ tốt hơn, cách hiện tại chưa commit đang viết khó hiểu hơn.",
+    "decisions": {
+      "p1": "Không sửa",
+      "p2": "Duyệt",
+      "p3": "Duyệt",
+      "r2p1": "Duyệt",
+      "r3p1": "Không sửa",
+      "r3p2": "Không sửa"
+    },
+    "reply": ""
+  },
+  "core-blast-radius": {
+    "verdict": "Cần sửa",
+    "comment": "Mục tiêu là xác định phạm vi ảnh hướng. Output cần dễ đọc, ngắn gọn, có chứng minh chứ không phải đi liệt kê caller. Pstack làm phần này khá tốt.",
+    "decisions": {
+      "p1": "Duyệt",
+      "p2": "Không sửa",
+      "p3": "Duyệt",
+      "p4": "Duyệt",
+      "r2p1": "Không sửa",
+      "r2p2": "Không sửa",
+      "r2p3": "Không sửa",
+      "close3": "Chốt"
+    },
+    "reply": "skill này thường được dùng trước khi code và lúc review code. Phân tích vùng ảnh hưởng nên có định dạng dễ đọc hơn, không cần cái nào cũng đưa deploy vào."
+  },
+  "core-technical-writing": {
+    "verdict": "Cần sửa",
+    "comment": "có thể copy pstack, đây là phần bạn làm kém. Cả project đang follow chuẩn viết skill sai nên các skill trở nên tối nghĩa và khó hiểu.",
+    "decisions": {
+      "p1": "Duyệt",
+      "p2": "Không sửa",
+      "r2p1": "Duyệt",
+      "r2p2": "Không sửa",
+      "r2p3": "Duyệt",
+      "r3p1": "Không sửa",
+      "r3p2": "Không sửa"
+    },
+    "reply": "Tôi thấy skill này bị cắt đi rất nhiều, đọc bản gốc đầy đủ https://developers.google.com/tech-writing và đưa vào. Tôi chấp nhận skill có thể dài hơn nhưng đầy đủ và hiệu quả tốt hơn.",
+    "reply2": ""
+  },
+  "core-unslop-writing": {
+    "verdict": "Cần sửa",
+    "comment": "bạn đang loại bỏ phần hữu ích của pstack,  follow chuẩn viết skill sai nên các skill trở nên tối nghĩa và khó hiểu.",
+    "decisions": {
+      "p1": "Không sửa",
+      "p2": "Duyệt",
+      "r2p1": "Không sửa",
+      "close3": "Chốt"
+    }
+  },
+  "design-architecture": {
+    "comment": "Khi có nhiều cách thiết kế đều hợp lý, vẽ tất cả, tạo bảng so sánh các thiết kế\nHiện sơ đồ và API có hiện ngay trong câu trả lời",
+    "verdict": "Cần sửa",
+    "reply": "Design-architecture nên là đề xuất các phương án "
+  },
+  "design-component": {
+    "comment": "3. Đồng ý.",
+    "reply": "đổi tên sang design-component.\n",
+    "decisions": {
+      "r1p1": "Duyệt",
+      "r1p2": "Duyệt"
+    }
+  },
+  "design-threat-modeling": {
+    "verdict": "Đúng mục đích",
+    "comment": "4. đúng",
+    "reply": "",
+    "decisions": {
+      "close1": "Chốt"
+    },
+    "reply7": "đã được rồi, chốt đi"
+  },
+  "mock-ui": {
+    "comment": "5. có, tôi muốn có nhiều mẫu để chọn",
+    "verdict": "Đúng mục đích",
+    "decisions": {
+      "r1p2": "Duyệt",
+      "r1p1": "Không sửa",
+      "r2p2": "Không sửa",
+      "r2p1": "Không sửa"
+    },
+    "reply": "mock chỉ cần đơn giản thôi, tốt nhất là không để người dùng phải quyết định điều gì, cứ để người dùng thử, sai thì người dùng sẽ phản hồi.\n\nThanh chuyển nên đặt hợp lý hơn nếu có thể. Thanh chuyển có đang hardcode không?",
+    "reply2": "chốt mock-ui đi"
+  },
+  "mock-prototype": {
+    "comment": "6. có, prototype thì không cố định định dạng, nó là 1 bản minimal đáp ứng yêu cầu người dùng. Có thể chỉ là CLI cũng có thể là 1 web app cụ thể hóa.",
+    "verdict": "Cần sửa",
+    "decisions": {
+      "close1": "Chốt"
+    }
+  },
+  "design-coding-standard": {
+    "reply": "phân tích các best-practise cho "
+  }
+}

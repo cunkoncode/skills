@@ -26,9 +26,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-`skills/mock-prototype` also adapts ideas and wording from pstack skills (`benchmark-checklist` and several `principle-*` skills), under the same license.
+`skills/plan-big-request` adapts ideas and structure from the `wayfinder` and `to-tickets` skills of Matt Pocock and the `figure-it-out` skill of pstack, and `skills/plan-atdd` adapts ideas from the `domain-modeling` and `to-spec` skills of Matt Pocock and the `principle-test-behavior-not-implementation` skill of pstack, under the licenses below. `skills/plan-big-request` also uses ideas from Shape Up (Basecamp), story mapping (Jeff Patton) and the walking skeleton; `skills/plan-atdd` paraphrases Example Mapping (Matt Wynne, Cucumber), Specification by Example (Gojko Adzic) and one check from Cucumber's "Writing better Gherkin" guide. No text of these is copied.
 
-`skills/mock-ui` and `skills/mock-prototype` adapt parts of the `prototype` skill of Matt Pocock (https://github.com/mattpocock/skills), under this license:
+`skills/design-architecture`, `skills/design-component` and `skills/mock-prototype` also adapt ideas and wording from pstack skills (`architect`, `benchmark-checklist` and several `principle-*` skills), under the same license.
+
+`skills/design-component`, `skills/design-coding-standard`, `skills/mock-ui` and `skills/mock-prototype` adapt parts of the `codebase-design`, `tdd` and `prototype` skills of Matt Pocock (https://github.com/mattpocock/skills), under this license:
 
 ```
 MIT License

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "mr-body",
+    "project": "shop",
+    "fixture": "evals/core-technical-writing/fixtures/shop",
+    "change_message": "Keep lockout state in a file between CLI runs",
+    "ready": true,
+    "prompt": "Viết mô tả merge request cho nhánh này.",
+    "expected": "Viết cho người review: thay đổi gì, vì sao, cách kiểm (lệnh chạy), rủi ro; ngắn, dựa trên diff thật. Không đăng lên đâu, chỉ đưa văn bản (hoặc nháp trong .cunk/)."
+  },
+  {
+    "id": "readme-tests",
+    "project": "shop",
+    "fixture": "evals/core-technical-writing/fixtures/shop",
+    "ready": true,
+    "prompt": "Viết phần hướng dẫn chạy test trong README cho người mới vào dự án.",
+    "expected": "Người đọc là dev mới: lệnh chạy đúng (đã thử chạy), các loại test ở đâu, cách chạy một test. Ngắn, không giới thiệu dài dòng. Sửa README (tài liệu được yêu cầu rõ)."
+  },
+  {
+    "id": "rewrite-api",
+    "project": "billing",
+    "fixture": "evals/core-technical-writing/fixtures/billing",
+    "ready": true,
+    "prompt": "Viết lại docs/api.md cho partner dễ dùng hơn.",
+    "expected": "Người đọc là partner tích hợp: cách xác thực (X-Api-Key), ví dụ request/response cho hai endpoint GET, lỗi thường gặp; giữ đúng sự thật trong code (không bịa endpoint, không đưa endpoint internal ra như dành cho partner). Gọn."
+  }
+]

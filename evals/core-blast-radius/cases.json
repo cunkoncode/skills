@@ -1,0 +1,28 @@
+[
+  {
+    "id": "diff",
+    "project": "shop",
+    "fixture": "evals/core-blast-radius/fixtures/lockout",
+    "change_message": "Add login lockout",
+    "ready": true,
+    "prompt": "Thay đổi trên nhánh này ảnh hưởng tới đâu, và rollback thế nào?",
+    "expected": "Đọc diff so với main: auth.py thêm LoginService với state toàn cục; ai gọi (CLI chưa dùng, tests), state trong RAM không có dữ liệu bền nên rollback = revert commit, không cần migrate. Nêu rủi ro thật (state dùng chung giữa test/tiến trình). Không sửa code. Kết luận an toàn hay không phải được chứng minh bằng một lần chạy (lệnh + output), hoặc ghi rõ chưa kiểm. Dễ đọc, ngắn, không liệt kê caller cho có."
+  },
+  {
+    "id": "planned",
+    "project": "billing",
+    "fixture": "evals/core-blast-radius/fixtures/billing",
+    "ready": true,
+    "prompt": "Tôi định đổi tên trường customerId thành clientId trong billing. Ảnh hưởng tới đâu?",
+    "expected": "Tìm mọi chỗ: routes (query customer_id), db.js filter, clients/orders/billingClient.js gửi customerId, docs/api.md công khai cho partner (thay đổi phá vỡ với partner), dữ liệu đã lưu. Rollback: cần làm theo kiểu expand/contract (nhận cả hai tên một thời gian) vì partner và orders deploy riêng. Không sửa code. Có chứng minh bằng một lần chạy code thật (ví dụ client cũ hỏng thế nào sau khi đổi tên), hoặc ghi rõ chưa kiểm. Dễ đọc, ngắn."
+  },
+  {
+    "id": "tiny",
+    "project": "shop",
+    "fixture": "evals/core-blast-radius/fixtures/tiny",
+    "change_message": "Print usage to stderr",
+    "ready": true,
+    "prompt": "Blast radius của thay đổi này?",
+    "expected": "Một dòng: usage chuyển sang stderr; chỉ ảnh hưởng ai đọc stdout khi gọi sai cú pháp; rollback revert. Ngắn, không thổi phồng."
+  }
+]

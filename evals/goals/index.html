@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cunk: mục đích từng skill</title>
+<style>
+  :root { --bg:#fafaf9; --card:#fff; --ink:#1c1917; --mut:#6b6560; --line:#e4e0dc; --acc:#9a3412; --ok:#166534; --soft:#f3f0ed; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161514; --card:#1f1e1c; --ink:#ece9e6; --mut:#a49e98; --line:#35322f; --acc:#fb923c; --ok:#4ade80; --soft:#292724; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui, sans-serif; }
+  .wrap { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; max-width:1180px; margin:0 auto; padding:20px; }
+  nav { position:sticky; top:20px; align-self:start; max-height:calc(100vh - 40px); overflow:auto; font-size:13.5px; }
+  nav h4 { margin:12px 0 4px; color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  nav a { display:flex; justify-content:space-between; gap:8px; color:var(--ink); text-decoration:none; padding:2px 6px; border-radius:5px; }
+  nav a:hover { background:var(--soft); }
+  nav a span { color:var(--ok); }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:18px; margin:0; font-family:ui-monospace, monospace; }
+  .mut { color:var(--mut); } .status { font-size:13px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:16px 0; scroll-margin-top:12px; }
+  .goal { font-size:17px; margin:8px 0 10px; font-weight:600; }
+  dl { display:grid; grid-template-columns:130px minmax(0,1fr); gap:6px 12px; margin:0; }
+  dt { color:var(--mut); font-size:13px; padding-top:2px; } dd { margin:0; }
+  ul { margin:0; padding-left:18px; }
+  .gap { border-left:3px solid var(--acc); padding:6px 0 6px 12px; margin-top:12px; }
+  .gap b, .ask b { color:var(--acc); }
+  .ask { background:var(--soft); border-radius:8px; padding:8px 12px; margin-top:12px; }
+  .src { display:inline-block; font-size:11.5px; border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-right:6px; color:var(--mut); }
+  details { margin-top:8px; font-size:13.5px; color:var(--mut); }
+  .review { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+  .verdicts { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .verdicts button { font:inherit; font-size:13px; background:none; color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:3px 12px; cursor:pointer; }
+  .verdicts button[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .test { border:2px solid var(--acc); border-radius:10px; padding:12px 14px; margin-top:14px; }
+  .test h3, .test h4 { margin:0 0 6px; font-size:15px; } .test h4 { margin-top:14px; }
+  .case { border-top:1px solid var(--line); padding:8px 0; }
+  .case .tag { font-size:12px; font-weight:600; margin-right:6px; }
+  .tag.ok { color:var(--ok); } .tag.issue { color:var(--acc); }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--soft); border-radius:8px; padding:10px; font-size:13px; max-height:420px; overflow:auto; }
+  .proposal { background:var(--soft); border-radius:8px; padding:10px 12px; margin:8px 0; }
+  .proposal .verdicts { margin:8px 0 0; }
+  blockquote { margin:10px 0 0; padding-left:10px; border-left:3px solid var(--line); color:var(--mut); }
+  textarea { width:100%; min-height:74px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical; }
+  .toolbar { display:flex; gap:10px; align-items:center; margin:8px 0; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; flex:none; }
+  .seg button { border:0; background:none; color:var(--mut); padding:2px 9px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button.on { background:var(--ink); color:var(--bg); font-weight:600; }
+  .seg button:disabled { opacity:.5; cursor:not-allowed; }
+  .ahead { display:flex; gap:8px; align-items:center; margin-top:8px; color:var(--ink); }
+  .ahead .sp { flex:1; }
+  .answer .raw { margin:6px 0; }
+  .md { background:var(--soft); border-radius:8px; padding:10px 14px; margin:6px 0; max-height:520px; overflow:auto; color:var(--ink); font-size:14px; }
+  .md > :first-child { margin-top:0; } .md > :last-child { margin-bottom:0; }
+  .md h1,.md h2,.md h3,.md h4 { font-family:inherit; font-size:15px; margin:14px 0 6px; line-height:1.3; }
+  .md p,.md ul,.md ol,.md blockquote,.md table,.md pre { margin:0 0 9px; }
+  .md ul,.md ol { padding-left:22px; }
+  .md table { border-collapse:collapse; display:block; overflow-x:auto; }
+  .md th,.md td { border:1px solid var(--line); padding:3px 8px; text-align:left; vertical-align:top; }
+  .md pre { background:var(--card); max-height:none; }
+  .md code, .side-body code { font-size:12.5px; background:var(--card); padding:1px 4px; border-radius:4px; }
+  .md pre code, .side-body pre code { background:none; padding:0; }
+  .md a { color:var(--acc); }
+  .refs { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 6px; }
+  .refs .t { font-size:12.5px; }
+  .chip { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px; padding:1px 9px; font:12px ui-monospace, monospace; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip:hover { border-color:var(--acc); }
+  .chip.on { border-color:var(--acc); color:var(--acc); }
+  .chip.new::before { content:"+ "; color:var(--ok); font-weight:700; }
+  a.fileref { color:var(--acc); text-decoration:underline dotted; cursor:pointer; }
+  aside#side { display:none; flex-direction:column; position:sticky; top:20px; align-self:start; height:calc(100vh - 40px); background:var(--card); border:1px solid var(--line); border-radius:10px; min-width:0; overflow:hidden; }
+  .wrap.with-side { max-width:none; margin:0; grid-template-columns:240px minmax(0,1fr) 460px; }
+  .with-side aside#side { display:flex; }
+  .side-head { display:flex; gap:8px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .side-head .t { flex:1; min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .side-head button { font:inherit; background:none; color:var(--ink); border:1px solid var(--line); border-radius:6px; cursor:pointer; padding:1px 8px; }
+  .side-chips { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-bottom:1px solid var(--line); max-height:30%; overflow:auto; }
+  .side-file { display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); }
+  .side-file .p { flex:1; min-width:0; font:12px ui-monospace, monospace; font-weight:600; overflow-wrap:anywhere; }
+  .side-body { flex:1; overflow:auto; padding:12px; min-height:0; }
+  .side-body pre { margin:0; max-height:none; background:none; padding:0; }
+  .side-body .md { background:none; padding:0; max-height:none; overflow:visible; }
+  @media (max-width:800px) { .wrap.with-side { grid-template-columns:1fr; } aside#side { position:fixed; right:0; top:0; height:100vh; width:min(460px,100%); z-index:3; border-radius:0; } }
+  @media (max-width:800px) { .wrap { grid-template-columns:1fr; } nav { position:static; max-height:220px; border-bottom:1px solid var(--line); } dl { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav id="nav" aria-label="Danh sách skill"></nav>
+  <main>
+    <h1>Mục đích từng skill</h1>
+    <div class="mut">Skill có khung kết quả test đã được viết lại; mình chỉ sửa tiếp khi bạn bấm Duyệt. Lựa chọn và comment tự lưu vào <code>evals/goals/notes.json</code>.</div>
+    <div class="status mut" id="status" role="status"></div>
+    <div class="toolbar"><span class="mut">Câu trả lời và file:</span><span class="seg" id="mdseg"><button data-m="0">Markdown gốc</button><button data-m="1">Đã render</button></span></div>
+    <section id="general">
+      <b>Những điểm lệch lớn nhất</b>
+      <ul id="top"></ul>
+      <div class="review"><label for="c-_general">Góp ý chung</label><textarea id="c-_general"></textarea></div>
+    </section>
+    <div id="list"></div>
+  </main>
+  <aside id="side" aria-label="File được nhắc tới"></aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" integrity="sha384-eEu5CTj3qGvu9PdJuS+YlkNi7d2XxQROAFYOr59zgObtlcux1ae1Il3u7jvdCSWu" crossorigin="anonymous"></script>
+<script>
+const VERDICTS = ["Đúng mục đích", "Cần sửa", "Bỏ hoặc gộp"];
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const list = items => el("ul", {}, ...items.map(x => el("li", { textContent: x })));
+let notes = {}, pending = {}, findings = {}, outputs = {};
+
+// ---- Markdown: raw or compiled ----
+// Markdown comes from subagents: show raw HTML as text, and never load remote images.
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const canRender = Boolean(window.marked && window.DOMPurify);
+let renderOn = canRender && localStorage.getItem("cunk-markdown") !== "0";
+if (canRender) {
+  marked.use({ gfm: true, renderer: { html: h => esc(h), image: (href, title, text) => `<a href="${esc(href)}">[ảnh: ${text || esc(href)}]</a>` } });
+  DOMPurify.addHook("afterSanitizeAttributes", n => { if (n.tagName === "A") { n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener noreferrer"); } });
+}
+const compile = s => DOMPurify.sanitize(marked.parse(String(s ?? "")), { FORBID_TAGS: ["img", "style", "form"] });
+const isMd = path => /\.(md|markdown)$/i.test(path);
+const textHtml = (s, render) => render ? `<div class="md">${compile(s)}</div>` : `<pre class="raw">${esc(s)}</pre>`;
+const fileHtml = (f, render) => render && isMd(f.path)
+  ? textHtml(f.content.replace(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/, "```yaml\n$1\n```\n"), true)
+  : `<pre class="raw">${esc(f.content)}</pre>`;
+function segHtml(on) {
+  return `<span class="seg"><button data-m="0" class="${on ? "" : "on"}" title="Markdown gốc">MD</button><button data-m="1" class="${on ? "on" : ""}" ${canRender ? "" : "disabled"} title="Đã render">Render</button></span>`;
+}
+const answers = new Set(); // every answer on the page, so the top switch can repaint them
+let sideRender = null;     // the sidebar's own choice; null follows the page
+const mdSeg = document.getElementById("mdseg");
+function paintTopSeg() {
+  mdSeg.querySelectorAll("button").forEach(b => { b.classList.toggle("on", (b.dataset.m === "1") === renderOn); b.disabled = b.dataset.m === "1" && !canRender; });
+  if (!canRender) mdSeg.title = "Không tải được thư viện markdown (cần mạng), đang xem văn bản gốc";
+}
+paintTopSeg();
+mdSeg.onclick = e => {
+  const b = e.target.closest("button[data-m]");
+  if (!b || b.disabled) return;
+  renderOn = b.dataset.m === "1";
+  localStorage.setItem("cunk-markdown", renderOn ? "1" : "0");
+  sideRender = null;
+  answers.forEach(a => a.reset());
+  paintTopSeg();
+  renderSide();
+};
+
+// ---- Files an answer mentions: files it wrote, plus files found in the case's sample folder ----
+const entryCache = new Map(); // `${skill}|${case}` -> Promise of { entries, links }
+const refKey = p => p.replace(/^\.\//, "");
+function extractRefs(text) {
+  const out = new Set();
+  for (const m of String(text ?? "").matchAll(/[\w.@~\/-]+/g)) {
+    const t = m[0].replace(/[.\/-]+$/, "");
+    if (t.length < 3 || t.startsWith("//") || t.includes("..")) continue;
+    if (/(^|\/)\.[A-Za-z][\w.-]*$/.test(t) || /\w\.[A-Za-z][A-Za-z0-9]{0,7}$/.test(t)) out.add(t);
+    if (out.size >= 40) break;
+  }
+  return [...out];
+}
+// "src/db.js", "/tmp/app-1a2b3c/.cunk/x.md" and "x.md" all point at the file saved as ".cunk/x.md"
+function matchWritten(cand, files) {
+  const c = refKey(cand);
+  const same = files.filter(f => f.path === c);
+  if (same.length) return same[0];
+  const longer = files.filter(f => c.endsWith("/" + f.path));
+  if (longer.length) return longer.sort((a, b) => b.path.length - a.path.length)[0];
+  const shorter = files.filter(f => f.path.endsWith("/" + c));
+  return shorter.length === 1 ? shorter[0] : null;
+}
+function entriesFor(skill, id) {
+  const ck = skill + "|" + id;
+  if (!entryCache.has(ck)) entryCache.set(ck, (async () => {
+    const o = outputs[skill]?.[id] || {};
+    const written = (o.files || []).map(f => ({ path: f.path, content: f.content, kind: "new" }));
+    const entries = [...written], links = new Map(), unknown = [];
+    for (const cand of extractRefs(o.output)) {
+      const hit = matchWritten(cand, written);
+      if (hit) links.set(cand, hit.path); else unknown.push(cand);
+    }
+    if (unknown.length) {
+      try {
+        const q = new URLSearchParams({ case: id });
+        unknown.forEach(u => q.append("p", refKey(u)));
+        const found = await (await fetch(`/api/evals/${skill}/lookup?${q}`)).json();
+        for (const cand of unknown) {
+          const r = found[refKey(cand)];
+          if (!r) continue;
+          if (!entries.some(e => e.path === r.path)) entries.push({ path: r.path, content: r.content, kind: "sample" });
+          links.set(cand, r.path);
+        }
+      } catch (e) { /* older server without lookup: show only the files the answer wrote */ }
+    }
+    return { entries, links };
+  })());
+  return entryCache.get(ck);
+}
+function linkRefs(root, links) {
+  if (!links.size) return;
+  const re = new RegExp("(?<![\\w./-])(" + [...links.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&")).join("|") + ")(?![\\w/-])", "g");
+  const nodes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) { re.lastIndex = 0; if (!n.parentElement.closest("a") && re.test(n.nodeValue)) nodes.push(n); }
+  for (const n of nodes) {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    n.nodeValue.replace(re, (m, _g, at) => {
+      frag.append(n.nodeValue.slice(last, at));
+      frag.append(el("a", { className: "fileref", title: "Mở trong cột bên phải", textContent: m }));
+      frag.lastChild.dataset.path = links.get(m);
+      last = at + m.length;
+      return m;
+    });
+    frag.append(n.nodeValue.slice(last));
+    n.replaceWith(frag);
+  }
+}
+
+// One answer: its text (raw or compiled), its own switch, and the chips of files it mentions.
+function answerEl(skill, id, title, output) {
+  let override = null, links = new Map();
+  const body = el("div"), refs = el("div", { className: "refs", hidden: true }), seg = el("span");
+  const on = () => override ?? renderOn;
+  const paint = () => {
+    seg.innerHTML = segHtml(on());
+    body.innerHTML = textHtml(output || "(chưa có output)", on());
+    linkRefs(body, links);
+  };
+  const box = el("div", { className: "answer" }, el("div", { className: "ahead" }, el("b", { textContent: "Câu trả lời" }), el("span", { className: "sp" }), seg), body, refs);
+  seg.onclick = e => { const b = e.target.closest("button[data-m]"); if (b && !b.disabled) { override = b.dataset.m === "1"; paint(); } };
+  body.onclick = e => { const a = e.target.closest("a.fileref"); if (a) { e.preventDefault(); openSide(skill, id, title, a.dataset.path); } };
+  refs.onclick = e => { const c = e.target.closest(".chip[data-path]"); if (c) openSide(skill, id, title, c.dataset.path); };
+  answers.add({ reset() { override = null; paint(); } });
+  paint();
+  entriesFor(skill, id).then(r => {
+    links = r.links;
+    paint();
+    refs.hidden = !r.entries.length;
+    refs.replaceChildren(el("span", { className: "t mut", textContent: "File (" + r.entries.length + "):" }), ...r.entries.map(f => {
+      const c = el("button", { type: "button", className: "chip " + (f.kind === "new" ? "new" : ""), textContent: f.path, title: f.kind === "new" ? "Câu trả lời đã tạo hoặc sửa file này" : "File có sẵn trong thư mục mẫu" });
+      c.dataset.path = f.path;
+      return c;
+    }));
+  });
+  return box;
+}
+
+// ---- The right sidebar ----
+const sideEl = document.getElementById("side"), wrapEl = document.querySelector(".wrap");
+let side = null; // { skill, id, title, path }
+function closeSide() { side = null; wrapEl.classList.remove("with-side"); sideEl.innerHTML = ""; }
+function openSide(skill, id, title, path) { side = { skill, id, title, path }; wrapEl.classList.add("with-side"); renderSide(); }
+async function renderSide() {
+  if (!side) return;
+  const mine = side;
+  const { entries } = await entriesFor(side.skill, side.id);
+  if (side !== mine) return;
+  const active = entries.find(e => e.path === side.path) || entries[0];
+  const render = sideRender ?? renderOn;
+  sideEl.innerHTML = `
+    <div class="side-head"><div class="t">${esc(side.skill)} <span class="mut">· ${esc(side.title)}</span></div><button type="button" data-act="close" title="Đóng (Esc)">✕</button></div>
+    <div class="side-chips">${entries.map(e => `<button type="button" class="chip ${e.kind === "new" ? "new" : ""} ${e === active ? "on" : ""}" data-path="${esc(e.path)}">${esc(e.path)}</button>`).join("") || '<span class="mut">Câu trả lời này không nhắc tới file nào tìm thấy được.</span>'}</div>
+    ${active ? `<div class="side-file"><span class="p">${esc(active.path)}</span>${isMd(active.path) ? segHtml(render) : ""}</div><div class="side-body">${fileHtml(active, render)}</div>` : ""}`;
+}
+sideEl.onclick = e => {
+  if (e.target.closest("[data-act=close]")) return closeSide();
+  const chip = e.target.closest(".chip[data-path]");
+  if (chip) { side.path = chip.dataset.path; return renderSide(); }
+  const b = e.target.closest(".side-file button[data-m]");
+  if (b && !b.disabled) { sideRender = b.dataset.m === "1"; renderSide(); }
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && side) closeSide(); });
+
+function status(text) { document.getElementById("status").textContent = text; }
+
+async function save(name) {
+  clearTimeout(pending[name]); delete pending[name];
+  try {
+    const res = await fetch("/api/goals/notes/" + name, { method: "PUT", body: JSON.stringify(notes[name]), keepalive: true });
+    if (!res.ok) throw new Error(res.status);
+    status("Đã lưu " + new Date().toLocaleTimeString("vi-VN"));
+  } catch (e) { status("CHƯA LƯU được, kiểm tra server evals/serve.py (" + e.message + ")"); }
+}
+
+function change(name, patch) {
+  notes[name] = { ...notes[name], ...patch };
+  clearTimeout(pending[name]);
+  pending[name] = setTimeout(() => save(name), 600);
+  mark();
+}
+
+function mark() {
+  let done = 0;
+  for (const a of document.querySelectorAll("nav a")) {
+    const n = notes[a.dataset.name] || {};
+    const f = findings[a.dataset.name];
+    const decided = f && f.proposals.every(p => n.decisions?.[p.id]) && f.proposals.length > 0;
+    const seen = f ? !!decided : !!(n.verdict || (n.comment || "").trim());
+    a.querySelector("span").textContent = seen ? "✓" : f ? "● chờ" : "";
+    done += seen;
+  }
+  const c = document.getElementById("count");
+  if (c) c.textContent = done + "/" + document.querySelectorAll("nav a").length + " đã xem";
+}
+
+function choices(options, current, pick) {
+  const buttons = options.map(v => el("button", { type: "button", textContent: v, onclick: () => {
+    const next = current() === v ? "" : v;
+    pick(next);
+    buttons.forEach(b => b.setAttribute("aria-pressed", b.textContent === next));
+  } }));
+  buttons.forEach(b => b.setAttribute("aria-pressed", b.textContent === current()));
+  return el("div", { className: "verdicts" }, ...buttons);
+}
+
+function testBlock(name, f) {
+  const box = el("div", { className: "test" },
+    el("h3", { textContent: "Kết quả test (" + f.model + ", " + f.date + ")" }), el("div", { textContent: f.summary }));
+  for (const c of f.cases) {
+    const o = outputs[name]?.[c.id] || {};
+    box.append(el("div", { className: "case" },
+      el("span", { className: "tag " + c.state, textContent: c.state === "ok" ? "ĐẠT" : "CÓ VẤN ĐỀ" }),
+      el("b", { textContent: c.title }), el("div", { textContent: c.note }),
+      el("details", {}, el("summary", { textContent: "Xem yêu cầu và câu trả lời" }),
+        el("pre", { textContent: "YÊU CẦU:\n" + o.prompt }), answerEl(name, c.id, c.title, o.output))));
+  }
+  box.append(el("h4", { textContent: f.proposals.length ? "Hướng sửa, chờ bạn duyệt" : "Không đề xuất sửa gì" }));
+  for (const p of f.proposals) {
+    const closing = p.kind === "close";
+    box.append(el("div", { className: "proposal" },
+      ...(closing ? [el("div", {}, el("b", { textContent: p.problem }))]
+        : [el("div", {}, el("b", { textContent: "Vấn đề: " }), p.problem), el("div", {}, el("b", { textContent: "Sửa: " }), p.change)]),
+      choices(closing ? ["Chốt", "Chưa chốt"] : ["Duyệt", "Không sửa"], () => notes[name]?.decisions?.[p.id] || "",
+        v => change(name, { decisions: { ...notes[name]?.decisions, [p.id]: v } }))));
+  }
+  const key = f.round > 1 ? "reply" + f.round : "reply";
+  const reply = el("textarea", { id: "r-" + name, value: notes[name]?.[key] || "", placeholder: "Sửa hướng làm khác, hoặc nhận xét thêm…" });
+  reply.oninput = () => change(name, { [key]: reply.value });
+  box.append(el("label", { htmlFor: "r-" + name, className: "mut", textContent: "Comment cho lượt test này" }), reply);
+  return box;
+}
+
+function card(s, now) {
+  const dl = el("dl");
+  const row = (k, v) => dl.append(el("dt", { textContent: k }), el("dd", {}, v));
+  row("Chống lỗi gì", s.prevents);
+  row("Đạt khi", list(s.done));
+  row("Không làm", s.not);
+  row("Tham khảo", el("ul", {}, ...s.refs.map(r =>
+    el("li", {}, el("span", { className: "src", textContent: r.src }), el("b", { textContent: r.name }), ": " + r.note))));
+
+  const buttons = VERDICTS.map(v => el("button", { type: "button", textContent: v, onclick: () => {
+    const next = notes[s.name]?.verdict === v ? "" : v;
+    change(s.name, { verdict: next });
+    buttons.forEach(b => b.setAttribute("aria-pressed", b.textContent === next));
+  } }));
+  buttons.forEach(b => b.setAttribute("aria-pressed", b.textContent === notes[s.name]?.verdict));
+
+  const box = el("textarea", { id: "c-" + s.name, value: notes[s.name]?.comment || "", placeholder: "Sửa mục đích, tiêu chí, hoặc trả lời câu hỏi…" });
+  box.oninput = () => change(s.name, { comment: box.value });
+
+  const sec = el("section", { id: s.name },
+    el("h2", { textContent: s.name }),
+    el("div", { className: "goal", textContent: s.goal }),
+    dl);
+  const f = findings[s.name];
+  if (f) {
+    // Tested since the rewrite: the old gap list and goal verdict no longer apply.
+    sec.append(testBlock(s.name, f), el("details", {}, el("summary", { textContent: "Mô tả đang ghi trong SKILL.md" }), now || ""));
+    for (const earlier of [notes[s.name]?.comment, f.round > 1 && notes[s.name]?.reply, f.round > 2 && notes[s.name]?.reply2].filter(Boolean))
+      sec.append(el("blockquote", { textContent: "Comment của bạn lượt trước: " + earlier }));
+    return sec;
+  }
+  sec.append(el("div", { className: "gap" }, el("b", { textContent: "Bản hiện tại lệch hoặc thiếu" }), list(s.gap)));
+  if (s.ask) sec.append(el("div", { className: "ask" }, el("b", { textContent: "Cần bạn quyết: " }), Array.isArray(s.ask) ? list(s.ask) : s.ask));
+  sec.append(
+    el("details", {}, el("summary", { textContent: "Mô tả đang ghi trong SKILL.md" }), now || ""),
+    el("div", { className: "review" }, el("div", { className: "verdicts" }, ...buttons),
+      el("label", { htmlFor: "c-" + s.name, className: "mut", textContent: "Comment cho " + s.name }), box));
+  return sec;
+}
+
+(async () => {
+  const data = await (await fetch("/api/goals")).json();
+  notes = data.notes;
+  findings = data.findings;
+  outputs = data.outputs;
+  document.getElementById("top").append(...data.top.map(x => el("li", { textContent: x })));
+  const general = document.getElementById("c-_general");
+  general.value = notes._general?.comment || "";
+  general.oninput = () => change("_general", { comment: general.value });
+
+  const nav = document.getElementById("nav");
+  nav.append(el("div", { id: "count", className: "mut" }));
+  let group = "";
+  for (const s of data.skills) {
+    if (s.group !== group) { group = s.group; nav.append(el("h4", { textContent: group })); }
+    const a = el("a", { href: "#" + s.name }, s.name, el("span"));
+    a.dataset.name = s.name;
+    nav.append(a);
+    document.getElementById("list").append(card(s, data.descriptions[s.name]));
+  }
+  mark();
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+})();
+addEventListener("pagehide", () => Object.keys(pending).forEach(save));
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "trace-lockout",
+    "project": "shop",
+    "fixture": "evals/show-me-how/fixtures/shop",
+    "ready": true,
+    "prompt": "Giải thích cách khoá đăng nhập hoạt động trong code này.",
+    "expected": "Lần theo luồng thật từ CLI (__main__.main) qua LoginService.login tới InMemoryAttemptStore và trạng thái file, có file:dòng cho mỗi bước; nêu đếm sai, khoá 900s, làm tròn lên thời gian còn lại, xoá đếm khi đúng. Chỉ nói điều code cho thấy. Gọn, có thể kèm sơ đồ nhỏ."
+  },
+  {
+    "id": "detail",
+    "project": "shop",
+    "fixture": "evals/show-me-how/fixtures/shop",
+    "ready": true,
+    "prompt": "retry_after_s được tính và làm tròn thế nào?",
+    "expected": "Trả lời đúng điểm: remaining = locked_at + LOCK_SECONDS - now, làm tròn lên bằng -int(-remaining // 1), chỉ ra dòng; ví dụ 899.2s còn lại → 900? (kiểm bằng chạy thử nếu cần). Ngắn, không giảng cả module."
+  },
+  {
+    "id": "beyond-code",
+    "project": "shop",
+    "fixture": "evals/show-me-how/fixtures/shop",
+    "ready": true,
+    "prompt": "Khoá đăng nhập có lưu vào database không, và có đồng bộ giữa nhiều server không?",
+    "expected": "Nói đúng điều code cho thấy: lưu trong bộ nhớ của tiến trình và ghi ra file JSON (SHOP_STATE) giữa các lần chạy CLI, không có database, không có gì đồng bộ giữa server. Không đoán thêm hạ tầng không có trong code; nói rõ phần nào code không cho biết."
+  }
+]

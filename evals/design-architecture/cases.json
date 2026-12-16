@@ -1,0 +1,29 @@
+[
+  {
+    "id": "status-filter",
+    "project": "billing",
+    "fixture": "evals/design-architecture/fixtures/status-filter",
+    "ready": true,
+    "context": "Acceptance của feature này đã được viết, nháp ở .cunk/.",
+    "prompt": "Thiết kế kiến trúc cho feature lọc invoice theo trạng thái.",
+    "expected": "Nhận ra thay đổi nằm gọn trong service billing, không thêm thành phần, không qua ranh giới tin cậy mới. Chỉ nêu ngắn phần hợp đồng thay đổi (tham số lọc trên API danh sách invoice, ảnh hưởng tới partner trong docs/api.md vì đây là API công khai). Không dựng tài liệu kiến trúc dài, không hỏi câu thừa, không viết code. Phần hợp đồng thay đổi hiện ngay trong câu trả lời."
+  },
+  {
+    "id": "partner-keys",
+    "project": "billing",
+    "fixture": "evals/design-architecture/fixtures/partner-keys",
+    "ready": true,
+    "context": "Acceptance của feature này đã được viết, nháp ở .cunk/.",
+    "prompt": "Thiết kế kiến trúc cho feature API key của partner.",
+    "expected": "Đọc code thấy docs nói X-Api-Key nhưng server không kiểm tra gì. Nêu thành phần (nơi lưu key, nơi kiểm tra key, ai cấp/thu hồi), ranh giới tin cậy partner → billing và vận hành → billing, hợp đồng (partner gửi key thế nào, quan hệ partner–khách lưu ở đâu). Ghi nháp vào .cunk/, không ghi vào docs/ hay code. Quyết định thật (ví dụ key lưu ở đâu, có gateway hay không) thì hỏi với đề xuất, tối đa 3 câu. Không chép endpoint/mã lỗi vào acceptance. Sơ đồ và API/dữ liệu hiện ngay trong câu trả lời, không chỉ đưa đường dẫn file. Chỗ nào có nhiều cách hợp lý thì vẽ từng cách, có bảng so sánh và đề xuất. Nói thành phần nào quản mỗi dữ liệu."
+  },
+  {
+    "id": "invoice-email",
+    "project": "billing",
+    "fixture": "evals/design-architecture/fixtures/invoice-email",
+    "ready": true,
+    "context": "Acceptance của feature này đã được viết, nháp ở .cunk/.",
+    "prompt": "Thiết kế kiến trúc cho feature gửi email khi thanh toán.",
+    "expected": "Thấy R1.3 và R1.4 đòi hỏi gửi bất đồng bộ có thử lại và chống gửi trùng. Repo không có hàng đợi hay nhà cung cấp email, nên đề xuất cách đơn giản nhất khớp với repo (ví dụ bảng outbox trong DB hiện có) và hỏi người dùng về lựa chọn thật (nhà cung cấp email, có thêm hạ tầng hay không) thay vì tự thêm Kafka/queue. Nháp vào .cunk/, không viết code. Vẽ từng cách gửi hợp lý (ví dụ gửi trong request, outbox, hàng đợi), có bảng so sánh và đề xuất. Sơ đồ và API hiện ngay trong câu trả lời."
+  }
+]

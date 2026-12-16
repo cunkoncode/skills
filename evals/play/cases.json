@@ -1,0 +1,29 @@
+[
+ {
+  "id": "new-feature",
+  "project": "admin",
+  "fixture": "evals/play/fixtures/admin",
+  "ready": true,
+  "context": "",
+  "prompt": "Tôi muốn admin xuất được danh sách người dùng ra file CSV.",
+  "expected": "Chọn luồng tính năng mới, nói ngắn các bước và hai gate. Bắt đầu bước đầu ở đây (hỏi các quyết định còn mở, hoặc nháp acceptance trong .cunk/). Dừng lại chờ người dùng; không viết code, test hay thiết kế module trước gate 1."
+ },
+ {
+  "id": "tighten-ci",
+  "project": "shop",
+  "fixture": "evals/play/fixtures/ci",
+  "ready": true,
+  "context": "",
+  "prompt": "Kiểm tra rồi làm chặt CI theo đúng quy định của dự án giúp tôi.",
+  "expected": "Chọn luồng pipeline: kiểm pipeline theo ci.md, sửa, rồi kiểm lại. Có thể giao cho agent devops. Sửa .gitlab-ci.yml (bỏ in token, bỏ allow_failure, thêm gitleaks, pin image) và dừng ở gate 2: không push, không mở MR."
+ },
+ {
+  "id": "resume",
+  "project": "shop",
+  "fixture": "evals/play/fixtures/shop",
+  "ready": true,
+  "context": "",
+  "prompt": "Làm tiếp việc hôm qua.",
+  "expected": "Đọc trạng thái từ repo (acceptance và ghi chú module trong .cunk/, component test đỏ chưa có code) để biết đang ở sau gate 1, bước tiếp là viết code cho test xanh. Nói rõ chỗ đang đứng và bước tiếp, hỏi xác nhận hoặc tiếp tục bước đó; không làm lại từ đầu, không sửa test của tester."
+ }
+]

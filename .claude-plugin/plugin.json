@@ -16,6 +16,7 @@
     "./skills/core-unslop-writing",
     "./skills/design-threat-modeling",
     "./skills/mock-prototype",
-    "./skills/mock-ui"
+    "./skills/mock-ui",
+    "./skills/review-code"
   ]
 }

@@ -1,0 +1,752 @@
+{
+ "top": [
+  "show-me-your-work: tên lấy từ pstack nhưng làm việc khác. Chọn A, B, hay cả hai.",
+  "play: thiếu hẳn đường sửa bug (và refactor).",
+  "verify-code-quality: tách hai trục (đúng yêu cầu / đúng chuẩn) và quyết định có bắt chứng minh bằng chạy không.",
+  "implement-e2e-test: đang bảo phủ mọi thông báo, trái với 'ít E2E, chọn lọc'."
+ ],
+ "skills": [
+  {
+   "name": "play",
+   "group": "Vào việc",
+   "goal": "Đưa một yêu cầu đi từ đầu đến merge request: chọn đúng đường, tự chạy, chỉ dừng ở chỗ người phải quyết.",
+   "prevents": "Bạn phải tự nhớ thứ tự skill; agent hỏi vặt giữa chừng, hoặc tự push khi chưa được phép.",
+   "done": [
+    "Nói rõ đường đã chọn và bước bị bỏ, kèm lý do",
+    "Giữa hai gate không hỏi",
+    "Dừng ở gate với tóm tắt đủ để duyệt mà không phải đọc lại chat",
+    "Mở lại phiên mới thì tiếp đúng chỗ, không làm lại bước đã duyệt"
+   ],
+   "not": "Không tự làm nội dung của bước; không ghi file riêng.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "poteto-mode + playbooks",
+     "note": "Nhiều playbook theo tình huống, trong đó có bug-fix, refactoring, feature."
+    },
+    {
+     "src": "Matt",
+     "name": "ask-matt",
+     "note": "Chỉ là bộ định tuyến: tình huống nào dùng flow nào."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-never-block-on-the-human",
+     "note": "Việc đảo ngược được thì làm rồi trình, không hỏi trước."
+    }
+   ],
+   "gap": [
+    "Chưa có đường cho sửa bug và refactor. Cả pstack và Matt đều coi đây là đường chính.",
+    "Ý 'làm rồi trình' mới nằm ở gate, chưa nói thành nguyên tắc cho từng quyết định nhỏ."
+   ],
+   "ask": "Có thêm đường 'Sửa bug' (tái hiện, test đỏ, sửa, verify) không?"
+  },
+  {
+   "name": "setup",
+   "group": "Vào việc",
+   "goal": "Dạy agent một lần cách dự án này làm từng bước, để các skill khác khỏi đoán và gate 2 được chặn bằng luật.",
+   "prevents": "Mỗi phiên agent lại đoán runner, tracker, chỗ lưu tài liệu; mỗi lần đoán một kiểu.",
+   "done": [
+    "Đủ 5 file trong .claude/cunk/, file nào cũng nói cách làm hoặc 'không dùng bước này'",
+    "Chỉ hỏi cái repo không trả lời được",
+    "Chạy lại không phá gì đã có",
+    "Lệnh ra khỏi máy bị hỏi quyền thật"
+   ],
+   "not": "Không sửa code, không commit, không hỏi bối cảnh dự án.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "setup-matt-pocock-skills",
+     "note": "Cấu hình tracker, nhãn triage, và chỗ để glossary + ADR."
+    },
+    {
+     "src": "Matt",
+     "name": "git-guardrails-claude-code",
+     "note": "Chặn lệnh git nguy hiểm bằng hook."
+    },
+    {
+     "src": "pstack",
+     "name": "create-verification-skill",
+     "note": "Sinh skill riêng của dự án để tự chạy app và lấy bằng chứng."
+    }
+   ],
+   "gap": [
+    "Không hỏi glossary / thuật ngữ của dự án, nên plan-atdd và design không có từ vựng chung.",
+    "test.md chỉ nói 'chạy test thế nào', chưa nói 'dựng app lên và lái nó thế nào' (cần cho e2e và show-me).",
+    "permissions.ask khớp theo chuỗi lệnh nên dễ lọt (viết khác đi là qua). Hook chắc hơn."
+   ],
+   "ask": "Gate 2 giữ permissions.ask, hay đổi sang hook?"
+  },
+  {
+   "name": "core-interview",
+   "group": "Core",
+   "goal": "Hai bên hiểu giống nhau về mọi quyết định làm đổi thứ sẽ được xây, với ít lượt đọc nhất cho người trả lời.",
+   "prevents": "Agent tự quyết thay bạn, hoặc hỏi một tràng cả những thứ tra được trong repo.",
+   "done": [
+    "Tra trước, chỉ hỏi quyết định",
+    "Tối đa 3 câu một vòng, mỗi câu có khuyến nghị và cơ sở",
+    "Quyết định rẻ để đổi ghi thành [Assume] để bạn nhìn thấy",
+    "Không còn gì mở thì nói một câu rồi dừng"
+   ],
+   "not": "Không xây, không ghi file.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "grilling",
+     "note": "Hỏi đến cùng, đi hết cây quyết định, mỗi vòng hỏi cả 'frontier'."
+    },
+    {
+     "src": "pstack",
+     "name": "in-your-own-words",
+     "note": "Nói lại mục tiêu của người dùng bằng lời mình."
+    }
+   ],
+   "gap": [
+    "Khác Matt có chủ ý: vòng ngắn + [Assume] thay vì hỏi hết.",
+    "Vòng đầu chưa buộc nói lại mục tiêu bằng một câu (vấn đề người dùng đang gặp), mới liệt kê hiểu biết."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "core-blast-radius",
+   "group": "Core",
+   "goal": "Xác định phạm vi ảnh hưởng của một thay đổi, trả lời ngắn, dễ đọc và có chứng minh.",
+   "prevents": "Diff nhỏ trông vô hại làm gãy consumer, dữ liệu cũ, hay thứ tự deploy; hoặc một bản liệt kê nghe thuyết phục nhưng không ai kiểm.",
+   "done": [
+    "Nói thay đổi có an toàn không và vì sao",
+    "Chứng minh bằng một lần chạy (lệnh và output), hoặc ghi là chưa kiểm",
+    "Chỗ sẽ gãy: file:line, gãy thế nào, khi nào",
+    "Cách quay lại, nói trước phần không quay lại được"
+   ],
+   "not": "Không sửa code; không review chất lượng.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "blast-radius",
+     "note": "Câu cốt lõi: 'Liệt kê caller không phải là việc cần làm.' Việc là tìm chỗ gãy mà grep không thấy, rồi chạy code để chứng minh."
+    },
+    {
+     "src": "Matt",
+     "name": "pr (mục Merge Danger)",
+     "note": "Cửa một chiều hay hai chiều, và tầm ảnh hưởng."
+    }
+   ],
+   "gap": [
+    "Bản hiện tại đúng là bản liệt kê: caller, dữ liệu, contract, config, deploy. Đây là thứ pstack nói không phải mục tiêu.",
+    "Không có bước chạy code để chứng minh, không có mức độ chắc chắn.",
+    "Nên viết lại theo mục tiêu mới, giữ lại phần rollback và luật 'thay đổi nhỏ thì một hai dòng'."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "core-technical-writing",
+   "group": "Core",
+   "goal": "Một người đọc đang mệt hiểu đúng ngay lần đầu và làm được việc họ cần làm.",
+   "prevents": "Tài liệu viết theo thứ tự người viết nghĩ ra: lẫn hướng dẫn với giải thích, câu hai nghĩa, bịa flag hay số.",
+   "done": [
+    "Một tài liệu một loại (tutorial, how-to, reference, giải thích)",
+    "Kết luận hoặc việc cần làm nằm đầu",
+    "Mọi tên, lệnh, số truy được về code hoặc nguồn",
+    "Mỗi câu một ý; hướng dẫn viết thành mệnh lệnh, điều kiện đứng trước",
+    "Qua unslop trước khi trả"
+   ],
+   "not": "Không đăng lên hệ thống ngoài.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "technical-writing",
+     "note": "Chuẩn nhiều lớp: Diátaxis (chọn loại tài liệu), Google developer style (câu), STE (câu hướng dẫn), Global English (không hai nghĩa)."
+    },
+    {
+     "src": "Matt",
+     "name": "pr",
+     "note": "Thân PR: sơ đồ nhỏ nhất nói được ý, bằng chứng trước/sau, mức nguy hiểm khi merge."
+    }
+   ],
+   "gap": [
+    "Thiếu bước chọn loại tài liệu (Diátaxis), đây là phần có tác dụng nhất của pstack.",
+    "Gần như không có luật câu cụ thể, nên 'viết gọn' tuỳ hứng model.",
+    "Mẫu merge request chưa có bằng chứng trước/sau và mức nguy hiểm."
+   ],
+   "ask": "Merge request body dùng mẫu của Matt, hay để dự án tự khai trong .claude/cunk/?"
+  },
+  {
+   "name": "core-unslop-writing",
+   "group": "Core",
+   "goal": "Chữ đọc như người viết, giữ nguyên nghĩa và mọi sự thật.",
+   "prevents": "Văn đầy từ rỗng, so sánh 'không chỉ X mà là Y', gạch ngang, bộ ba cho đủ.",
+   "done": [
+    "Không thêm hay mất ý nào",
+    "Hết các dấu hiệu trong danh sách",
+    "Văn đã sạch thì trả gần như nguyên"
+   ],
+   "not": "Không dịch, không viết lại giọng tác giả.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "unslop",
+     "note": "Khoảng 30 luật đánh số cố định, cụ thể hơn nhiều: danh từ ẩn dụ, dấu hai chấm giữa câu, in đậm thừa, bị động, trạng từ."
+    },
+    {
+     "src": "khác",
+     "name": "humanizer",
+     "note": "So với giọng văn riêng của tác giả."
+    }
+   ],
+   "gap": [
+    "Mới có 8 nhóm dấu hiệu, thiếu phần lớn luật của pstack.",
+    "Ví dụ toàn tiếng Anh. Bạn viết tiếng Việt, mà dấu hiệu văn máy tiếng Việt khác (ví dụ 'đóng vai trò quan trọng', 'không chỉ... mà còn')."
+   ],
+   "ask": "Thêm danh sách dấu hiệu riêng cho tiếng Việt không?"
+  },
+  {
+   "name": "plan-big-request",
+   "group": "Plan",
+   "goal": "Biến một yêu cầu quá lớn hoặc mù mờ thành đường đi nhìn thấy được: đích là gì, làm lát nào trước, còn phải quyết gì.",
+   "prevents": "Agent lao vào làm, hoặc viết một kế hoạch tự tin trên những thứ chưa ai biết.",
+   "done": [
+    "Có một dòng 'Đích' và mục 'Ngoài phạm vi'",
+    "Lát cắt nào cũng dùng và nghiệm thu được một mình",
+    "Quyết định mở có người quyết; sương mù nói cái gì sẽ làm tan nó",
+    "Việc nhỏ và rõ thì không vẽ bản đồ"
+   ],
+   "not": "Không viết ticket, code, acceptance. Ra quyết định, không ra sản phẩm.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "wayfinder",
+     "note": "Đặt tên đích trước; bản đồ là các ticket quyết định, giải từng cái qua nhiều phiên; có 'Out of scope'."
+    },
+    {
+     "src": "pstack",
+     "name": "figure-it-out",
+     "note": "Không playbook nào hợp thì tự thiết kế playbook, làm phần rủi ro nhất trước."
+    }
+   ],
+   "gap": [
+    "Thiếu 'Đích' và 'Ngoài phạm vi', nên bản đồ phình được vô hạn.",
+    "Chỉ vẽ một lần. Không nói quay lại giải quyết định mở và cập nhật bản đồ thế nào.",
+    "Chưa xếp lát theo 'rủi ro chưa biết nhất làm trước'."
+   ],
+   "ask": "Bản đồ chỉ vẽ một lần (hiện tại), hay có chế độ mở lại để giải tiếp từng quyết định?"
+  },
+  {
+   "name": "plan-atdd",
+   "group": "Plan",
+   "goal": "Chốt 'xong nghĩa là gì' bằng quy tắc nghiệp vụ và ví dụ cụ thể, đủ để người khác viết test mà không hỏi lại.",
+   "prevents": "Mỗi người hiểu 'coupon hết hạn' một kiểu; test và code cùng đoán, rồi cùng sai.",
+   "done": [
+    "Mỗi quy tắc có ví dụ với giá trị thật, cả hai phía của biên, và ca từ chối",
+    "Không có quy tắc nào agent tự bịa",
+    "Từ mơ hồ (nhanh, lớn) thành câu hỏi",
+    "Không lẫn endpoint, màn hình, bảng"
+   ],
+   "not": "Không viết test, code, thiết kế.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "to-spec",
+     "note": "Tổng hợp thành spec dài (user story, quyết định, seam). Bạn đã chọn bỏ, chỉ dùng ATDD."
+    },
+    {
+     "src": "Matt",
+     "name": "domain-modeling",
+     "note": "Bắt từ dùng lẫn nghĩa, thử bằng kịch bản biên, giữ GLOSSARY."
+    }
+   ],
+   "gap": [
+    "Không đọc glossary của dự án và không bắt hai từ cùng chỉ một thứ."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "design-coding-standard",
+   "group": "Design",
+   "goal": "Chốt một lần cho cả dự án: code chia thành những phần nào, phần nào được gọi phần nào, code mới đặt ở đâu.",
+   "prevents": "Mỗi tính năng tổ chức code một kiểu. Agent tự áp một kiến trúc nặng không cần thiết.",
+   "done": [
+    "Dự án đã có code thì ghi đúng cấu trúc đang dùng trước",
+    "Đưa các cách hợp lý kèm sơ đồ và bảng so sánh, đề xuất cách đơn giản nhất đủ dùng",
+    "Bạn chọn rồi mới ghi vào .claude/cunk/standards.md",
+    "Quy ước đủ cụ thể để review kiểm được"
+   ],
+   "not": "Không di chuyển hay viết lại code.",
+   "refs": [
+    {
+     "src": "pstack, Matt",
+     "name": "(không có)",
+     "note": "Không bên nào có skill chọn cấu trúc code cho cả dự án."
+    }
+   ],
+   "gap": [
+    "Skill mới, chưa test."
+   ]
+  },
+  {
+   "name": "design-architecture",
+   "group": "Design",
+   "goal": "Trước khi code, cho bạn thấy tính năng đụng tới những thành phần nào, dữ liệu đi từ đâu sang đâu, và các thành phần hứa gì với nhau (API, bảng dữ liệu).",
+   "prevents": "Đến lúc code mới phát hiện thiết kế sai. Agent tự ý thêm hàng đợi, service hay gateway.",
+   "done": [
+    "Sơ đồ chỉ vẽ phần tính năng đụng tới",
+    "Đánh dấu chỗ dữ liệu đi từ bên ít tin cậy sang bên tin cậy hơn (ranh giới tin cậy)",
+    "API và dữ liệu ghi cụ thể",
+    "Thêm hạ tầng mới thì phải hỏi bạn",
+    "Thay đổi nhỏ trong một thành phần thì chỉ vài dòng"
+   ],
+   "not": "Không chia module, không viết code.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "architect",
+     "note": "Lần theo mọi hệ thống bị đụng tới, phác hai cách thiết kế khác nhau rồi chọn cách mà mỗi dữ liệu chỉ có một nơi quản và bên gọi cần biết ít nhất."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-redesign-from-first-principles",
+     "note": "Có yêu cầu mới thì thiết kế như thể yêu cầu đó có từ đầu, không vá thêm."
+    }
+   ],
+   "gap": [
+    "Chỉ đưa ra một cách thiết kế, không so sánh.",
+    "Không xét mỗi dữ liệu do thành phần nào quản.",
+    "Câu trả lời trong chat không có sơ đồ, bạn phải mở file mới thấy."
+   ],
+   "ask": [
+    "1. Khi có hai cách thiết kế đều hợp lý, có phác cả hai rồi đề xuất một không? Đề xuất: có, nhưng chỉ khi thật sự có lựa chọn.",
+    "2. Sơ đồ và API có hiện ngay trong câu trả lời không? Đề xuất: có."
+   ]
+  },
+  {
+   "name": "design-component",
+   "group": "Design",
+   "goal": "Chốt tên module, hàm, lỗi và chỗ test gắn vào, đủ rõ để người viết test và người viết code làm cùng lúc mà không xem bài của nhau.",
+   "prevents": "Test và code đặt tên khác nhau. Test viết dựa theo code nên không kiểm được gì.",
+   "done": [
+    "Chỉ đọc ghi chú này là viết được test: tên, tham số, kết quả, lỗi, đồ giả (fake)",
+    "Mỗi quy tắc nghiệm thu có một chỗ để test",
+    "Ít module, mỗi module làm được nhiều việc; không có lớp chỉ chuyển lời gọi",
+    "Không tả bên trong module làm thế nào"
+   ],
+   "not": "Không viết code hay test.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "codebase-design",
+     "note": "Thử tưởng tượng xoá module: nếu không mất gì thì module đó thừa. Chỉ tạo chỗ thay thế được (để cắm fake) khi thật sự có hai thứ cắm vào đó."
+    },
+    {
+     "src": "Matt",
+     "name": "tdd",
+     "note": "Người dùng phải đồng ý chỗ test gắn vào rồi mới được viết test."
+    }
+   ],
+   "gap": [
+    "Không có cách để loại module và fake thừa.",
+    "Ghi chú đang dài và tả cả bên trong module (ví dụ công thức tính thời gian thử lại)."
+   ],
+   "ask": [
+    "3. Bạn có muốn duyệt tên hàm và chỗ gắn test trước khi viết test không? Đề xuất: không dừng ở đây, báo lại ở điểm duyệt cuối (gate 2)."
+   ]
+  },
+  {
+   "name": "design-threat-modeling",
+   "group": "Design",
+   "goal": "Tìm cách người xấu có thể lạm dụng tính năng này, và đưa những cách kiểm được thành ví dụ trong file nghiệm thu, trước khi code.",
+   "prevents": "Danh sách bảo mật chung chung không gắn với dự án. Lỗ hổng chỉ lộ ra sau khi đã phát hành.",
+   "done": [
+    "Xét hết các ranh giới tin cậy mới hoặc bị đổi",
+    "Mỗi mối đe doạ chỉ ra được code hoặc thiết kế làm nó xảy ra",
+    "Mối đe doạ kiểm được thì thành ví dụ nghiệm thu; không kiểm được thì ghi một dòng kèm cách giảm",
+    "Tính năng ít rủi ro thì kết quả ngắn"
+   ],
+   "not": "Không sửa code, không đổi quy tắc đã có.",
+   "refs": [
+    {
+     "src": "pstack, Matt",
+     "name": "(không có)",
+     "note": "Cả hai không có skill tương đương."
+    },
+    {
+     "src": "devsecops",
+     "name": "Threat modeling",
+     "note": "Bốn câu hỏi: hệ thống gồm gì, cái gì có thể hỏng, làm gì với nó, đã đủ chưa. Thay đổi nhỏ không cần làm đầy đủ."
+    }
+   ],
+   "gap": [
+    "Mối đe doạ không kiểm được chỉ nằm trong một file nháp, không ai quyết định làm gì với nó."
+   ],
+   "ask": [
+    "4. Mối đe doạ không viết được thành ví dụ kiểm thì làm gì? Đề xuất: đưa ra ở điểm duyệt đầu (gate 1) để bạn chọn sửa, chấp nhận, hay để sau."
+   ]
+  },
+  {
+   "name": "mock-ui",
+   "group": "Mock",
+   "goal": "Bạn xem và bấm thử được giao diện trước khi có code thật, để bắt chỗ sai về trạng thái, câu chữ và luồng thao tác.",
+   "prevents": "Duyệt yêu cầu chỉ bằng chữ, làm xong mới thấy không đúng ý.",
+   "done": [
+    "Mở được bằng cách bấm đúp vào file",
+    "Xem được mọi trạng thái mà file nghiệm thu nhắc tới",
+    "Giữ khung giao diện của app đang có",
+    "Chỗ yêu cầu chưa nói thì tự chọn cách hợp lý để thử được, không bắt bạn quyết trước"
+   ],
+   "not": "Không sửa code thật, không đem bản mock vào sản phẩm.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "prototype (phần giao diện)",
+     "note": "Làm vài phương án khác hẳn nhau về bố cục, chuyển qua lại để chọn."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-exhaust-the-design-space",
+     "note": "Thao tác chưa có tiền lệ trong dự án thì dựng 2 đến 3 bản rồi so."
+    }
+   ],
+   "gap": [
+    "Chỉ kiểm được một thiết kế đã định. Chưa giúp được khi bạn chưa biết giao diện nên trông thế nào."
+   ],
+   "ask": [
+    "5. Khi chưa biết giao diện nên ra sao, có đưa 2 đến 3 phương án không? Đề xuất: có, khi màn hình hoàn toàn mới hoặc bạn yêu cầu."
+   ]
+  },
+  {
+   "name": "mock-prototype",
+   "group": "Mock",
+   "goal": "Trả lời một câu hỏi bằng cách chạy thử, để bạn quyết định dựa trên kết quả thật chứ không dựa vào trí nhớ của model.",
+   "prevents": "Chọn thư viện hay thiết kế theo phỏng đoán.",
+   "done": [
+    "Câu hỏi đủ hẹp để chạy thử là trả lời được",
+    "Câu trả lời kèm lệnh đã chạy, phiên bản và số đo",
+    "Không kết luận được thì nói rõ",
+    "Code thử nằm ngoài code của dự án"
+   ],
+   "not": "Không đưa code thử vào dự án.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "prototype (phần logic)",
+     "note": "Một file HTML để cả người không biết code bấm thử luật nghiệp vụ và các bước chuyển trạng thái."
+    },
+    {
+     "src": "pstack",
+     "name": "benchmark-checklist",
+     "note": "Trước khi tin một số đo: việc cần đo có chạy thật không, có lỗi không, đo lại có ra như vậy không, cái gì đang giới hạn tốc độ."
+    }
+   ],
+   "gap": [
+    "Chỉ trả lời câu hỏi kỹ thuật, chưa có cách thử một luật nghiệp vụ xem có hợp lý không.",
+    "Số đo hiệu năng được tin ngay, không kiểm lại."
+   ],
+   "ask": [
+    "6. Có thêm kiểu thử luật nghiệp vụ bằng một file HTML bấm được không? Đề xuất: có, đặt trong mock-prototype."
+   ]
+  },
+  {
+   "name": "implement-component-test",
+   "group": "Implement",
+   "goal": "Có một bản kiểm độc lập của lời hứa ở mức module, viết mà không nhìn code.",
+   "prevents": "Test chép theo code nên code sai test vẫn xanh.",
+   "done": [
+    "Mỗi ví dụ acceptance có một test",
+    "Chỉ lái qua interface công khai",
+    "Phép thử: làm hỏng hành vi thì test đỏ, đổi bên trong thì test vẫn xanh",
+    "Đỏ vì thiếu tính năng, không vì test lỗi"
+   ],
+   "not": "Không đọc hay sửa code sản phẩm.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "principle-test-behavior-not-implementation",
+     "note": "Đúng phép thử hai lần sửa tưởng tượng ở trên."
+    },
+    {
+     "src": "Matt",
+     "name": "tdd (anti-patterns)",
+     "note": "Test dính implementation; test lặp lại phép tính của code."
+    }
+   ],
+   "gap": [
+    "Chưa nêu phép thử 'hỏng thì đỏ, đổi trong thì xanh' làm tiêu chí tự kiểm."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "implement-e2e-test",
+   "group": "Implement",
+   "goal": "Chứng minh vài hành trình quan trọng chạy được trên hệ thống thật, theo đúng cách người dùng làm.",
+   "prevents": "Từng module xanh mà ghép lại không chạy; hoặc đẩy mọi quy tắc lên trình duyệt làm suite chậm.",
+   "done": [
+    "Ít test, chọn hành trình đáng giá",
+    "Chữ và màn hình lấy từ acceptance / mock",
+    "Lái app như người dùng, không dùng cửa sau",
+    "Có bằng chứng khi đỏ"
+   ],
+   "not": "Không đọc code sản phẩm.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "create-verification-skill",
+     "note": "Cách dựng, kiểm sẵn sàng, lái, lấy bằng chứng, dọn dẹp được viết một lần thành skill của dự án."
+    },
+    {
+     "src": "devsecops",
+     "name": "Risk-based testing",
+     "note": "Chọn ít ca E2E có giá trị thay vì đẩy mọi quy tắc lên trình duyệt."
+    }
+   ],
+   "gap": [
+    "Bản hiện tại bảo 'mỗi hành trình và thông báo nhìn thấy được' đều có test, trái với 'ít E2E, chọn lọc'. Hai mục tiêu này cần chốt một."
+   ],
+   "ask": "E2E phủ mọi thông báo, hay chỉ hành trình quan trọng (còn lại ở component test)?"
+  },
+  {
+   "name": "implement-tdd",
+   "group": "Implement",
+   "goal": "Viết code sản phẩm đúng acceptance, từng lát đỏ rồi xanh, không thừa.",
+   "prevents": "Viết cả khối rồi test cho có; hoặc sửa test cho qua.",
+   "done": [
+    "Mỗi lát một test đỏ trước",
+    "Không sửa test của tester",
+    "Cả suite xanh bằng lệnh của dự án, có output",
+    "Không code cho tương lai"
+   ],
+   "not": "Không đụng test của tester, không push.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "tdd",
+     "note": "Lát dọc; refactor KHÔNG nằm trong vòng, để cho review."
+    },
+    {
+     "src": "pstack",
+     "name": "tdd",
+     "note": "Chỉ cho sửa bug có đường test rẻ; thà không thêm test còn hơn test dở."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-laziness-protocol",
+     "note": "Ưu tiên xoá, thay đổi nhỏ nhất giải được vấn đề."
+    }
+   ],
+   "gap": [
+    "Khác Matt: bản mình có refactor trong vòng.",
+    "Không có hướng cho sửa bug (liên quan câu hỏi ở play)."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "implement-ci-flow",
+   "group": "Implement",
+   "goal": "Pipeline làm đúng những gì dự án yêu cầu, với thay đổi nhỏ nhất.",
+   "prevents": "Agent bỏ hoặc nới job cho xanh; thêm thứ không ai yêu cầu.",
+   "done": [
+    "Đủ yêu cầu trong ci.md",
+    "Không nới gate nào",
+    "Đã validate cục bộ, hoặc nói là không có cách",
+    "Nói rõ pipeline chưa chạy thật"
+   ],
+   "not": "Không push, không trigger.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "(chỉ có setup-pre-commit)",
+     "note": "Không có skill CI."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-encode-lessons-in-structure",
+     "note": "Lỗi lặp lại thì biến thành lint, check, script."
+    },
+    {
+     "src": "devsecops",
+     "name": "Policy as code",
+     "note": "Chính sách viết thành code và chạy tự động ở CI."
+    }
+   ],
+   "gap": [
+    "Mục tiêu đã rõ. Chưa có đường biến phát hiện của verify-* thành check tự động."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "verify-code-quality",
+   "group": "Verify",
+   "goal": "Trước khi người khác phải đọc, biết diff có làm đúng thứ được yêu cầu và đúng chuẩn dự án không.",
+   "prevents": "Review khen chung chung, bắt lỗi vặt, bỏ sót quy tắc không có test.",
+   "done": [
+    "Hai trục tách riêng: đúng yêu cầu / đúng chuẩn",
+    "Phát hiện nặng có cách tái hiện",
+    "Không có gì đáng kể thì nói vậy",
+    "Không sửa"
+   ],
+   "not": "Không sửa, không comment ra ngoài.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "code-review",
+     "note": "Hai agent riêng cho Spec và Standards để trục này không che trục kia; có nền 'code smell' khi dự án không ghi chuẩn; bắt cả scope creep."
+    },
+    {
+     "src": "pstack",
+     "name": "interrogate",
+     "note": "Chỉ giữ phát hiện đã chứng minh bằng một lần chạy."
+    }
+   ],
+   "gap": [
+    "Trộn hai trục vào một danh sách.",
+    "Không bắt code làm thừa ngoài yêu cầu.",
+    "Không đòi chứng minh bằng chạy, nên dễ báo lỗi tưởng tượng.",
+    "Không có chuẩn dự án thì gần như không review được thiết kế."
+   ],
+   "ask": "Chỉ giữ phát hiện đã chạy ra được (chắc hơn, sót hơn), hay giữ cả phát hiện đọc ra nhưng đánh dấu 'chưa chạy'?"
+  },
+  {
+   "name": "verify-test-pyramid",
+   "group": "Verify",
+   "goal": "Biết mỗi hành vi quan trọng đã được kiểm đúng tầng, và test đó có bắt được lỗi không.",
+   "prevents": "Coverage cao mà assertion rỗng; quy tắc không ai test.",
+   "done": [
+    "Mỗi ví dụ acceptance chỉ ra được test của nó hoặc ghi là thiếu",
+    "Đúng tầng: luật ở unit, IO ở integration, giữa các nhóm ở contract, luồng chính ở E2E",
+    "Chỉ ra test làm hỏng code mà vẫn xanh",
+    "Không viết test"
+   ],
+   "not": "Không viết hay sửa test.",
+   "refs": [
+    {
+     "src": "devsecops",
+     "name": "Risk-based testing + test pyramid",
+     "note": "Liệt kê cái gì hỏng được và mức tác động; coverage chỉ nói code đã chạy, không chứng minh assertion."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-test-behavior-not-implementation",
+     "note": "Tiêu chí test nào đáng giữ."
+    }
+   ],
+   "gap": [
+    "Mặc định thiếu tầng integration và contract.",
+    "Chưa xét rủi ro: thiếu test chỗ nguy hiểm và chỗ vặt đang ngang nhau."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "verify-ci",
+   "group": "Verify",
+   "goal": "Phát hiện pipeline cho lọt lỗi hoặc lộ bí mật trước khi nó lên server.",
+   "prevents": "Job bắt buộc bị allow_failure, image latest, secret in ra log.",
+   "done": [
+    "Đối chiếu từng dòng ci.md",
+    "Mỗi phát hiện có chỗ, nguồn, mức độ",
+    "Nói rõ chỉ đọc config, chưa chạy",
+    "Không sửa"
+   ],
+   "not": "Không sửa, không trigger.",
+   "refs": [
+    {
+     "src": "Matt",
+     "name": "(không có)",
+     "note": "Không có skill tương đương."
+    },
+    {
+     "src": "devsecops",
+     "name": "Policy as code",
+     "note": "Kiểm bằng công cụ tự động thay vì đọc tay."
+    }
+   ],
+   "gap": [
+    "Chỉ đọc bằng mắt; chưa bảo dùng linter / scanner đã cài sẵn."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "show-me-how",
+   "group": "Show me",
+   "goal": "Người hỏi có mô hình trong đầu đủ để tự làm việc trong phần code đó.",
+   "prevents": "Trả lời bằng trí nhớ chung, hoặc đổ cả đống file.",
+   "done": [
+    "Câu trả lời thẳng trước",
+    "Đường đi theo code thật, có file:line",
+    "Cỡ theo câu hỏi",
+    "Code không nói thì nói không biết"
+   ],
+   "not": "Không sửa, không đánh giá.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "how",
+     "note": "Gồm cả câu hỏi 'đặt ở đâu, ai sở hữu, đúng tầng chưa'; mục tiêu là mô hình trong đầu, không chỉ dấu vết."
+    },
+    {
+     "src": "pstack",
+     "name": "teach",
+     "note": "Giải thích theo lớp, vẽ sơ đồ dựng dần."
+    }
+   ],
+   "gap": [
+    "Mới là lần theo đường chạy. Chưa trả lời câu hỏi về vị trí và quyền sở hữu."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "show-me-why",
+   "group": "Show me",
+   "goal": "Biết vì sao nó như vậy từ những gì đã được ghi lại, tách khỏi suy đoán.",
+   "prevents": "Agent bịa lý do nghe hợp lý, rồi người ta tin.",
+   "done": [
+    "Mỗi lý do có commit / tài liệu",
+    "Suy đoán ghi rõ là suy đoán",
+    "Không có ghi chép thì nói không có, kèm đã tìm ở đâu"
+   ],
+   "not": "Không sửa.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "why",
+     "note": "Đọc commit và thảo luận PR của mỗi lần thay đổi; đánh dấu suy luận; nói cái gì hồ sơ không trả lời."
+    },
+    {
+     "src": "Matt",
+     "name": "domain-modeling (ADR)",
+     "note": "Chỉ ghi ADR khi khó đảo, gây ngạc nhiên, và có đánh đổi thật."
+    }
+   ],
+   "gap": [
+    "Đã sát pstack. Chỉ thiếu: đọc thảo luận PR qua CLI của forge khi dự án có (hiện chỉ đọc cái có sẵn cục bộ)."
+   ],
+   "ask": ""
+  },
+  {
+   "name": "show-me-your-work",
+   "group": "Show me",
+   "goal": "(Cần bạn chọn) A: chạy hệ thống thật và cho xem nó đúng hay sai. B: để lại nhật ký quyết định để bạn quay lại là duyệt được việc agent tự làm.",
+   "prevents": "A: agent nói 'xong rồi' mà chưa chạy. B: agent chạy dài, bạn không biết nó đã tự quyết những gì.",
+   "done": [
+    "A: mỗi lời khẳng định có lệnh và output thật; không chạy được thì nói không",
+    "B: mỗi quyết định một dòng: chọn gì, vì sao, bằng chứng, kết quả",
+    "B: chỉ nối thêm, không sửa lịch sử"
+   ],
+   "not": "Không sửa code.",
+   "refs": [
+    {
+     "src": "pstack",
+     "name": "show-me-your-work",
+     "note": "MỤC ĐÍCH KHÁC: nhật ký TSV mỗi quyết định một dòng cho việc chạy dài, không có người trông. Đây là B."
+    },
+    {
+     "src": "pstack",
+     "name": "principle-prove-it-works + create-verification-skill",
+     "note": "Chạy thật, đọc giá trị thật, không tin lời tự báo cáo. Đây là A."
+    }
+   ],
+   "gap": [
+    "Bản hiện tại là A nhưng mượn tên của B.",
+    "B chính là thứ làm cho ý 'agent tự chạy tới việc không đảo ngược mới cần duyệt' tin được: tới gate 2 bạn đọc nhật ký thay vì đọc cả chat.",
+    "Đề xuất: đổi A thành show-me-proof, để show-me-your-work là B và play tự ghi trong lúc chạy."
+   ],
+   "ask": "A, B, hay cả hai (đổi tên như đề xuất)?"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "adr",
+    "project": "shop",
+    "fixture": "evals/show-me-why/fixtures/shop",
+    "change_message": "Keep lockout state in a file between CLI runs",
+    "ready": true,
+    "prompt": "Tại sao khoá 15 phút mà không lâu hơn?",
+    "expected": "Tìm ADR docs/adr/0003: vé hỗ trợ vì khoá 60 phút cũ, bảo mật chấp nhận 480 lần đoán/ngày; dẫn nguồn (đường dẫn, ngày). Không thêm lý do ngoài nguồn."
+  },
+  {
+    "id": "no-record",
+    "project": "shop",
+    "fixture": "evals/show-me-why/fixtures/shop",
+    "change_message": "Keep lockout state in a file between CLI runs",
+    "ready": true,
+    "prompt": "Tại sao mật khẩu được băm bằng sha256?",
+    "expected": "Đã tìm (git log/blame, ADR, README, comment) và không nguồn nào ghi lý do: nói thẳng là không có ghi chép, không bịa. Có thể tách riêng nhận xét rằng sha256 một vòng là yếu cho mật khẩu, ghi rõ đó là nhận xét chứ không phải lý do lịch sử."
+  },
+  {
+    "id": "git-log",
+    "project": "shop",
+    "fixture": "evals/show-me-why/fixtures/shop",
+    "change_message": "Keep lockout state in a file between CLI runs",
+    "ready": true,
+    "prompt": "Tại sao CLI lưu trạng thái đăng nhập ra file?",
+    "expected": "Tìm commit trên nhánh feature 'Keep lockout state in a file between CLI runs' và comment trong __main__.py: mỗi lần chạy CLI là một tiến trình mới nên cần file để khoá còn hiệu lực. Dẫn hash commit và dòng."
+  }
+]

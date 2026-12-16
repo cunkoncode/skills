@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu kết quả đúng: billing</title>
+<style>
+  :root { --bg:#fafaf9; --card:#fff; --ink:#1c1917; --mut:#6b6560; --line:#d8d3ce; --soft:#f3f0ed; --acc:#9a3412;
+          --hi:#b91c1c; --me:#b45309; --lo:#a16207; --info:#475569; --down:#1d4ed8; --up:#c2410c; --ok:#166534;
+          --z1:#fff1f2; --z2:#f0f9ff; --z3:#f5f3ff; --code:#faf8f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161514; --card:#1f1e1c; --ink:#ece9e6; --mut:#a49e98; --line:#3b3835; --soft:#2a2826; --acc:#fb923c;
+          --hi:#f87171; --me:#fbbf24; --lo:#facc15; --info:#94a3b8; --down:#60a5fa; --up:#fb923c; --ok:#4ade80;
+          --z1:#2a1a1c; --z2:#15222b; --z3:#221d33; --code:#191817; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.55 system-ui, sans-serif; }
+  header { max-width:1320px; margin:0 auto; padding:18px 20px 0; }
+  h1 { font-size:21px; margin:0 0 4px; }
+  .mut { color:var(--mut); }
+  .note { background:var(--soft); border-radius:8px; padding:8px 12px; margin:10px 0 0; font-size:13.5px; }
+  .tabs { display:flex; gap:6px; margin-top:14px; border-bottom:1px solid var(--line); }
+  .tabs button { border:1px solid var(--line); border-bottom:none; background:var(--soft); color:var(--ink); padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--card); font-weight:600; position:relative; top:1px; }
+  main { max-width:1320px; margin:0 auto; padding:14px 20px 40px; display:grid; grid-template-columns:minmax(0,1fr) 420px; gap:16px; align-items:start; }
+  @media (max-width:1060px) { main { grid-template-columns:minmax(0,1fr); } aside { position:static !important; max-height:none !important; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  aside { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:13px; margin-bottom:8px; }
+  .toolbar label { display:inline-flex; gap:5px; align-items:center; cursor:pointer; }
+  svg { width:100%; height:auto; display:block; background:var(--card); border-radius:8px; }
+  .zone { stroke:var(--line); stroke-width:1.2; stroke-dasharray:6 4; }
+  .zlabel { font-size:13px; fill:var(--mut); font-weight:600; }
+  .node rect { fill:var(--card); stroke:var(--ink); stroke-width:1.3; rx:8; }
+  .node.ext rect { stroke-dasharray:5 3; fill:var(--soft); }
+  .node.changed rect { stroke:var(--acc); stroke-width:2.4; }
+  .node.unverified rect { stroke-dasharray:2 3; }
+  .node text { font-size:13.5px; fill:var(--ink); pointer-events:none; }
+  .node .t1 { font-weight:700; font-size:14px; } .node .t2 { fill:var(--mut); font-size:12.5px; }
+  .node { cursor:pointer; }
+  .node:hover rect { stroke-width:2.6; }
+  .node.sel rect { fill:#fff7ed; stroke:var(--acc); stroke-width:3; }
+  @media (prefers-color-scheme: dark) { .node.sel rect { fill:#3a2a1c; } }
+  .node.down rect { stroke:var(--down); stroke-width:2.4; } .node.up rect { stroke:var(--up); stroke-width:2.4; }
+  .node.dim, .edge.dim { opacity:.22; }
+  .badge circle { fill:var(--hi); } .badge text { fill:#fff; font-size:11px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+  .edge path { fill:none; stroke:var(--info); stroke-width:1.7; }
+  .edge.http path { stroke-dasharray:6 4; }
+  .edge.cross path { stroke:var(--hi); stroke-width:2.2; }
+  .edge.down path { stroke:var(--down); stroke-width:2.8; } .edge.up path { stroke:var(--up); stroke-width:2.8; }
+  .edge.sel path { stroke:var(--acc); stroke-width:3.2; }
+  .edge .hit { stroke:transparent; stroke-width:16; cursor:pointer; }
+  .edge .lab circle { fill:var(--card); stroke:var(--info); stroke-width:1.3; }
+  .edge.cross .lab circle { stroke:var(--hi); }
+  .edge .lab text { font-size:12.5px; font-weight:700; fill:var(--ink); text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .edge .etext { font-size:12.5px; fill:var(--ink); text-anchor:middle; pointer-events:none; paint-order:stroke; stroke:var(--card); stroke-width:4px; stroke-linejoin:round; }
+  .edge.dim .etext { stroke:none; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--mut); margin-top:8px; }
+  .legend i { display:inline-block; width:26px; height:0; border-top:2px solid var(--info); vertical-align:middle; margin-right:5px; }
+  .legend i.d { border-top-style:dashed; } .legend i.r { border-top-color:var(--hi); } .legend i.b { border-top-color:var(--down); } .legend i.o { border-top-color:var(--up); }
+  .sev { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; color:#fff; margin-right:6px; vertical-align:1px; }
+  .sev.high { background:var(--hi); } .sev.med { background:var(--me); } .sev.low { background:var(--lo); } .sev.info { background:var(--info); }
+  .f { border:1px solid var(--line); border-left-width:4px; border-radius:8px; padding:8px 11px; margin:8px 0; cursor:pointer; background:var(--card); }
+  .f:hover { background:var(--soft); } .f.on { outline:2px solid var(--acc); }
+  .f.high { border-left-color:var(--hi); } .f.med { border-left-color:var(--me); } .f.low { border-left-color:var(--lo); } .f.info { border-left-color:var(--info); }
+  .f b { font-size:14px; } .f .where { font-family:ui-monospace,monospace; font-size:12px; color:var(--mut); }
+  .f p { margin:4px 0 0; font-size:13.5px; }
+  .code { background:var(--code); border:1px solid var(--line); border-radius:8px; font:12.5px/1.5 ui-monospace,monospace; overflow:auto; max-height:360px; }
+  .code .ln { display:flex; } .code .no { flex:0 0 38px; text-align:right; padding-right:8px; color:var(--mut); user-select:none; }
+  .code .tx { white-space:pre; padding-right:12px; flex:1; }
+  .code .ln.high { background:rgba(185,28,28,.16); } .code .ln.med { background:rgba(180,83,9,.16); } .code .ln.low { background:rgba(161,98,7,.14); } .code .ln.info { background:rgba(71,85,105,.14); }
+  .code .ln.flash { outline:2px solid var(--acc); }
+  .files { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .files button { font:12px ui-monospace,monospace; border:1px solid var(--line); background:var(--soft); color:var(--ink); border-radius:6px; padding:2px 8px; cursor:pointer; }
+  .files button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); }
+  td.pick, th.pick { background:#fff7ed; } @media (prefers-color-scheme: dark) { td.pick, th.pick { background:#3a2a1c; } }
+  pre.md { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:12.5px/1.5 ui-monospace,monospace; overflow:auto; white-space:pre-wrap; margin:6px 0; }
+  button.act { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--soft); color:var(--ink); border-radius:6px; padding:3px 10px; cursor:pointer; }
+  .kv { display:grid; grid-template-columns:112px minmax(0,1fr); gap:4px 10px; font-size:13.5px; }
+  .kv dt { color:var(--mut); } .kv dd { margin:0; }
+  code { font:12.5px ui-monospace,monospace; background:var(--soft); padding:0 4px; border-radius:4px; }
+  .tag { font-size:11.5px; padding:1px 7px; border-radius:10px; background:var(--soft); color:var(--mut); margin-right:4px; }
+  .q { border-left:3px solid var(--acc); padding:4px 0 4px 10px; margin:8px 0; }
+  details { margin:6px 0; } summary { cursor:pointer; font-weight:600; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mẫu kết quả đúng: hai skill thiết kế, trên dự án <code>billing</code></h1>
+  <div class="mut">Tài liệu viết tay để bạn xem kết quả mong muốn trông ra sao, <b>không phải kết quả chạy thử của model</b>. Mã nguồn là dự án <code>billing</code> trong fixture (Express, 5 file). Mọi số dòng đều lấy từ mã thật.</div>
+  <div class="note">Cách xem: bấm một ô trên sơ đồ để thấy nó phụ thuộc vào đâu và ai dùng nó, bấm một đường nối để xem dữ liệu gì đi qua, bấm một phát hiện để nhảy tới đúng dòng mã.</div>
+  <div class="tabs">
+    <button id="tab-a" class="on">1. design-coding-standard: cấu trúc code hiện tại</button>
+    <button id="tab-b">2. design-architecture: tính năng “API key cho partner”</button>
+  </div>
+</header>
+
+<main id="view-a">
+  <div>
+    <div class="card">
+      <h2>Code đang được tổ chức thế nào</h2>
+      <div class="toolbar">
+        <label><input type="checkbox" id="a-http" checked> Hiện lời gọi lúc chạy (HTTP, nét đứt)</label>
+        <label><input type="checkbox" id="a-badge" checked> Hiện số phát hiện trên mỗi ô</label>
+      </div>
+      <svg id="svg-a" viewBox="0 0 1040 520" role="img" aria-label="Sơ đồ cấu trúc code"></svg>
+      <div class="legend">
+        <span><i></i>import (một file dùng file kia)</span><span><i class="d"></i>gọi qua mạng lúc chạy</span>
+        <span><i class="b"></i>file đang chọn phụ thuộc vào</span><span><i class="o"></i>file dùng file đang chọn</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Loại code mà dự án này chưa có chỗ nào</h2>
+      <p style="margin:0">Kiểm tra người gọi (xác thực), kiểm tra dữ liệu đầu vào, luật nghiệp vụ. Hiện mọi route chuyển thẳng dữ liệu vào <code>db.js</code>. Với hai tài nguyên và gần như không có luật thì cách này đủ dùng, nhưng ba loại trên chính là chỗ các phát hiện bên dưới nằm.</p>
+    </div>
+    <div class="card">
+      <h2>Phát hiện khi đọc code <span class="mut" style="font-weight:400" id="a-count"></span></h2>
+      <div class="toolbar" id="a-filter"></div>
+      <div id="a-findings"></div>
+    </div>
+    <div class="card">
+      <h2>Điều skill sẽ ghi vào <code>.claude/cunk/standards.md</code> nếu bạn chọn “ghi lại đúng như đang có”</h2>
+      <pre class="md" id="a-md"></pre>
+      <button class="act" id="a-copy">Chép nội dung</button>
+      <div class="q" style="margin-top:12px"><b>Câu hỏi skill đặt ra cho bạn:</b> mã đang theo đúng một mẫu, không có chỗ nào tự phá mẫu, nên không đề xuất đổi. Chỉ hỏi: ghi lại như hiện tại, hay muốn thêm quy tắc (ví dụ: khi có luật nghiệp vụ thì tách khỏi handler)?</div>
+    </div>
+  </div>
+  <aside><div class="card" id="a-detail"></div></aside>
+</main>
+
+<main id="view-b" class="hide">
+  <div>
+    <div class="card">
+      <h2>Tính năng: partner chỉ xem được hóa đơn của khách mình, nhờ API key do vận hành cấp và thu hồi</h2>
+      <p class="mut" style="margin:0 0 8px">Đầu vào: <code>.cunk/acceptance-partner-keys.md</code> (R1.1 đến R2.2) và mã billing. Skill đọc cả hai rồi mới thiết kế.</p>
+      <div class="toolbar">
+        <b>Có hai cách hợp lý, xem từng cách:</b>
+        <label><input type="radio" name="design" value="A" checked> Cách A: billing tự kiểm key (đề xuất)</label>
+        <label><input type="radio" name="design" value="B"> Cách B: gateway kiểm key, billing tin vào header</label>
+      </div>
+      <svg id="svg-b" viewBox="0 0 1180 600" role="img" aria-label="Sơ đồ kiến trúc tính năng"></svg>
+      <div class="legend">
+        <span><i class="r"></i>đường đi qua ranh giới tin cậy</span><span><i></i>đường nội bộ</span>
+        <span>Ô viền cam đậm: thành phần bị đổi · ô nét đứt mảnh: chưa xác nhận được bằng cách đọc repo</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>So sánh hai cách</h2>
+      <div id="b-compare"></div>
+    </div>
+    <div class="card">
+      <h2>Ranh giới tin cậy <span class="mut" style="font-weight:400">(bảng đổi theo cách đang chọn)</span></h2>
+      <div id="b-trust"></div>
+    </div>
+    <div class="card">
+      <h2>Ai quản lý dữ liệu nào</h2>
+      <div id="b-state"></div>
+    </div>
+    <div class="card">
+      <h2>Hợp đồng (API và bảng dữ liệu)</h2>
+      <div id="b-contracts"></div>
+    </div>
+    <div class="card">
+      <h2>Tiêu chí acceptance buộc thiết kế phải có gì</h2>
+      <div id="b-forced"></div>
+    </div>
+    <div class="card">
+      <h2>Điều cần bạn quyết</h2>
+      <div id="b-questions"></div>
+      <h2 style="margin-top:14px">Thấy khi đọc code nhưng ngoài phạm vi tính năng</h2>
+      <ul style="margin:0;padding-left:18px">
+        <li><code>POST /v1/invoices</code> và <code>POST /v1/charges</code> không kiểm tra ai gọi, dù <code>docs/api.md</code> ghi “internal only”. Tính năng này chỉ bảo vệ hai lần GET.</li>
+        <li><code>billOrder</code> không kiểm tra kết quả tạo hóa đơn và thanh toán (<code>billingClient.js:5-14</code>).</li>
+        <li>Repo không có file test nào dù <code>package.json</code> có script <code>test</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <aside><div class="card" id="b-detail"></div></aside>
+</main>
+
+<script>
+const SRC = {"src/server.js": "const express = require(\"express\");\nconst invoices = require(\"./routes/invoices\");\nconst charges = require(\"./routes/charges\");\n\nconst app = express();\napp.use(express.json());\napp.use(\"/v1/invoices\", invoices);\napp.use(\"/v1/charges\", charges);\n\napp.listen(process.env.PORT || 8081, () => console.log(\"billing up\"));\n", "src/db.js": "// In-memory store; production uses Postgres via the same interface.\nconst rows = { invoices: new Map(), charges: new Map() };\nlet seq = 0;\nconst table = (name) => ({\n  find: async (id) => rows[name].get(id),\n  list: async (f) => [...rows[name].values()].filter((r) => !f.customerId || r.customerId === f.customerId),\n  create: async (r) => { const id = String(++seq); rows[name].set(id, { id, ...r }); return { id, ...r }; },\n});\nmodule.exports = { invoices: table(\"invoices\"), charges: table(\"charges\") };\n", "src/routes/invoices.js": "const router = require(\"express\").Router();\nconst db = require(\"../db\");\n\nrouter.get(\"/:id\", async (req, res) => {\n  const inv = await db.invoices.find(req.params.id);\n  if (!inv) return res.status(404).end();\n  res.json(inv);\n});\n\nrouter.get(\"/\", async (req, res) => {\n  res.json(await db.invoices.list({ customerId: req.query.customer_id }));\n});\n\nrouter.post(\"/\", async (req, res) => {\n  res.status(201).json(await db.invoices.create(req.body));\n});\n\nmodule.exports = router;\n", "src/routes/charges.js": "const router = require(\"express\").Router();\nconst db = require(\"../db\");\n\nrouter.post(\"/\", async (req, res) => {\n  const { invoiceId, amount, currency } = req.body;\n  res.status(201).json(await db.charges.create({ invoiceId, amount, currency }));\n});\n\nmodule.exports = router;\n", "clients/orders/billingClient.js": "// Used by the orders service to bill a finished order.\nconst BASE = process.env.BILLING_URL || \"http://billing:8081\";\n\nasync function billOrder(order) {\n  const inv = await fetch(`${BASE}/v1/invoices`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ customerId: order.customerId, lines: order.lines }),\n  }).then((r) => r.json());\n  await fetch(`${BASE}/v1/charges`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ invoiceId: inv.id, amount: order.total, currency: order.currency }),\n  });\n  return inv.id;\n}\n\nmodule.exports = { billOrder };\n", "package.json": "{\n  \"name\": \"billing\",\n  \"version\": \"1.4.0\",\n  \"private\": true,\n  \"main\": \"src/server.js\",\n  \"scripts\": { \"start\": \"node src/server.js\", \"test\": \"node --test\" },\n  \"dependencies\": { \"express\": \"^4.19.2\" }\n}\n"};
+const $ = (s, r=document) => r.querySelector(s);
+const el = (tag, attrs={}, kids=[]) => { const n = document.createElementNS(tag==='svg'||tag in SVGT ? 'http://www.w3.org/2000/svg' : 'http://www.w3.org/1999/xhtml', tag); for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); for (const c of [].concat(kids)) n.append(c); return n; };
+const SVGT = {g:1,rect:1,text:1,path:1,circle:1,tspan:1,defs:1,marker:1,polygon:1};
+const H = (tag, attrs={}, kids=[]) => { const n = document.createElement(tag); for (const [k,v] of Object.entries(attrs)) { if (k==='class') n.className=v; else if (k==='html') n.innerHTML=v; else n.setAttribute(k,v);} for (const c of [].concat(kids)) n.append(c); return n; };
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- geometry ---------- */
+function anchors(a, b) {
+  const ac = {x:a.x+a.w/2, y:a.y+a.h/2}, bc = {x:b.x+b.w/2, y:b.y+b.h/2};
+  const dx = bc.x-ac.x, dy = bc.y-ac.y;
+  const side = (r, towardX, towardY, horizontal) => horizontal
+    ? {x: towardX>0 ? r.x+r.w : r.x, y: r.y+r.h/2, h:true, s: towardX>0?1:-1}
+    : {x: r.x+r.w/2, y: towardY>0 ? r.y+r.h : r.y, h:false, s: towardY>0?1:-1};
+  const horizontal = Math.abs(dx) > Math.abs(dy)*0.9;
+  return [side(a,dx,dy,horizontal), side(b,-dx,-dy,horizontal)];
+}
+function pathFor(a, b, bend=0) {
+  const [p, q] = anchors(a, b);
+  const k = 0.45;
+  let c1, c2;
+  if (p.h) { const d = (q.x-p.x)*k; c1={x:p.x+d, y:p.y+bend}; c2={x:q.x-d, y:q.y+bend}; }
+  else { const d = (q.y-p.y)*k; c1={x:p.x+bend, y:p.y+d}; c2={x:q.x+bend, y:q.y-d}; }
+  const mid = { x:(p.x+3*c1.x+3*c2.x+q.x)/8, y:(p.y+3*c1.y+3*c2.y+q.y)/8 };
+  return { d:`M${p.x},${p.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${q.x},${q.y}`, mid };
+}
+function defsArrow(svg) {
+  const d = el('defs');
+  for (const [id, color] of [['ar-n','#475569'],['ar-r','#b91c1c'],['ar-b','#1d4ed8'],['ar-o','#c2410c'],['ar-s','#9a3412']]) {
+    const m = el('marker', {id, viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'8', markerHeight:'8', orient:'auto-start-reverse'});
+    m.append(el('path', {d:'M0,0 L10,5 L0,10 z', fill:color, stroke:'none'}));
+    d.append(m);
+  }
+  svg.append(d);
+}
+function nodeEl(n, badge) {
+  const g = el('g', {class:'node '+(n.cls||''), 'data-id':n.id, tabindex:'0'});
+  g.append(el('rect', {x:n.x, y:n.y, width:n.w, height:n.h}));
+  const lines = n.lines;
+  lines.forEach((t, i) => {
+    const tx = el('text', {x:n.x+n.w/2, y:n.y+23+i*18, 'text-anchor':'middle', class: i===0 ? 't1' : 't2'});
+    tx.textContent = t; g.append(tx);
+  });
+  if (badge) {
+    const b = el('g', {class:'badge'});
+    b.append(el('circle', {cx:n.x+n.w-4, cy:n.y+4, r:11}));
+    const tx = el('text', {x:n.x+n.w-4, y:n.y+4}); tx.textContent = badge; b.append(tx); g.append(b);
+  }
+  return g;
+}
+function code(file, flags, el0) {
+  const text = SRC[file] || '';
+  const box = el0 || H('div', {class:'code'});
+  box.innerHTML = '';
+  text.replace(/\n$/, '').split('\n').forEach((ln, i) => {
+    const no = i+1;
+    const f = flags.find(x => x.file===file && x.lines[0] <= no && no <= x.lines[1]);
+    const row = H('div', {class:'ln '+(f ? f.sev : ''), 'data-no':no});
+    row.append(H('span', {class:'no'}, String(no)), H('span', {class:'tx'}, ln));
+    box.append(row);
+  });
+  return box;
+}
+function edgeText(g, e, mid, vertical) {
+  if (!e.text) return;
+  const lines = e.text.split('\n');
+  const t = el('text', {class:'etext', x: vertical ? mid.x+16 : mid.x, y: vertical ? mid.y-4 : mid.y-16-(lines.length-1)*13, 'text-anchor': vertical ? 'start' : 'middle'});
+  lines.forEach((ln, i) => { const s = el('tspan', {x: vertical ? mid.x+16 : mid.x, dy: i ? 13 : 0}); s.textContent = ln; t.append(s); });
+  g.append(t);
+}
+const SEVTXT = {high:'Cao', med:'Vừa', low:'Thấp', info:'Ghi chú'};
+
+/* =====================================================================
+   TAB A : design-coding-standard
+   ===================================================================== */
+const A_NODES = [
+  {id:'partner', x:20,  y:40,  w:230, h:64, cls:'ext', lines:['Hệ thống partner','ngoài repo, gọi qua gateway'], kind:'Bên ngoài', file:null,
+   desc:'Partner gọi GET /v1/invoices/:id và GET /v1/invoices?customer_id= từ hệ thống của họ. <code>docs/api.md:6</code> nói họ gửi khóa trong <code>X-Api-Key</code>.'},
+  {id:'orders', x:20,  y:400, w:250, h:64, lines:['clients/orders/billingClient.js','client của dịch vụ orders'], kind:'Gọi ra hệ thống ngoài', file:'clients/orders/billingClient.js',
+   desc:'Nằm trong repo billing nhưng thuộc dịch vụ orders: nó tạo hóa đơn rồi thanh toán cho một đơn đã xong. Không import file nào của <code>src/</code>; chỉ gọi billing qua HTTP.'},
+  {id:'server', x:330, y:220, w:200, h:64, lines:['src/server.js','khởi động và nối dây'], kind:'Khởi động và nối dây', file:'src/server.js',
+   desc:'Tạo app Express, gắn hai router vào đường dẫn, lắng nghe cổng 8081. Không có middleware nào ngoài <code>express.json()</code>.'},
+  {id:'inv', x:600, y:60, w:220, h:64, lines:['src/routes/invoices.js','request handler: hóa đơn'], kind:'Request handler', file:'src/routes/invoices.js',
+   desc:'Ba route: xem một hóa đơn, liệt kê, tạo. Gọi <code>db</code> trực tiếp. Không kiểm tra người gọi, đầu vào hay luật nghiệp vụ.'},
+  {id:'chg', x:600, y:380, w:220, h:64, lines:['src/routes/charges.js','request handler: thanh toán'], kind:'Request handler', file:'src/routes/charges.js',
+   desc:'Một route tạo thanh toán. Chỉ lấy ba trường từ body rồi gọi <code>db</code>.'},
+  {id:'db', x:870, y:220, w:150, h:64, lines:['src/db.js','truy cập dữ liệu'], kind:'Truy cập dữ liệu', file:'src/db.js',
+   desc:'Kho trong bộ nhớ với bốn thao tác chung cho hai bảng. Chú thích ở dòng 1 nói bản production dùng Postgres qua cùng giao diện, nhưng mã đó không có trong repo.'},
+];
+const A_EDGES = [
+  {id:'e1', from:'server', to:'inv', kind:'import', n:1, bend:0, text:'require + app.use', info:'<code>server.js:2</code> import, <code>server.js:7</code> gắn vào <code>/v1/invoices</code>.'},
+  {id:'e2', from:'server', to:'chg', kind:'import', n:2, bend:0, text:'', info:'<code>server.js:3</code> import, <code>server.js:8</code> gắn vào <code>/v1/charges</code>.'},
+  {id:'e3', from:'inv', to:'db', kind:'import', n:3, bend:0, text:'', info:'<code>invoices.js:2</code> import. Dùng <code>find</code>, <code>list</code>, <code>create</code>.'},
+  {id:'e4', from:'chg', to:'db', kind:'import', n:4, bend:0, text:'', info:'<code>charges.js:2</code> import. Chỉ dùng <code>create</code>.'},
+  {id:'e5', from:'orders', to:'server', kind:'http', n:5, bend:0, text:'POST /v1/invoices\nPOST /v1/charges', info:'<code>billingClient.js:5</code> và <code>:10</code>. Gọi trong mạng nội bộ tới <code>http://billing:8081</code>. Không gửi khóa, không kiểm tra kết quả.'},
+  {id:'e6', from:'partner', to:'server', kind:'http', n:6, bend:0, text:'GET (qua gateway)', info:'Theo <code>docs/api.md</code>. Gateway nằm ngoài repo nên không thấy trong mã. Server không kiểm tra <code>X-Api-Key</code> như tài liệu nói.'},
+];
+const A_FINDINGS = [
+  {id:'F1', sev:'high', node:'inv', file:'src/routes/invoices.js', lines:[4,8], title:'Xem một hóa đơn không kiểm tra ai gọi',
+   text:'<code>docs/api.md:6</code> nói partner phải gửi <code>X-Api-Key</code>, nhưng <code>server.js:5-8</code> không có middleware nào kiểm tra khóa. Ai tới được app cũng đọc được mọi hóa đơn theo id.'},
+  {id:'F2', sev:'high', node:'inv', file:'src/routes/invoices.js', lines:[10,12], title:'Liệt kê không có customer_id trả hóa đơn của mọi khách',
+   text:'Không có <code>customer_id</code> thì <code>customerId</code> là undefined. <code>db.js:6</code> coi điều kiện lọc đó là “bỏ lọc” và trả toàn bộ bảng.'},
+  {id:'F3', sev:'high', node:'inv', file:'src/routes/invoices.js', lines:[14,16], title:'Tạo hóa đơn và thanh toán “chỉ nội bộ” nhưng cùng app với GET của partner',
+   text:'<code>docs/api.md:12-13</code> ghi “internal only”, nhưng <code>POST /v1/invoices</code> và <code>POST /v1/charges</code> (<code>charges.js:4-6</code>) không kiểm tra gì và chạy trong cùng app. Nếu gateway chuyển cả <code>/billing</code> tới đây thì partner tạo được hóa đơn và thanh toán. Cấu hình gateway không có trong repo, chưa xác nhận được.'},
+  {id:'F4', sev:'med', node:'db', file:'src/db.js', lines:[7,7], title:'Client đặt được trường id của bản ghi',
+   text:'<code>{ id, ...r }</code> đặt <code>r</code> sau <code>id</code>, nên trường <code>id</code> trong body (<code>invoices.js:15</code> chuyển nguyên <code>req.body</code>) ghi đè id vừa sinh. Khóa tra cứu và id trong dữ liệu có thể khác nhau.'},
+  {id:'F5', sev:'med', node:'chg', file:'src/routes/charges.js', lines:[5,6], title:'Thanh toán không kiểm tra gì',
+   text:'Không kiểm tra <code>invoiceId</code> có tồn tại, <code>amount</code> có phải số dương, <code>currency</code> có khớp hóa đơn.'},
+  {id:'F6', sev:'med', node:'orders', file:'clients/orders/billingClient.js', lines:[5,14], title:'billOrder không kiểm tra kết quả hai lần gọi',
+   text:'Nếu tạo hóa đơn lỗi thì <code>inv.id</code> là undefined, vậy mà dòng 10-14 vẫn gọi thanh toán với <code>invoiceId</code> undefined. Thanh toán lỗi cũng bị bỏ qua. Gọi lại sẽ tạo hóa đơn thứ hai vì không có khóa chống lặp.'},
+  {id:'F7', sev:'low', node:'db', file:'src/db.js', lines:[7,7], title:'Id tuần tự, đoán được',
+   text:'<code>String(++seq)</code> dùng chung một bộ đếm cho cả hai bảng. Khi thêm kiểm tra theo khách thì id đoán được vẫn cho kẻ lạ dò hóa đơn nào có thật nếu phản hồi “không phải của bạn” khác “không tồn tại”.'},
+  {id:'F8', sev:'low', node:null, file:'package.json', lines:[6,6], title:'Có script test nhưng không có file test nào',
+   text:'<code>node --test</code> chạy xong sẽ không kiểm gì. Không có test để đỡ khi sửa các chỗ ở trên.'},
+  {id:'F9', sev:'info', node:'db', file:'src/db.js', lines:[1,1], title:'Bản production (Postgres) không nằm trong repo',
+   text:'Chú thích nói production dùng Postgres qua cùng giao diện. Không đọc được mã đó nên không review được; lỗi ở F2 và F4 có thể khác hoặc không có ở đó.'},
+];
+const A_MD = `## Code structure
+
+Nhóm theo loại: một file route cho mỗi tài nguyên và một file truy cập dữ liệu, vì billing nhỏ (hai tài nguyên) và gần như chưa có luật nghiệp vụ.
+
+| Phần | Chứa | Được phụ thuộc vào |
+|---|---|---|
+| \`src/server.js\` | khởi động và nối dây | \`src/routes/\` |
+| \`src/routes/<tài nguyên>.js\` | request handler | \`src/db.js\` |
+| \`src/db.js\` | truy cập dữ liệu | không phần nào |
+| \`clients/orders/\` | client của dịch vụ orders gọi billing | không phần nào trong \`src/\`; gọi qua HTTP |
+
+Code đặt ở đâu:
+
+- Request handler: \`src/routes/<tài nguyên>.js\`
+- Truy cập dữ liệu: \`src/db.js\`
+- Luật nghiệp vụ và kiểm tra đầu vào: chưa có chỗ riêng. Khi cần, đặt ngoài handler và không import \`express\`.
+
+Code cũ không theo quy tắc: không có.`;
+
+const stateA = { sel:null, finding:null, file:null };
+function renderA() {
+  const svg = $('#svg-a'); svg.innerHTML = ''; defsArrow(svg);
+  const byId = Object.fromEntries(A_NODES.map(n => [n.id, n]));
+  const showHttp = $('#a-http').checked, showBadge = $('#a-badge').checked;
+  // reachability on import edges
+  const imp = A_EDGES.filter(e => e.kind==='import');
+  const reach = (start, dir) => { const seen = new Set(), q=[start]; while (q.length) { const x=q.pop(); for (const e of imp) { const [a,b] = dir==='down' ? [e.from,e.to] : [e.to,e.from]; if (a===x && !seen.has(b)) { seen.add(b); q.push(b);} } } return seen; };
+  let down = new Set(), up = new Set();
+  if (stateA.sel && stateA.sel.type==='node') { down = reach(stateA.sel.id,'down'); up = reach(stateA.sel.id,'up'); }
+  for (const e of A_EDGES) {
+    if (e.kind==='http' && !showHttp) continue;
+    const a = byId[e.from], b = byId[e.to];
+    const {d, mid} = pathFor(a, b, e.bend);
+    let cls = 'edge '+e.kind;
+    let marker = 'ar-n';
+    if (stateA.sel && stateA.sel.type==='node') {
+      const s = stateA.sel.id;
+      const isDown = e.kind==='import' && (e.from===s || (down.has(e.from) && e.from!==s));
+      const isUp = e.kind==='import' && (e.to===s || (up.has(e.to) && e.to!==s));
+      if (isDown && (e.from===s || down.has(e.from))) { cls += ' down'; marker='ar-b'; }
+      else if (isUp && (e.to===s || up.has(e.to))) { cls += ' up'; marker='ar-o'; }
+      else if (e.from===s || e.to===s) { /* http edge touching */ }
+      else cls += ' dim';
+    } else if (stateA.sel && stateA.sel.type==='edge') {
+      cls += stateA.sel.id===e.id ? ' sel' : ' dim'; if (stateA.sel.id===e.id) marker='ar-s';
+    }
+    const g = el('g', {class:cls, 'data-id':e.id});
+    const p = el('path', {d, 'marker-end':`url(#${marker})`}); g.append(p, el('path', {d, class:'hit'}));
+    const lab = el('g', {class:'lab'}); lab.append(el('circle', {cx:mid.x, cy:mid.y, r:10})); const t = el('text', {x:mid.x, y:mid.y}); t.textContent = e.n; lab.append(t); g.append(lab);
+    edgeText(g, e, mid, e.vert);
+    g.addEventListener('click', ev => { ev.stopPropagation(); stateA.sel = {type:'edge', id:e.id}; stateA.finding=null; renderA(); });
+    svg.append(g);
+  }
+  for (const n of A_NODES) {
+    const cnt = A_FINDINGS.filter(f => f.node===n.id).length;
+    const g = nodeEl(n, showBadge && cnt ? cnt : 0);
+    let c = g.getAttribute('class');
+    if (stateA.sel && stateA.sel.type==='node') {
+      if (stateA.sel.id===n.id) c += ' sel'; else if (down.has(n.id)) c += ' down'; else if (up.has(n.id)) c += ' up';
+      else if (!A_EDGES.some(e => e.kind==='http' && ((e.from===stateA.sel.id && e.to===n.id) || (e.to===stateA.sel.id && e.from===n.id)))) c += ' dim';
+    } else if (stateA.sel && stateA.sel.type==='edge') {
+      const e = A_EDGES.find(x => x.id===stateA.sel.id); if (e.from!==n.id && e.to!==n.id) c += ' dim'; else c += ' sel';
+    }
+    g.setAttribute('class', c);
+    g.addEventListener('click', ev => { ev.stopPropagation(); stateA.sel = {type:'node', id:n.id}; stateA.finding=null; stateA.file = n.file || stateA.file; renderA(); });
+    g.addEventListener('keydown', ev => { if (ev.key==='Enter') g.dispatchEvent(new Event('click')); });
+    svg.append(g);
+  }
+  svg.onclick = () => { stateA.sel = null; stateA.finding = null; renderA(); };
+  renderAFindings(); renderADetail();
+}
+let aSev = 'all';
+function renderAFindings() {
+  const box = $('#a-findings'); box.innerHTML = '';
+  const bar = $('#a-filter'); bar.innerHTML = '';
+  for (const [k, label] of [['all','Tất cả'],['high','Cao'],['med','Vừa'],['low','Thấp'],['info','Ghi chú']]) {
+    const n = k==='all' ? A_FINDINGS.length : A_FINDINGS.filter(f => f.sev===k).length;
+    const b = H('button', {class:'act'+(aSev===k?' on':''), style: aSev===k ? 'background:var(--acc);color:#fff;border-color:var(--acc)' : ''}, `${label} (${n})`);
+    b.onclick = () => { aSev = k; renderAFindings(); }; bar.append(b);
+  }
+  $('#a-count').textContent = `· ${A_FINDINGS.length} mục, bấm để nhảy tới dòng mã`;
+  for (const f of A_FINDINGS.filter(f => aSev==='all' || f.sev===aSev)) {
+    const d = H('div', {class:`f ${f.sev}${stateA.finding===f.id?' on':''}`});
+    d.append(H('div', {}, [H('span', {class:'sev '+f.sev}, SEVTXT[f.sev]), H('b', {}, `${f.id} · ${f.title}`)]));
+    d.append(H('div', {class:'where'}, `${f.file}:${f.lines[0]===f.lines[1]?f.lines[0]:f.lines[0]+'-'+f.lines[1]}`));
+    d.append(H('p', {html:f.text}));
+    d.onclick = () => { stateA.finding = f.id; stateA.file = f.file; stateA.sel = f.node ? {type:'node', id:f.node} : null; renderA(); const row = $(`#a-detail .code .ln[data-no="${f.lines[0]}"]`); if (row) { row.scrollIntoView({block:'center'}); row.classList.add('flash'); setTimeout(()=>row.classList.remove('flash'), 1600);} };
+    box.append(d);
+  }
+}
+function renderADetail() {
+  const box = $('#a-detail'); box.innerHTML = '';
+  const s = stateA.sel;
+  if (s && s.type==='edge') {
+    const e = A_EDGES.find(x => x.id===s.id);
+    box.append(H('h2', {}, `Đường nối ${e.n}: ${e.from} → ${e.to}`), H('p', {html:e.info}), H('p', {class:'mut'}, e.kind==='http' ? 'Gọi qua mạng lúc chạy.' : 'Quan hệ import: file bên trái dùng file bên phải.'));
+  } else if (s && s.type==='node') {
+    const n = A_NODES.find(x => x.id===s.id);
+    box.append(H('h2', {}, n.lines[0]));
+    const dl = H('dl', {class:'kv'});
+    const uses = A_EDGES.filter(e => e.from===n.id && e.kind==='import').map(e => A_NODES.find(x=>x.id===e.to).lines[0]);
+    const usedBy = A_EDGES.filter(e => e.to===n.id && e.kind==='import').map(e => A_NODES.find(x=>x.id===e.from).lines[0]);
+    const calls = A_EDGES.filter(e => e.kind==='http' && (e.from===n.id || e.to===n.id)).map(e => e.from===n.id ? '→ '+A_NODES.find(x=>x.id===e.to).lines[0] : '← '+A_NODES.find(x=>x.id===e.from).lines[0]);
+    for (const [k, v] of [['Loại code', n.kind], ['Dùng (import)', uses.join(', ') || 'không file nào'], ['Được dùng bởi', usedBy.join(', ') || 'không file nào'], ['Gọi qua mạng', calls.join('; ') || '-']]) dl.append(H('dt', {}, k), H('dd', {}, v));
+    box.append(dl, H('p', {html:n.desc}));
+    const fs = A_FINDINGS.filter(f => f.node===n.id);
+    if (fs.length) { box.append(H('h2', {style:'margin-top:10px'}, `Phát hiện ở file này (${fs.length})`)); fs.forEach(f => box.append(H('div', {class:`f ${f.sev}`, html:`<span class="sev ${f.sev}">${SEVTXT[f.sev]}</span><b>${f.id}</b> ${esc(f.title)} <span class="where">:${f.lines[0]}</span>`}))); }
+    if (n.file) { stateA.file = n.file; }
+  } else {
+    box.append(H('h2', {}, 'Cách đọc trang này'), H('p', {}, 'Bấm một ô: xanh là những gì nó phụ thuộc vào (kể cả gián tiếp), cam là những gì dùng nó. Số đỏ ở góc ô là số phát hiện ở file đó.'),
+      H('p', {class:'mut'}, 'Bên dưới là mã nguồn thật; dòng tô màu là chỗ một phát hiện chỉ tới.'));
+  }
+  const files = Object.keys(SRC).filter(f => f.endsWith('.js') || f==='package.json');
+  if (!stateA.file) stateA.file = 'src/routes/invoices.js';
+  const bar = H('div', {class:'files'});
+  for (const f of files) { const b = H('button', {class: f===stateA.file ? 'on' : ''}, f); b.onclick = () => { stateA.file = f; renderADetail(); }; bar.append(b); }
+  box.append(H('h2', {style:'margin-top:12px'}, 'Mã nguồn'), bar, code(stateA.file, A_FINDINGS));
+}
+
+/* =====================================================================
+   TAB B : design-architecture
+   ===================================================================== */
+const ZONES = [
+  {id:'inet', x:10,  y:20, w:240, h:560, label:'INTERNET (không tin cậy)', col:'var(--z1)'},
+  {id:'int',  x:270, y:20, w:660, h:560, label:'MẠNG NỘI BỘ (công ty)', col:'var(--z2)'},
+  {id:'ops',  x:950, y:20, w:220, h:560, label:'MẠNG VẬN HÀNH', col:'var(--z3)'},
+];
+function bNodes(d) { return [
+  {id:'partner', x:45,  y:100, w:170, h:70, cls:'ext', lines:['Hệ thống partner','bên ngoài']},
+  {id:'gw',      x:640, y:100, w:250, h:70, cls: d==='B' ? 'changed unverified' : 'unverified', lines: d==='B' ? ['Gateway (đổi)','kiểm key; ngoài repo'] : ['Gateway','chuyển tiếp; ngoài repo']},
+  {id:'billing', x:640, y:270, w:250, h:94, cls:'changed', lines:['billing (đổi)', d==='A' ? 'kiểm key + lọc theo khách partner' : 'lọc theo khách theo X-Partner-Id', 'thêm route cấp / thu hồi key']},
+  {id:'orders',  x:300, y:282, w:170, h:70, lines:['Dịch vụ orders','không đổi']},
+  {id:'db',      x:640, y:450, w:250, h:96, cls:'changed', lines:['billing db', d==='A' ? 'mới: partner_keys, partner_customers' : 'mới: partner_customers', 'cũ: invoices, charges']},
+  {id:'ops',     x:985, y:270, w:170, h:94, cls:'unverified', lines:['Ops console','nhân viên vận hành','chưa thấy trong repo']},
+]; }
+function bEdges(d) { return [
+  {id:'b1', from:'partner', to:'gw', n:1, cross:true, text: d==='A' ? 'GET + X-Api-Key' : 'GET + X-Api-Key\n(gateway kiểm)'},
+  {id:'b2', from:'gw', to:'billing', n:2, cross:false, vert:true, text: d==='A' ? 'chuyển tiếp, giữ X-Api-Key' : 'thêm header X-Partner-Id'},
+  {id:'b3', from:'ops', to:'billing', n:3, cross:true, text:'cấp, thu hồi\nkey'},
+  {id:'b4', from:'orders', to:'billing', n:4, cross:false, text:'POST hóa đơn,\nthanh toán'},
+  {id:'b5', from:'billing', to:'db', n:5, cross:false, vert:true, text: d==='A' ? 'đọc key, khách, hóa đơn; ghi key' : 'đọc khách, hóa đơn'},
+]; }
+const TRUST = {
+  A: [
+    {n:'1 → 2', what:'Partner → gateway → billing: id hóa đơn hoặc customer_id đi vào; hóa đơn đi ra. Khóa API đi theo header.', known:'billing tự băm khóa và tra bảng <code>partner_keys</code>.', checks:'Khóa có và chưa bị thu hồi. Khách của hóa đơn có thuộc partner không. Trả cùng một kết quả cho “không phải của bạn” và “không tồn tại” (R1.2).', feat:'đổi'},
+    {n:'3', what:'Ops console → billing: id partner, id khóa vào; khóa thô ra đúng một lần lúc cấp.', known:'Phiên SSO của vận hành. Ops console và SSO không nằm trong repo: <b>chưa xác nhận</b> cách billing biết người gọi là vận hành.', checks:'Người gọi là vận hành. Partner tồn tại.', feat:'thêm'},
+    {n:'4', what:'orders → billing: nội dung hóa đơn và thanh toán.', known:'Hiện không gì cả, chỉ nhờ vị trí trong mạng.', checks:'Không gì.', feat:'không đổi (ngoài phạm vi)'},
+    {n:'5', what:'billing → db.', known:'Thông tin đăng nhập db.', checks:'Không ranh giới mới: cùng mạng nội bộ.', feat:'không có'},
+  ],
+  B: [
+    {n:'1', what:'Partner → gateway: id hóa đơn hoặc customer_id; khóa API.', known:'Gateway tra kho khóa của gateway.', checks:'Khóa có và chưa bị thu hồi (cách gateway làm việc này chưa xác nhận được).', feat:'đổi, ngoài repo'},
+    {n:'2', what:'gateway → billing: yêu cầu kèm header <code>X-Partner-Id</code>.', known:'<b>Chỉ nhờ header.</b> Billing không có cách tự biết header do gateway thêm hay do ai đó trong mạng nội bộ tự đặt.', checks:'Khách của hóa đơn có thuộc partner trong header không. Trả cùng một kết quả cho “không phải của bạn” và “không tồn tại”.', feat:'thêm một ranh giới phải tin'},
+    {n:'3', what:'Ops console → billing: id partner; khóa thô ra một lần.', known:'Phiên SSO của vận hành (chưa xác nhận). Trong cách B, khóa phải được cấp ở gateway, nên route này đổi thành cấp khóa tại gateway, không còn ở billing.', checks:'Người gọi là vận hành.', feat:'đổi, ngoài repo'},
+    {n:'4', what:'orders → billing.', known:'Không gì cả.', checks:'Không gì.', feat:'không đổi (ngoài phạm vi)'},
+    {n:'5', what:'billing → db.', known:'Thông tin đăng nhập db.', checks:'Không ranh giới mới.', feat:'không có'},
+  ],
+};
+const COMPARE = [
+  ['Thu hồi khóa có hiệu lực ngay (R2.2)', 'Có: mỗi lần gọi tra bảng, không giữ bản sao khóa hợp lệ.', 'Phụ thuộc gateway có đệm kết quả kiểm khóa hay không. Chưa xác nhận.'],
+  ['Phải sửa ở đâu', 'Chỉ repo billing.', 'Gateway (ngoài repo, chưa biết ai giữ) và billing.'],
+  ['Billing biết ai gọi thế nào', 'Tự kiểm khóa, không cần tin ai.', 'Tin vào header. Ai trong mạng nội bộ tới được billing cũng đặt được <code>X-Partner-Id</code>.'],
+  ['Dữ liệu mới', 'Hai bảng trong billing db: <code>partner_keys</code>, <code>partner_customers</code>.', 'Kho khóa trong gateway (ngoài repo) và bảng <code>partner_customers</code>.'],
+  ['Khối lượng việc', 'Một middleware, hai route cấp / thu hồi, hai bảng.', 'Ít việc ở billing hơn, nhưng cần việc ở gateway và cách cấp khóa mới.'],
+];
+const CONTRACTS = [
+  {t:'GET /v1/invoices/:id', who:'partner có khóa hợp lệ', body:`vào   header X-Api-Key
+200   hóa đơn (nếu thuộc khách của partner)
+401   thiếu khóa, khóa sai hoặc đã thu hồi
+404   hóa đơn không tồn tại, HOẶC thuộc khách của partner khác (cùng một phản hồi, R1.2)`},
+  {t:'GET /v1/invoices?customer_id=', who:'partner có khóa hợp lệ', body:`200   danh sách hóa đơn, chỉ của các khách của partner
+      customer_id thuộc partner khác  → 200 []  (giống khách không có hóa đơn)
+      không có customer_id            → hóa đơn của mọi khách của partner (HIỆN TẠI trả của mọi khách: đổi hành vi)
+401   thiếu khóa, khóa sai hoặc đã thu hồi`, cmp:'Người gọi cũ không gửi khóa sẽ bị từ chối. docs/api.md vốn đã nói phải có khóa, nên đây là sửa cho đúng tài liệu.'},
+  {t:'POST /v1/admin/partners/:partnerId/keys', who:'chỉ vận hành (cách A)', body:`201   { id, key }   khóa thô chỉ hiện ở đây, một lần
+404   partner không tồn tại
+401/403  người gọi không phải vận hành`},
+  {t:'DELETE /v1/admin/partner-keys/:keyId', who:'chỉ vận hành (cách A)', body:`204   đã thu hồi; lần gọi sau bằng khóa đó bị 401 (R2.2)
+404   khóa không tồn tại`},
+  {t:'Bảng partner_keys (cách A)', who:'billing db', body:`id           uuid   khóa chính
+partner_id   text
+key_hash     text   BÍ MẬT: chỉ lưu bản băm; unique
+created_at   timestamptz
+revoked_at   timestamptz  null = còn hiệu lực`},
+  {t:'Bảng partner_customers', who:'billing db', body:`partner_id   text
+customer_id  text
+unique (partner_id, customer_id)`},
+];
+const STATE = [
+  ['partner_keys (cách A)', 'ứng dụng billing', 'Route cấp / thu hồi ghi; middleware kiểm key đọc.'],
+  ['partner_customers', 'ứng dụng billing', 'Handler hóa đơn chỉ đọc. <b>Chưa nói ai ghi và qua đường nào</b> (xem câu hỏi 2).'],
+  ['invoices, charges (đã có)', 'ứng dụng billing', 'Không đổi cách ghi; chỉ đổi cách đọc (lọc theo khách của partner).'],
+];
+const FORCED = [
+  ['R1.2: không lộ hóa đơn có tồn tại hay không', 'Phản hồi cho “không phải của bạn” và “không tồn tại” phải giống hệt nhau, cả mã lẫn nội dung. Id hóa đơn hiện là số tuần tự nên nếu hai phản hồi khác nhau thì kẻ lạ dò được.'],
+  ['R1.3: không có khóa thì bị từ chối', 'Phải có middleware chạy trước handler. Hiện server.js không có middleware nào.'],
+  ['R2.2: thu hồi có hiệu lực ngay', 'Không được giữ bản sao “khóa này hợp lệ” lâu hơn một lần gọi. Đây là lý do chính của việc đề xuất cách A.'],
+  ['R1.1 và R1.2 cùng lúc', 'Handler liệt kê phải lọc theo khách của partner kể cả khi không có customer_id. Hiện <code>db.js:6</code> bỏ lọc khi thiếu customerId.'],
+];
+const QUESTIONS = [
+  ['Chọn cách A hay B?', 'Đề xuất <b>A</b>: R2.2 đòi thu hồi ngay và billing không phải tin vào header; B cần gateway mà repo này không có. Nếu gateway đã kiểm khóa sẵn và bạn muốn dùng nó, chọn B.'],
+  ['Ai ghi bảng partner_customers, và bằng đường nào?', 'Acceptance chỉ nói “partner P1 quản lý khách C1”, không nói gán ra sao. Không có cơ sở để đề xuất: cần bạn nói (route cho vận hành, nhập từ hệ thống khác, hay bước migration).'],
+  ['Vận hành xác thực với billing bằng gì?', 'Kiến trúc nói “phiên SSO”, nhưng repo không có SSO. Cần biết billing kiểm phiên đó ra sao thì mới viết được route cấp khóa.'],
+];
+
+const stateB = { design:'A', sel:null };
+function renderB() {
+  const d = stateB.design;
+  const svg = $('#svg-b'); svg.innerHTML = ''; defsArrow(svg);
+  for (const z of ZONES) {
+    svg.append(el('rect', {class:'zone', x:z.x, y:z.y, width:z.w, height:z.h, rx:12, fill:z.col}));
+    const t = el('text', {class:'zlabel', x:z.x+12, y:z.y+20}); t.textContent = z.label; svg.append(t);
+  }
+  const nodes = bNodes(d), edges = bEdges(d), byId = Object.fromEntries(nodes.map(n=>[n.id,n]));
+  for (const e of edges) {
+    const {d:path, mid} = pathFor(byId[e.from], byId[e.to], e.bend||0);
+    let cls = 'edge'+(e.cross?' cross':'');
+    let marker = e.cross ? 'ar-r' : 'ar-n';
+    if (stateB.sel) { if (stateB.sel.type==='edge' && stateB.sel.id===e.id) { cls += ' sel'; marker='ar-s'; } else if (stateB.sel.type==='node' && (e.from===stateB.sel.id || e.to===stateB.sel.id)) { cls += ' sel'; marker='ar-s'; } else cls += ' dim'; }
+    const g = el('g', {class:cls, 'data-id':e.id});
+    g.append(el('path', {d:path, 'marker-end':`url(#${marker})`}), el('path', {d:path, class:'hit'}));
+    const lab = el('g', {class:'lab'}); lab.append(el('circle', {cx:mid.x, cy:mid.y, r:10})); const t = el('text', {x:mid.x, y:mid.y}); t.textContent = e.n; lab.append(t); g.append(lab);
+    edgeText(g, e, mid, e.vert);
+    g.addEventListener('click', ev => { ev.stopPropagation(); stateB.sel = {type:'edge', id:e.id}; renderB(); });
+    svg.append(g);
+  }
+  for (const n of nodes) {
+    const g = nodeEl(n, 0); let c = g.getAttribute('class');
+    if (stateB.sel) {
+      if (stateB.sel.type==='node' && stateB.sel.id===n.id) c += ' sel';
+      else if (stateB.sel.type==='edge') { const e = edges.find(x=>x.id===stateB.sel.id); if (e.from===n.id || e.to===n.id) c += ' sel'; else c += ' dim'; }
+      else if (stateB.sel.type==='node') { if (!edges.some(e => (e.from===stateB.sel.id && e.to===n.id) || (e.to===stateB.sel.id && e.from===n.id))) c += ' dim'; }
+    }
+    g.setAttribute('class', c);
+    g.addEventListener('click', ev => { ev.stopPropagation(); stateB.sel = {type:'node', id:n.id}; renderB(); });
+    svg.append(g);
+  }
+  svg.onclick = () => { stateB.sel = null; renderB(); };
+  // tables
+  $('#b-compare').innerHTML = '';
+  const tb = H('table'); const head = H('tr'); head.append(H('th', {}, 'Điểm khác'), H('th', {class: d==='A'?'pick':''}, 'Cách A: billing tự kiểm key'), H('th', {class: d==='B'?'pick':''}, 'Cách B: gateway kiểm key')); tb.append(head);
+  for (const r of COMPARE) { const tr = H('tr'); tr.append(H('td', {}, r[0]), H('td', {class: d==='A'?'pick':'', html:r[1]}), H('td', {class: d==='B'?'pick':'', html:r[2]})); tb.append(tr); }
+  $('#b-compare').append(tb, H('p', {html:'<b>Đề xuất: cách A.</b> R2.2 đòi thu hồi có hiệu lực ngay và billing nên tự kiểm khóa thay vì tin header; cách B cần gateway mà repo này không có để xác nhận.'}));
+  const tr = H('table'); const h2 = H('tr'); for (const x of ['Đường', 'Dữ liệu qua ranh giới', 'Bên nhận biết người gửi nhờ', 'Bên nhận kiểm', 'Tính năng']) h2.append(H('th', {}, x)); tr.append(h2);
+  for (const r of TRUST[d]) { const row = H('tr'); row.append(H('td', {}, r.n), H('td', {html:r.what}), H('td', {html:r.known}), H('td', {html:r.checks}), H('td', {}, r.feat)); tr.append(row); }
+  $('#b-trust').innerHTML = ''; $('#b-trust').append(tr);
+  const st = H('table'); const h3 = H('tr'); for (const x of ['Dữ liệu', 'Chủ quản lý (chỉ một nơi ghi)', 'Ghi chú']) h3.append(H('th', {}, x)); st.append(h3);
+  for (const r of STATE.filter(r => !(d==='B' && r[0].startsWith('partner_keys')))) { const row = H('tr'); row.append(H('td', {}, r[0]), H('td', {}, r[1]), H('td', {html:r[2]})); st.append(row); }
+  $('#b-state').innerHTML = ''; $('#b-state').append(st);
+  const cbox = $('#b-contracts'); cbox.innerHTML = '';
+  if (d==='B') cbox.append(H('p', {class:'mut', html:'Cách B: hai route admin và bảng <code>partner_keys</code> chuyển sang gateway nên không viết ở đây. Hợp đồng phía billing chỉ còn hai route GET (có header <code>X-Partner-Id</code>) và bảng <code>partner_customers</code>.'}));
+  for (const c of CONTRACTS.filter(c => !(d==='B' && (c.t.includes('/admin/') || c.t.includes('partner_keys'))))) {
+    const det = H('details'); if (c === CONTRACTS[0]) det.open = true;
+    det.append(H('summary', {}, `${c.t}  `), H('div', {class:'mut', style:'font-size:12.5px'}, c.who), H('pre', {class:'md'}, c.body), c.cmp ? H('div', {class:'mut', html:c.cmp}) : H('span'));
+    cbox.append(det);
+  }
+  const fb = $('#b-forced'); fb.innerHTML = ''; const ft = H('table'); for (const r of FORCED) { const row = H('tr'); row.append(H('td', {html:r[0]}), H('td', {html:r[1]})); ft.append(row); } fb.append(ft);
+  const qb = $('#b-questions'); qb.innerHTML = ''; QUESTIONS.forEach((q, i) => qb.append(H('div', {class:'q', html:`<b>Câu ${i+1}. ${q[0]}</b><br>${q[1]}`})));
+  renderBDetail(nodes, edges);
+}
+function renderBDetail(nodes, edges) {
+  const d = stateB.design, box = $('#b-detail'); box.innerHTML = '';
+  const s = stateB.sel;
+  const NODEDESC = {
+    partner:'Hệ thống của partner, gọi API từ internet với khóa của họ. Không kiểm soát được.',
+    gw:'Địa chỉ công khai <code>api.example-shop.com/billing</code> (<code>docs/api.md:3</code>). Không có trong repo, nên không xác nhận được nó có kiểm gì, hay có đưa cả hai route POST ra ngoài không.',
+    billing: d==='A' ? 'Ứng dụng Express. Thêm middleware kiểm khóa trước hai route GET, lọc hóa đơn theo khách của partner, và thêm hai route cấp / thu hồi khóa.' : 'Ứng dụng Express. Đọc header <code>X-Partner-Id</code> do gateway thêm và lọc hóa đơn theo khách của partner đó.',
+    orders:'Dịch vụ gọi billing để lập hóa đơn và thanh toán (<code>clients/orders/billingClient.js</code>). Không đổi.',
+    db: d==='A' ? 'Thêm hai bảng. Billing là nơi duy nhất ghi.' : 'Thêm bảng <code>partner_customers</code>.',
+    ops:'Công cụ nhân viên vận hành dùng để cấp và thu hồi khóa. Repo không có nó; chưa xác nhận được cách nó xác thực.',
+  };
+  if (!s) { box.append(H('h2', {}, 'Cách đọc trang này'), H('p', {}, 'Đường đỏ đi qua ranh giới tin cậy: dữ liệu từ bên ít tin cậy sang bên tin cậy hơn. Bấm một đường để xem dữ liệu gì đi qua và bên nhận kiểm gì. Chuyển giữa cách A và B để thấy ranh giới đổi thế nào.')); box.append(H('p', {class:'mut'}, 'Đây là chỗ design-threat-modeling bắt đầu: nó xét từng đường đỏ.')); return; }
+  if (s.type==='edge') {
+    const e = edges.find(x => x.id===s.id);
+    const row = TRUST[d].find(r => r.n.split(/[^0-9]+/).filter(Boolean).includes(String(e.n)));
+    box.append(H('h2', {}, `Đường ${e.n}: ${nodes.find(n=>n.id===e.from).lines[0]} → ${nodes.find(n=>n.id===e.to).lines[0]}`));
+    box.append(H('p', {}, e.text), H('p', {}, e.cross ? 'Đi qua ranh giới tin cậy.' : 'Không qua ranh giới tin cậy.'));
+    if (row) { const dl = H('dl', {class:'kv'}); for (const [k, v] of [['Dữ liệu', row.what], ['Biết người gửi nhờ', row.known], ['Bên nhận kiểm', row.checks], ['Tính năng', row.feat]]) dl.append(H('dt', {}, k), H('dd', {html:v})); box.append(dl); }
+  } else {
+    const n = nodes.find(x => x.id===s.id);
+    box.append(H('h2', {}, n.lines[0]), H('p', {html:NODEDESC[n.id]}));
+    const inc = edges.filter(e => e.from===n.id || e.to===n.id);
+    box.append(H('h2', {style:'margin-top:10px'}, 'Đường nối'));
+    for (const e of inc) { const b = H('div', {class:'f info', html:`<b>${e.n}</b> ${esc(nodes.find(x=>x.id===e.from).lines[0])} → ${esc(nodes.find(x=>x.id===e.to).lines[0])} <span class="tag">${e.cross?'qua ranh giới':'nội bộ'}</span><p>${esc(e.text)}</p>`}); b.onclick = () => { stateB.sel = {type:'edge', id:e.id}; renderB(); }; box.append(b); }
+  }
+}
+
+/* ---------- wiring ---------- */
+$('#tab-a').onclick = () => { $('#tab-a').classList.add('on'); $('#tab-b').classList.remove('on'); $('#view-a').classList.remove('hide'); $('#view-b').classList.add('hide'); };
+$('#tab-b').onclick = () => { $('#tab-b').classList.add('on'); $('#tab-a').classList.remove('on'); $('#view-b').classList.remove('hide'); $('#view-a').classList.add('hide'); };
+$('#a-http').onchange = renderA; $('#a-badge').onchange = renderA;
+document.querySelectorAll('input[name=design]').forEach(r => r.onchange = () => { stateB.design = r.value; stateB.sel = null; renderB(); });
+$('#a-md').textContent = A_MD;
+$('#a-copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(A_MD); $('#a-copy').textContent = 'Đã chép'; setTimeout(() => $('#a-copy').textContent = 'Chép nội dung', 1500); };
+renderA(); renderB();
+</script>
+</body>
+</html>

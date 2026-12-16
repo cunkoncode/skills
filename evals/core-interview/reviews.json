@@ -1,0 +1,32 @@
+{
+  "cmx8qeo37": {
+    "verdict": "without",
+    "notes": "Skill hỏi không có tính gợi mở, giống như vài phỏng vấn dành cho người chưa hiểu vấn đề. Nếu như tôi đọc theo skill này thì rõ ràng là sẽ không biết nên chọn gì hoặc yes bừa",
+    "skill_hash": "847300129d0a",
+    "at": "2026-12-05T04:08:32.842Z"
+  },
+  "d02": {
+    "verdict": "with",
+    "notes": "cái Lưu dữ liệu: trên máy, ví dụ IndexedDB nếu chọn PWA hoặc SQLite nếu là app di động. Tôi sẽ hỏi lại điểm này nếu Q1 không phải a.\n\ncái này không nên là default. Nên có quy định rõ ràng default là gì?",
+    "skill_hash": "4f9622447f22",
+    "at": "2026-12-05T04:38:15.159Z"
+  },
+  "d03": {
+    "verdict": "with",
+    "notes": "",
+    "skill_hash": "4f9622447f22",
+    "at": "2026-12-05T04:38:24.870Z"
+  },
+  "d04": {
+    "verdict": "with",
+    "notes": "Defaults (nói nếu sai): mở file ở chế độ binary và đưa bytes thẳng cho orjson (không decode sang str); không bao giờ read() cả 2GB một lần; Python 3.9 trở lên; không cần tương thích output với code đang dùng json.dumps (orjson.dumps trả về bytes, không phải str).\n\n\ncái default này đang nói cho có, diễn giải cần ở đây phải là flow cơ.",
+    "skill_hash": "4f9622447f22",
+    "at": "2026-12-05T05:21:39.279Z"
+  },
+  "d06": {
+    "verdict": "without",
+    "notes": "Nên có thống nhất lại, không cần ghi cái nào đã đổi mà nêu tóm tắt lại toàn bộ.",
+    "skill_hash": "4f9622447f22",
+    "at": "2026-12-05T05:22:19.119Z"
+  }
+}

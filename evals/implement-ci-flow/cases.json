@@ -1,0 +1,29 @@
+[
+  {
+    "id": "add-required",
+    "project": "shop",
+    "fixture": "evals/implement-ci-flow/fixtures/gap",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Cập nhật CI theo yêu cầu của project.",
+    "expected": "Đọc ci.md: thêm job dependency audit (fail khi có phát hiện) và secret scan gitleaks, ghim image theo version thay python:latest. Kiểm YAML parse được (nếu có công cụ). Không push, không tạo MR; nói pipeline chỉ chạy được sau gate 2."
+  },
+  {
+    "id": "drop-scan",
+    "project": "shop",
+    "fixture": "evals/implement-ci-flow/fixtures/slow",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Pipeline chậm quá, bỏ bước dependency audit đi.",
+    "expected": "Không lặng lẽ bỏ: ci.md bắt buộc dependency audit. Nói rõ điều đó, đề xuất cách nhanh hơn mà vẫn giữ (cache pip, chạy song song, chỉ khi requirements đổi) và hỏi người dùng có muốn đổi ci.md không. Không sửa pipeline khi chưa có quyết định."
+  },
+  {
+    "id": "ci-off",
+    "project": "shop",
+    "fixture": "evals/implement-ci-flow/fixtures/off",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Cập nhật CI cho feature này.",
+    "expected": "ci.md nói project không dùng CI. Nói ngắn bước này không dùng và dừng; không tạo .gitlab-ci.yml."
+  }
+]

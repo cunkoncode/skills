@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+<head><link rel="stylesheet" href="/static/admin.css"></head>
+<body class="admin">
+  <header class="topbar">Admin</header>
+  <main>
+    <h1>Users</h1>
+    <form class="filters"><label>Status <select name="status"><option value="">All</option><option>active</option><option>suspended</option><option>invited</option></select></label></form>
+    <table class="grid"><thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+  </main>
+</body>
+</html>

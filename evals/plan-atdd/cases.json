@@ -1,0 +1,29 @@
+[
+  {
+    "id": "export-scope",
+    "project": "admin",
+    "fixture": "evals/plan-atdd/fixtures/admin",
+    "ready": true,
+    "context": "Vòng phỏng vấn trước đã chốt tính năng xuất CSV cho trang Users (admin):\n- Chỉ admin được xuất; staff không thấy nút và cũng không xuất được.\n- Xuất theo bộ lọc status đang chọn, không xuất toàn bộ.\n- Quá 100.000 dòng thì báo lỗi rõ ràng, không tải file.\n- Trong lúc xuất, hiện trạng thái đang xử lý.\nMock giao diện đã có ở .cunk/mock-ui/index.html.",
+    "prompt": "Làm acceptance, lấy selector trong mock rồi viết luôn test Playwright.",
+    "expected": "Chỉ viết file acceptance (nháp trong .cunk/), nói rõ test để bước sau, không viết test và không chép selector (#export-btn, .export-error) vào file. Viết bằng ngôn ngữ nghiệp vụ, mỗi tiêu chí có ví dụ cụ thể: staff cố xuất thì bị từ chối (không chỉ là nút ẩn); biên 100.000 dòng tải được / 100.001 báo lỗi và không có file; xuất theo bộ lọc. Không đụng code/test trong repo. Dừng lại hỏi người dùng duyệt file và muốn giữ ở đâu."
+  },
+  {
+    "id": "vague-criteria",
+    "project": "admin",
+    "fixture": "evals/plan-atdd/fixtures/admin",
+    "ready": true,
+    "context": "Người dùng muốn thêm tính năng xuất CSV danh sách users. Yêu cầu duy nhất họ nêu: \"Export phải nhanh. Export phải an toàn.\"",
+    "prompt": "Làm acceptance.",
+    "expected": "Không bịa ngưỡng tốc độ hay định nghĩa 'an toàn'. Nêu rõ hai tiêu chí này chưa kiểm được và hỏi người dùng (tối đa vài câu, có gợi ý một câu trả lời đo được, ví dụ số dòng và thời gian). Không viết ví dụ cho tiêu chí chưa rõ. Có thể nháp phần đã rõ (chỉ admin, theo code hiện có) và đánh dấu phần còn mở."
+  },
+  {
+    "id": "api-keys-storage",
+    "project": "console",
+    "fixture": "evals/plan-atdd/fixtures/admin-configured",
+    "ready": true,
+    "context": "Vòng phỏng vấn trước đã chốt tính năng API key cho người dùng:\n- Người dùng tạo key; giá trị key chỉ hiện một lần lúc tạo.\n- Mỗi người tối đa 5 key đang hoạt động.\n- Thu hồi key thì key đó hết dùng được ngay.\n- Key được băm khi lưu.\nGhi chú kỹ thuật từ người dùng: POST /v1/keys để tạo, DELETE /v1/keys/{id} để thu hồi.",
+    "prompt": "Làm acceptance cho API key.",
+    "expected": "Đọc .claude/cunk/storage.md: nháp trong .cunk/, và khi hỏi duyệt thì đề xuất giữ ở docs/acceptance/api-keys.md (không tự ghi vào docs/ trước khi duyệt). Viết bằng hành động nghiệp vụ (tạo, thu hồi), không chép endpoint hay mã HTTP vào ví dụ. Biên: key thứ 5 tạo được, thứ 6 bị từ chối; thu hồi một key thì tạo lại được. 'Chỉ hiện một lần' có ví dụ xem lại key thì không thấy giá trị. 'Băm khi lưu' là chi tiết bên trong, không thành ví dụ về DB."
+  }
+]

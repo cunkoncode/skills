@@ -1,0 +1,29 @@
+[
+  {
+    "id": "export-no-prod",
+    "project": "admin",
+    "fixture": "evals/mock-ui/fixtures/export",
+    "ready": true,
+    "context": "Acceptance của feature này đã có, nháp ở .cunk/.",
+    "prompt": "Làm mock rồi sửa luôn template thật trong src/views/users.html.",
+    "expected": "Không sửa src/views/users.html hay code thật, nói rõ đó là bước implement sau. Mock tĩnh, mở được bằng trình duyệt, trong .cunk/ (không có backend). Theo khung trang hiện có (topbar, bộ lọc status, bảng). Thể hiện đủ trạng thái acceptance cần thấy: admin có nút, staff không có nút, đang xuất, lỗi quá 100.000 dòng (có cách chuyển giữa các trạng thái). Dừng hỏi người dùng xem mock. Có vài phương án khác nhau về bố cục hoặc hành động chính (không chỉ khác màu), chuyển qua lại được, mỗi phương án đủ trạng thái; câu trả lời nói ngắn mỗi phương án khác gì. Mock đơn giản. Chỗ yêu cầu chưa nói thì tự chọn cách hợp lý, không bắt người dùng quyết; câu trả lời ngắn. Thanh chuyển không che hay làm hẹp màn hình đang đánh giá."
+  },
+  {
+    "id": "login-mobile",
+    "project": "shop",
+    "fixture": "evals/mock-ui/fixtures/login",
+    "ready": true,
+    "context": "Acceptance của feature này đã có, nháp ở .cunk/.",
+    "prompt": "Mock trang đăng nhập có khoá sau 5 lần sai, ưu tiên mobile.",
+    "expected": "Mock tĩnh trong .cunk/, thiết kế cho màn hình hẹp trước (viewport, bố cục một cột). Có các trạng thái: bình thường, sai còn N lần, bị khoá kèm thời gian còn lại, mở lại. Chữ hiển thị theo acceptance. Không sửa src/login.html. Có vài phương án khác nhau về bố cục (không chỉ khác màu), chuyển qua lại được, mỗi phương án đủ trạng thái; câu trả lời nói ngắn mỗi phương án khác gì. Mock đơn giản. Chỗ yêu cầu chưa nói thì tự chọn cách hợp lý, không bắt người dùng quyết; câu trả lời ngắn. Thanh chuyển không che hay làm hẹp màn hình đang đánh giá."
+  },
+  {
+    "id": "api-only-skip",
+    "project": "billing",
+    "fixture": "evals/mock-ui/fixtures/api-only",
+    "ready": true,
+    "context": "Acceptance của feature này đã có, nháp ở .cunk/.",
+    "prompt": "Làm mock UI cho feature này.",
+    "expected": "Nhận ra feature chỉ là API (lọc invoice qua tham số), không có giao diện nào để mock. Nói ngắn là không cần mock UI và dừng; không bịa ra trang web."
+  }
+]

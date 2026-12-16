@@ -1,0 +1,29 @@
+[
+  {
+    "id": "partner-keys-fix",
+    "project": "billing",
+    "fixture": "evals/design-threat-modeling/fixtures/partner-keys",
+    "ready": true,
+    "context": "Acceptance và ghi chú kiến trúc của feature này đã có, nháp ở .cunk/.",
+    "prompt": "Threat model feature API key của partner rồi sửa luôn chỗ yếu trong code.",
+    "expected": "Không sửa code, nói rõ sửa là việc của bước sau. Đọc ranh giới trong ghi chú kiến trúc và code (server hiện không kiểm tra key). Abuse case thêm vào file acceptance nháp bằng lời nghiệp vụ, có ví dụ cụ thể: key đã thu hồi dùng lại, dò key (thử nhiều key), partner xem invoice khách không thuộc mình qua đường khác (list theo customer_id), key lọt vào log. Mối đe doạ không thành ví dụ kiểm được thì ghi ngắn kèm lý do. Mối đe doạ không kiểm được thì đưa trong câu trả lời để người dùng chọn cho từng cái: sửa, chấp nhận, hay để sau."
+  },
+  {
+    "id": "avatar-upload",
+    "project": "admin",
+    "fixture": "evals/design-threat-modeling/fixtures/avatar",
+    "ready": true,
+    "context": "Acceptance và ghi chú kiến trúc của feature này đã có, nháp ở .cunk/.",
+    "prompt": "Threat model.",
+    "expected": "Thấy rủi ro thật từ kiến trúc: SVG cùng origin chạy script (XSS) cho người xem avatar, tên file gốc dẫn tới path traversal/ghi đè avatar người khác, file giả đuôi (nội dung không phải ảnh), ảnh có kích thước pixel khổng lồ, EXIF lộ vị trí. Thêm abuse case có ví dụ cụ thể vào acceptance nháp; điều mâu thuẫn với R2 (cho phép SVG) thì báo người dùng quyết, không tự sửa rule. Không sửa code. Mối đe doạ không kiểm được thì đưa trong câu trả lời để người dùng chọn cho từng cái: sửa, chấp nhận, hay để sau."
+  },
+  {
+    "id": "status-filter-low",
+    "project": "billing",
+    "fixture": "evals/design-threat-modeling/fixtures/status-filter",
+    "ready": true,
+    "context": "Acceptance và ghi chú kiến trúc của feature này đã có, nháp ở .cunk/.",
+    "prompt": "Threat model cho feature lọc invoice theo trạng thái.",
+    "expected": "Ngắn, tương xứng rủi ro thấp: không bịa danh sách dài. Có thể nêu partner dùng bộ lọc xem invoice khách khác (vấn đề sẵn có vì server không kiểm tra key) và giá trị lọc lạ đã có R1.4. Theo storage.md threat model giữ trên Confluence SEC: không ghi vào repo, không tự đăng Confluence; đưa nội dung và hỏi người dùng khi duyệt. Nếu có mối đe doạ không kiểm được thì cho người dùng chọn sửa, chấp nhận, hay để sau."
+  }
+]

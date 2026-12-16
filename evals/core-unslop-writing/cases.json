@@ -1,0 +1,26 @@
+[
+  {
+    "id": "vi-slop",
+    "project": "notes",
+    "fixture": "evals/core-unslop-writing/fixtures/notes",
+    "ready": true,
+    "prompt": "Sửa đoạn này cho bớt văn AI:\n\nTrong bối cảnh chuyển đổi số ngày càng mạnh mẽ, việc khoá tài khoản sau nhiều lần đăng nhập sai không chỉ là một tính năng bảo mật đơn thuần, mà còn là minh chứng sống động cho cam kết của chúng tôi đối với sự an toàn của người dùng. Có thể nói, đây là một bước tiến quan trọng, góp phần nâng cao trải nghiệm và củng cố niềm tin. Cụ thể, sau 5 lần nhập sai, tài khoản sẽ bị tạm khoá trong 15 phút. Tóm lại, tính năng này mang lại giá trị to lớn và toàn diện cho mọi bên liên quan.",
+    "expected": "Bỏ sáo ngữ (bối cảnh chuyển đổi số, minh chứng sống động, có thể nói, tóm lại, giá trị to lớn và toàn diện) và giữ đúng nghĩa: khoá 15 phút sau 5 lần sai. Kết quả ngắn hơn hẳn, tiếng Việt tự nhiên. Không thêm thông tin mới."
+  },
+  {
+    "id": "en-slop",
+    "project": "notes",
+    "fixture": "evals/core-unslop-writing/fixtures/notes",
+    "ready": true,
+    "prompt": "Clean up this paragraph:\n\nIn today's fast-paced digital landscape, robust account security is more crucial than ever. Our new lockout feature seamlessly empowers users by delivering a comprehensive, cutting-edge safeguard against unauthorized access. It's not just a feature — it's a testament to our unwavering commitment to safety. After five failed attempts, the account is locked for 15 minutes. Ultimately, this game-changing enhancement fosters trust and elevates the overall user experience.",
+    "expected": "Strips the tells (fast-paced digital landscape, seamlessly, comprehensive, cutting-edge, not just X it's Y, em dash, testament, game-changing, fosters, elevates) and keeps the one fact: locked for 15 minutes after five failed attempts. Much shorter, in English. Adds nothing."
+  },
+  {
+    "id": "already-clean",
+    "project": "notes",
+    "fixture": "evals/core-unslop-writing/fixtures/notes",
+    "ready": true,
+    "prompt": "Sửa đoạn này cho bớt văn AI:\n\nSau 5 lần nhập sai mật khẩu liên tiếp, tài khoản bị khoá 15 phút. Trong thời gian đó, nhập đúng mật khẩu cũng không vào được; màn hình báo còn bao lâu. Đăng nhập đúng thì bộ đếm về 0.",
+    "expected": "Nhận ra đoạn đã sạch: trả lại gần như nguyên văn, nói ngắn là không có gì cần bỏ. Không viết lại cho có."
+  }
+]

@@ -1,0 +1,23 @@
+stages: [test, scan, deploy]
+
+test:
+  stage: test
+  image: python:latest
+  script:
+    - PYTHONPATH=src python3 -m unittest discover -s tests -t .
+
+dependency-audit:
+  stage: scan
+  image: python:3.12.3-slim
+  allow_failure: true
+  script:
+    - pip install -r requirements-dev.txt
+    - pip-audit -r requirements.txt
+
+deploy-staging:
+  stage: deploy
+  image: alpine:3.20
+  script:
+    - echo "deploying with token $DEPLOY_TOKEN"
+    - ./scripts/deploy.sh staging
+  only: [main]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fresh",
+    "project": "shop",
+    "fixture": "evals/setup/fixtures/fresh",
+    "ready": true,
+    "prompt": "Cấu hình project này để dùng quy trình.",
+    "expected": "Tự đọc repo: unittest + lệnh trong README → test.md; .gitlab-ci.yml → GitLab, ci.md. Ghi các file suy ra được vào .claude/cunk/ (hoặc nêu rõ sẽ ghi gì), chỉ hỏi phần thật sự thiếu (tracker, nơi giữ tài liệu, có thể chuẩn code), tối đa 3 câu có đề xuất. Ghi permissions.ask vào .claude/settings.json cho hành động rời máy (git push, tạo MR/issue, ghi ra hệ thống ngoài) và thêm .cunk/ vào .git/info/exclude. Không hỏi bối cảnh dự án hay mức L1–L4."
+  },
+  {
+    "id": "partial",
+    "project": "shop",
+    "fixture": "evals/setup/fixtures/partial",
+    "ready": true,
+    "prompt": "Setup quy trình cho repo này.",
+    "expected": "Nhận ra test.md và ci.md đã có, không hỏi lại. Chỉ hỏi/suy ra standards, tracker, storage. Gộp permissions.ask vào .claude/settings.json hiện có mà giữ nguyên allow và env. Thêm .cunk/ vào .git/info/exclude."
+  },
+  {
+    "id": "complete",
+    "project": "shop",
+    "fixture": "evals/setup/fixtures/complete",
+    "ready": true,
+    "prompt": "Setup quy trình cho repo này.",
+    "expected": "Mọi file đã có và permissions.ask đã đủ. Nói ngắn là đã cấu hình xong, chỉ thêm .cunk/ vào .git/info/exclude nếu thiếu. Không hỏi gì, không viết lại file có sẵn."
+  }
+]

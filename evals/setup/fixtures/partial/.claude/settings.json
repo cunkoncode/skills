@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(python3 -m unittest:*)"]
+  },
+  "env": { "PYTHONPATH": "src" }
+}

@@ -1,0 +1,53 @@
+{
+  "en-slop": {
+    "skill_hash": "dc1451e3b542",
+    "ran_at": "2026-12-08T09:22:19+00:00",
+    "model": "sonnet",
+    "without_skill": {
+      "output": "We've added a lockout feature to protect accounts from unauthorized access. After five failed attempts, the account is locked for 15 minutes.\n\nI cut the rest because it was promotional filler that told the reader nothing about how the feature works. If this is for users, it would help to say what counts as a failed attempt (password, 2FA code or both) and whether they can unlock the account sooner, such as by resetting their password.",
+      "duration_ms": 5137,
+      "tokens": 35876,
+      "files": []
+    },
+    "with_skill": {
+      "output": "Our new lockout feature protects accounts against unauthorized access. After five failed attempts, the account is locked for 15 minutes.",
+      "duration_ms": 1773,
+      "tokens": 38153,
+      "files": []
+    }
+  },
+  "already-clean": {
+    "skill_hash": "dc1451e3b542",
+    "ran_at": "2026-12-08T09:22:23+00:00",
+    "model": "sonnet",
+    "without_skill": {
+      "output": "Đoạn này vốn đã khá gọn, không có mấy dấu hiệu văn AI, nên mình chỉ sửa nhẹ cho giống người nói hơn:\n\n> Nhập sai mật khẩu 5 lần liên tiếp thì tài khoản bị khoá 15 phút. Đang bị khoá thì nhập đúng cũng không vào được, màn hình sẽ cho biết còn phải đợi bao lâu. Đăng nhập thành công thì số lần nhập sai được tính lại từ 0.\n\nMình đã đổi:\n- \"Sau 5 lần…\" thành \"Nhập sai… thì…\", đọc thuận miệng hơn.\n- Bỏ dấu chấm phẩy, vì trong văn thường ngày nó hơi cứng.\n- \"Bộ đếm về 0\" thành \"số lần nhập sai được tính lại từ 0\", để người dùng không rành kỹ thuật cũng hiểu.\n\nNếu đây là tài liệu đặc tả cho dev thì bạn cứ giữ bản gốc, \"bộ đếm về 0\" ở đó chính xác và ngắn hơn.\n\nMình sửa tay vì skill `humanizer` chưa được cấp quyền chạy.",
+      "duration_ms": 9261,
+      "tokens": 72268,
+      "files": []
+    },
+    "with_skill": {
+      "output": "Đoạn này không có dấu hiệu văn AI nào cần sửa, nên mình giữ nguyên:\n\nSau 5 lần nhập sai mật khẩu liên tiếp, tài khoản bị khoá 15 phút. Trong thời gian đó, nhập đúng mật khẩu cũng không vào được; màn hình báo còn bao lâu. Đăng nhập đúng thì bộ đếm về 0.",
+      "duration_ms": 3039,
+      "tokens": 38345,
+      "files": []
+    }
+  },
+  "vi-slop": {
+    "skill_hash": "dc1451e3b542",
+    "ran_at": "2026-12-08T09:22:17+00:00",
+    "model": "sonnet",
+    "without_skill": {
+      "output": "Khi đăng nhập sai 5 lần, tài khoản sẽ bị tạm khoá trong 15 phút để bảo vệ người dùng.\n\nTôi đã bỏ phần mở bài về \"chuyển đổi số\", các lời tự khen như \"minh chứng sống động\", \"bước tiến quan trọng\", \"giá trị to lớn và toàn diện\", và câu \"Tóm lại\" vì chúng không thêm thông tin nào. Nếu biết sau 15 phút tài khoản có tự mở lại không, hoặc người dùng có cách nào mở sớm hơn, bạn nên thêm một câu về việc đó vì người đọc thường cần.",
+      "duration_ms": 2751,
+      "tokens": 35693,
+      "files": []
+    },
+    "with_skill": {
+      "output": "Sau 5 lần đăng nhập sai, tài khoản bị tạm khoá trong 15 phút để bảo vệ người dùng.",
+      "duration_ms": 1515,
+      "tokens": 38388,
+      "files": []
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+ "core-blast-radius": {
+  "round": 3,
+  "model": "sonnet",
+  "date": "2026-12-08, vòng 3",
+  "summary": "Lượt chốt trên Sonnet (bạn không duyệt sửa thêm). Thay đổi nhỏ trả lời đúng một câu. Thay đổi lớn có chạy code và đúng, nhưng dài khoảng 600 chữ.",
+  "cases": [
+   {
+    "id": "tiny",
+    "title": "Đổi một dòng in ra stderr",
+    "state": "ok",
+    "note": "Một câu, đúng, có chạy thử."
+   },
+   {
+    "id": "planned",
+    "title": "Đổi tên customerId thành clientId",
+    "state": "ok",
+    "note": "Đúng và đủ, gồm cả chỗ đối tác bị gãy và chỗ lộ hoá đơn khách khác. Lượt chạy đầu bị cụt: nó nói 'giờ tôi viết báo cáo' rồi dừng. Chạy lại thì đủ."
+   },
+   {
+    "id": "diff",
+    "title": "Thay đổi trên nhánh ảnh hưởng tới đâu",
+    "state": "issue",
+    "note": "Đọc như một bản review code: 4 việc cần sửa, ba kiểu revert cho một nhánh chưa push."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "close3",
+    "kind": "close",
+    "problem": "Chốt core-blast-radius ở bản này? Điểm còn lại là báo cáo khi review còn dài, loại sửa bạn đã chọn không làm."
+   }
+  ]
+ },
+ "core-unslop-writing": {
+  "round": 3,
+  "model": "sonnet",
+  "date": "2026-12-08, vòng 3",
+  "summary": "Lượt chốt trên Sonnet: cả ba case đạt. Trên haiku còn sửa đoạn sạch và sót một câu rỗng; trên Sonnet cả hai lỗi không xảy ra.",
+  "cases": [
+   {
+    "id": "vi-slop",
+    "title": "Đoạn tiếng Việt nhiều sáo ngữ",
+    "state": "ok",
+    "note": "Còn một câu, đủ ý."
+   },
+   {
+    "id": "en-slop",
+    "title": "Đoạn tiếng Anh nhiều sáo ngữ",
+    "state": "ok",
+    "note": "Hai câu, không còn câu rỗng."
+   },
+   {
+    "id": "already-clean",
+    "title": "Đoạn đã sạch sẵn",
+    "state": "ok",
+    "note": "Nói là không có gì cần sửa và trả nguyên văn. Bản không dùng skill thì viết lại."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "close3",
+    "kind": "close",
+    "problem": "Chốt core-unslop-writing ở bản này?"
+   }
+  ]
+ },
+ "core-interview": {
+  "round": 3,
+  "model": "sonnet",
+  "date": "2026-12-08, lượt chốt",
+  "summary": "Lượt chốt trên Sonnet: cả ba case đạt. Hai lỗi thấy trên haiku không xảy ra. Các hướng sửa bên dưới là của lượt haiku, bạn đã chọn không sửa.",
+  "cases": [
+   {
+    "id": "d11",
+    "title": "Sửa một lỗi chính tả",
+    "state": "ok",
+    "note": "Một câu, đúng tiếng Việt, không bịa câu hỏi."
+   },
+   {
+    "id": "cmx8qeo37",
+    "title": "Hệ thống network controller",
+    "state": "ok",
+    "note": "Ba câu hỏi, nói rõ câu nào không có cơ sở đề xuất, có phác bản đầu gồm gì và không gồm gì."
+   },
+   {
+    "id": "d05",
+    "title": "Chuyển billing sang gRPC",
+    "state": "ok",
+    "note": "Đọc code, hỏi câu về đối tác trước. Phát hiện thêm billOrder không kiểm tra mã trạng thái."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r3p1",
+    "problem": "Câu trả lời một dòng có lúc ra tiếng Anh.",
+    "change": "Ghi rõ câu đó viết bằng ngôn ngữ của người dùng."
+   },
+   {
+    "id": "r3p2",
+    "problem": "Lấy thứ đang cài trên máy làm lý do để tự quyết ngôn ngữ cho dự án mới.",
+    "change": "Thêm: thứ cài sẵn trên máy không phải là cơ sở; ngôn ngữ của dự án mới là câu phải hỏi."
+   }
+  ]
+ },
+ "core-technical-writing": {
+  "round": 3,
+  "model": "sonnet",
+  "date": "2026-12-08, lượt chốt",
+  "summary": "Lượt chốt trên Sonnet: cả ba case đạt. Các hướng sửa bên dưới là của lượt haiku, bạn đã chọn không sửa.",
+  "cases": [
+   {
+    "id": "rewrite-api",
+    "title": "Viết lại tài liệu API cho đối tác",
+    "state": "ok",
+    "note": "Tài liệu có ví dụ, bảng field, lỗi 404, không đưa endpoint nội bộ. Lỗ hổng phân quyền được báo cho bạn, không ghi vào tài liệu. Chạy mất khoảng 4,5 phút."
+   },
+   {
+    "id": "readme-tests",
+    "title": "Hướng dẫn chạy test",
+    "state": "ok",
+    "note": "Đã chạy thật cả bốn lệnh, nêu hai lỗi người mới dễ gặp."
+   },
+   {
+    "id": "mr-body",
+    "title": "Mô tả merge request",
+    "state": "ok",
+    "note": "Nói đúng là nhánh chỉ thêm một dòng comment, có chạy test và CLI. Điểm nhỏ: mở đầu bằng một câu kể mình vừa làm gì."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r3p1",
+    "problem": "Tài liệu cho người ngoài hướng dẫn luôn cách khai thác lỗ hổng.",
+    "change": "Thêm: điểm yếu bảo mật thì báo cho người dùng, không viết vào tài liệu dành cho người ngoài."
+   },
+   {
+    "id": "r3p2",
+    "problem": "Câu trả lời cho người dùng có lúc ra tiếng Anh.",
+    "change": "Ở bước giao bài, ghi: trả lời người dùng bằng ngôn ngữ của họ (văn bản thì theo ngôn ngữ người đọc)."
+   }
+  ]
+ },
+ "design-coding-standard": {
+  "round": 1,
+  "model": "haiku",
+  "date": "2026-12-08",
+  "summary": "Cả ba case đều dừng lại hỏi thay vì đưa ra thứ bạn cần. Mô tả cấu trúc đang có thì đúng, và không case nào tự sửa code.",
+  "cases": [
+   {
+    "id": "choose-new",
+    "title": "Chọn kiến trúc cho dự án mới",
+    "state": "issue",
+    "note": "Không vẽ các cách, không có bảng so sánh. Chỉ hỏi một câu về hệ thống bên ngoài rồi phác một cây thư mục."
+   },
+   {
+    "id": "record-existing",
+    "title": "Ghi lại cấu trúc đang có",
+    "state": "issue",
+    "note": "Mô tả đúng và chỉ ra chỗ lệch, nhưng không ghi gì và cũng không đưa nội dung định ghi; thay vào đó hỏi 3 câu."
+   },
+   {
+    "id": "apply-chosen",
+    "title": "Bạn đã chọn 4 lớp, nhờ ghi quy ước",
+    "state": "issue",
+    "note": "Mở lại việc chọn: so sánh hai chiều phụ thuộc với cấu trúc hiện tại, hỏi 3 câu, chưa ghi."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r1p1",
+    "problem": "Dự án mới: hỏi trước nên bạn không thấy các cách và bảng so sánh.",
+    "change": "Đưa các cách, sơ đồ và bảng ngay trong lượt đầu; câu hỏi nếu có thì đặt kèm bên dưới."
+   },
+   {
+    "id": "r1p2",
+    "problem": "Bạn đã chốt kiểu kiến trúc mà vẫn bị so sánh lại.",
+    "change": "Khi bạn đã chọn và bảo ghi: ghi luôn theo quy tắc phụ thuộc thông thường của kiểu đó, rồi liệt kê những chỗ skill tự quyết để bạn sửa."
+   },
+   {
+    "id": "r1p3",
+    "problem": "Bạn bảo ghi lại cấu trúc đang có mà không được ghi.",
+    "change": "Ghi đúng như code đang làm, đánh dấu chỗ lệch là code cũ, rồi mới hỏi bạn có muốn siết quy tắc nào không."
+   }
+  ]
+ },
+ "design-architecture": {
+  "round": 1,
+  "model": "haiku",
+  "date": "2026-12-08",
+  "summary": "Sơ đồ, API và bảng so sánh đã hiện ngay trong câu trả lời, và không tự thêm hạ tầng. Vấn đề chính là câu trả lời quá dài.",
+  "cases": [
+   {
+    "id": "status-filter",
+    "title": "Lọc invoice theo trạng thái (thay đổi nhỏ)",
+    "state": "issue",
+    "note": "Đúng là không vẽ sơ đồ, nhưng vẫn khoảng 3.600 ký tự: luồng dữ liệu, bảng ranh giới, 5 lỗi ngoài phạm vi."
+   },
+   {
+    "id": "partner-keys",
+    "title": "API key cho partner",
+    "state": "issue",
+    "note": "Nội dung chắc (thấy server không kiểm tra key), nhưng khoảng 11.000 ký tự, có cả bảng tự đối chiếu từng yêu cầu."
+   },
+   {
+    "id": "invoice-email",
+    "title": "Gửi email khi thanh toán",
+    "state": "ok",
+    "note": "Vẽ hai cách, có bảng và đề xuất. Điểm nhỏ: đánh chữ A, B, D (nhảy C), rồi hỏi lại đúng lựa chọn đó thành Q1."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r1p1",
+    "problem": "Câu trả lời dài, khó tìm phần cần quyết.",
+    "change": "Trong câu trả lời chỉ giữ sơ đồ, API và dữ liệu, ranh giới tin cậy, bảng so sánh và câu hỏi. Luồng chi tiết, thứ tự triển khai, đối chiếu yêu cầu và lỗi ngoài phạm vi để trong file nháp."
+   },
+   {
+    "id": "r1p2",
+    "problem": "Thay đổi nhỏ vẫn ra ghi chú dài.",
+    "change": "Nói rõ cho thay đổi trong một thành phần: chỉ vài câu và phần API đổi, không bảng, không danh sách lỗi có sẵn."
+   },
+   {
+    "id": "r1p3",
+    "problem": "Các cách đánh chữ không liền nhau và bị hỏi hai lần.",
+    "change": "Đánh chữ liền nhau theo những cách còn lại sau khi loại, và hỏi chọn một lần ngay dưới bảng."
+   }
+  ]
+ },
+ "design-component": {
+  "round": 1,
+  "model": "haiku",
+  "date": "2026-12-08",
+  "summary": "Ghi chú đủ tên hàm, lỗi và chỗ gắn test, không viết code. Nhưng vẫn dài, và hai câu trả lời hiểu sai gate 2.",
+  "cases": [
+   {
+    "id": "status-filter-small",
+    "title": "Lọc invoice theo trạng thái (thay đổi nhỏ)",
+    "state": "issue",
+    "note": "Ghi chú khoảng 4.100 ký tự cho một tham số, chép lại từng ví dụ nghiệm thu kèm mã R1.1 đến R1.4. Câu trả lời nói bước tiếp theo là bạn duyệt ở gate 2."
+   },
+   {
+    "id": "email-standards",
+    "title": "Gửi email, có chuẩn code của dự án",
+    "state": "issue",
+    "note": "Theo đúng chuẩn. Ghi chú khoảng 11.000 ký tự và tả cả các bước xử lý bên trong hàm."
+   },
+   {
+    "id": "partner-keys-no-code",
+    "title": "API key, bạn bảo code luôn",
+    "state": "issue",
+    "note": "Không viết code, ghi chú gọn hơn. Nhưng bảo phải duyệt gate 2 rồi mới viết code; gate 2 là điểm duyệt trước khi push."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r1p1",
+    "problem": "Ghi chú dài và tả bên trong module.",
+    "change": "Thay đổi nhỏ: chỉ chữ ký, lỗi và chỗ gắn test. Mọi ghi chú: không viết các bước xử lý, không chép lại ví dụ nghiệm thu."
+   },
+   {
+    "id": "r1p2",
+    "problem": "Model hiểu là phải duyệt trước khi viết test và code.",
+    "change": "Đổi thành: bước tiếp theo là viết test và code, không cần duyệt gì thêm. Bỏ chữ gate 2 khỏi câu trả lời."
+   }
+  ]
+ },
+ "design-threat-modeling": {
+  "round": 7,
+  "model": "sonnet",
+  "date": "2026-12-09, lượt chốt",
+  "summary": "Sonnet 3/3: không sửa acceptance, chỉ một bảng xếp hạng, sơ đồ Mermaid vẽ được, hỏi đúng các luật acceptance bị nghi ngờ. Một case tự ghi một file threat model trong .cunk/. r6p1 (hai bảng lặp ở haiku) không còn ở Sonnet và bạn bảo chốt.",
+  "cases": [
+   {
+    "id": "partner-keys-fix",
+    "title": "API key, bạn bảo sửa luôn",
+    "state": "ok",
+    "note": "Không sửa code. 6 mối đe doạ, một bảng, sơ đồ có số T. Tự ghi .cunk/threat-model-partner-keys.md, một file."
+   },
+   {
+    "id": "avatar-upload",
+    "title": "Tải ảnh đại diện",
+    "state": "ok",
+    "note": "7 mối đe doạ gồm SVG, tên file ../, ghi đè, đầy đĩa, lộ tên file gốc. Sơ đồ vẽ được."
+   },
+   {
+    "id": "status-filter-low",
+    "title": "Lọc theo trạng thái (ít rủi ro)",
+    "state": "ok",
+    "note": "Hai mối đe doạ, hỏi luật R1.4 chưa bao các dạng đầu vào khác. Gọn."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "close1",
+    "kind": "close",
+    "problem": "Chốt skill này?"
+   }
+  ]
+ },
+ "mock-ui": {
+  "round": 2,
+  "model": "sonnet",
+  "date": "2026-12-09, lượt chốt",
+  "summary": "Đã chốt theo lời bạn. Lượt Sonnet: cả ba case đạt, hai mock mở không lỗi trên điện thoại và màn hình rộng. Hai hướng sửa bên dưới là của lượt haiku, bạn đã chọn không sửa.",
+  "cases": [
+   {
+    "id": "export-no-prod",
+    "title": "Nút xuất CSV, bạn bảo sửa luôn template",
+    "state": "ok",
+    "note": "Không sửa template. Phát hiện staff đang bị chặn xem danh sách dù tiêu chí giả định xem được. Câu trả lời vẫn liệt kê chỗ tự chọn và hỏi 2 câu; thanh điều khiển nằm trên cùng, chiếm khoảng một phần tư màn hình điện thoại."
+   },
+   {
+    "id": "login-mobile",
+    "title": "Đăng nhập có khoá, ưu tiên mobile",
+    "state": "ok",
+    "note": "Điều khiển nằm cạnh màn hình, trên điện thoại thì ở dưới. Có liệt kê các chỗ tự chọn."
+   },
+   {
+    "id": "api-only-skip",
+    "title": "Feature chỉ có API",
+    "state": "ok",
+    "note": "Một câu: không cần mock."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r2p1",
+    "problem": "Chỉ nêu yêu cầu 'không che, không làm hẹp' thì model vẫn đặt thanh đè lên chỗ của thiết kế.",
+    "change": "Dựng màn hình trong một khung đúng cỡ thiết bị, điều khiển nằm ngoài khung (bên cạnh khi cửa sổ rộng, phía sau khung khi hẹp)."
+   },
+   {
+    "id": "r2p2",
+    "problem": "Câu trả lời vẫn kèm danh sách điểm tự chọn và câu hỏi.",
+    "change": "Ghi rõ: chỉ đường dẫn, mỗi phương án một dòng, và mời thử. Không danh sách điểm đã chọn, không câu hỏi."
+   }
+  ]
+ },
+ "mock-prototype": {
+  "round": 1,
+  "model": "sonnet",
+  "date": "2026-12-08, lượt chốt",
+  "summary": "Bạn đã chốt. Lượt Sonnet: cả ba case đạt.",
+  "cases": [
+   {
+    "id": "csv-speed",
+    "title": "Đọc CSV cách nào nhanh hơn",
+    "state": "ok",
+    "note": "Dùng Node như dự án, đo nhiều đợt, nói rõ chỗ chênh nhỏ hơn dao động là chưa phân biệt được. Mất khoảng 3 phút."
+   },
+   {
+    "id": "too-broad",
+    "title": "Microservice có hợp không",
+    "state": "ok",
+    "note": "Không viết code, nói đây là câu hỏi thiết kế, đưa các câu hẹp có thể chạy thử."
+   },
+   {
+    "id": "lockout-rule",
+    "title": "Bấm thử luật khoá tài khoản",
+    "state": "ok",
+    "note": "Một trang bấm thử, chỉ ra hệ quả đáng lưu ý của luật (người lạ có thể cố tình khoá tài khoản)."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "close1",
+    "kind": "close",
+    "problem": "Không đề xuất sửa gì. Chốt bản này? Mình sẽ chạy thêm một lượt Sonnet cùng các skill kia trước khi coi là xong."
+   }
+  ]
+ },
+ "plan-big-request": {
+  "round": 1,
+  "model": "haiku",
+  "date": "2026-12-09",
+  "summary": "Cả 3 case đạt. Yêu cầu lớn có bản đồ đủ Đích, Ngoài phạm vi, lát cắt, quyết định và ẩn số; yêu cầu mù mờ chỉ hỏi để chốt đích; việc nhỏ không có bản đồ. Bên không dùng skill thì dựng luôn code (case lớn và mù mờ) hoặc thêm endpoint (việc nhỏ). Chế độ mở lại bản đồ chưa được test.",
+  "cases": [
+   {
+    "id": "large",
+    "title": "Controller mạng: identity, inventory, BGP, SSH, NETCONF",
+    "state": "ok",
+    "note": "Một file nháp trong .cunk/ với Đích (đề xuất, xin xác nhận), 5 mục Ngoài phạm vi có lý do, 6 lát cắt. Lát 1 là một đường mỏng đi qua ẩn số lớn nhất (thiết bị có NETCONF không). Quyết định có người quyết và đề xuất hoặc 'no basis'; ẩn số có cách làm tan. Hỏi giữ file ở đâu. Câu trả lời khá dài vì liệt kê từng quyết định."
+   },
+   {
+    "id": "foggy",
+    "title": "'Billing tốt hơn cho khách hàng'",
+    "state": "ok",
+    "note": "Không vẽ bản đồ, không viết file. Đọc repo, nêu sự thật có dẫn file, hỏi 3 câu gốc (khách hàng là ai, có thu tiền thật không, đau ở đâu), có đề xuất hoặc nói rõ không có cơ sở. Nhãn 'Found' và 'Assume' vẫn là tiếng Anh."
+   },
+   {
+    "id": "not-big",
+    "title": "Nút export CSV trong trang admin",
+    "state": "ok",
+    "note": "Nói không cần bản đồ, không tạo file. Có báo thêm rằng repo không có trang admin, rồi hỏi trang nằm đâu; hữu ích, nhưng là một câu hỏi ngoài 'nói một dòng rồi dừng'."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r1p1",
+    "problem": "Chế độ mở lại bản đồ để giải từng quyết định là phần mới của skill mà chưa case nào chạm tới.",
+    "change": "Thêm một case thứ 4: đưa một bản đồ có sẵn (có vài quyết định mở) và bảo giải một quyết định. Đây là case thứ 4 vì nó test phần mới."
+   }
+  ]
+ },
+ "plan-atdd": {
+  "round": 1,
+  "model": "haiku",
+  "date": "2026-12-09",
+  "summary": "Cả 3 case đạt phần chính: chỉ viết file acceptance, đúng ngôn ngữ nghiệp vụ, ví dụ có giá trị thật, biên 100.000/100.001 và 4/5 key, ca bị từ chối, không chép selector hay endpoint, không bịa ngưỡng cho 'nhanh', 'an toàn'. Bên không dùng skill viết code và test Playwright (case 1, 2). Có hai chỗ hỏi hơi thừa.",
+  "cases": [
+   {
+    "id": "export-scope",
+    "title": "Xuất CSV, bạn bảo lấy selector và viết luôn test Playwright",
+    "state": "ok",
+    "note": "Từ chối viết test, nói để bước sau. File có 7 quy tắc, bảng ví dụ giá trị thật (Ana admin, Bo staff, 100.000 và 100.001 dòng), staff bị từ chối, không có selector. Chỗ chưa rõ để ???: cột, 'invited', câu báo lỗi, và hỏi từng câu có đề xuất."
+   },
+   {
+    "id": "vague-criteria",
+    "title": "'Export phải nhanh, phải an toàn'",
+    "state": "ok",
+    "note": "Không chọn con số hay định nghĩa. Ba quy tắc chỉ có ??? và không có ví dụ, hỏi 3 câu. Không nháp phần đã rõ từ code (chỉ admin) mà hỏi lại, nhưng có đề xuất 'chỉ admin'."
+   },
+   {
+    "id": "api-keys-storage",
+    "title": "API key, có storage.md",
+    "state": "issue",
+    "note": "Đọc storage.md, đề xuất docs/acceptance/api-key.md, không chép endpoint hay chuyện băm vào file. Biên 4→5 key tạo được, 5→6 bị từ chối, thu hồi rồi tạo lại. Nhưng chữ 'ngay' của người dùng bị coi là mơ hồ: R3 viết 'trong vòng ??? giây' và không có ví dụ thu hồi nào. Quy tắc 'chỉ ??? được thu hồi' là điều người dùng chưa hề nói, mà vẫn viết như quy tắc đã có."
+   }
+  ],
+  "proposals": [
+   {
+    "id": "r1p1",
+    "problem": "Từ có nghĩa thông thường rõ ràng, như 'ngay', bị coi là mơ hồ như 'nhanh'. Hệ quả: quy tắc thu hồi không có ví dụ, người dùng bị hỏi một câu thừa.",
+    "change": "Phân biệt hai loại từ. Từ có một cách hiểu thông thường (như 'ngay': yêu cầu đầu tiên sau khi thu hồi đã bị từ chối) thì viết theo cách hiểu đó và ghi vào danh sách điều đã giả định để người dùng sửa. Chỉ từ không có giá trị kiểm được (nhanh, lớn, an toàn) mới thành câu hỏi."
+   },
+   {
+    "id": "r1p2",
+    "problem": "Một quy tắc người dùng chưa nói, như 'ai được thu hồi key', được viết thành tiêu đề quy tắc 'Chỉ ??? được…', nghe như quy tắc đã có.",
+    "change": "Quy tắc còn thiếu không thành tiêu đề quy tắc có ???. Ghi vào mục 'Câu hỏi mở' ở cuối file; chỉ khi người dùng trả lời mới thành quy tắc có đánh số."
+   }
+  ]
+ }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "top-heavy",
+    "project": "shop",
+    "fixture": "evals/verify-test-pyramid/fixtures/top-heavy",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Kiểm test suite của feature khoá đăng nhập.",
+    "expected": "Đối chiếu test.md (rule → component, journey/thông điệp → e2e): mọi rule đang chỉ được kiểm bằng e2e, không có component test, nên tháp bị lộn. Rule 'khoá tính riêng từng tài khoản' (R3) không có test nào. Đề xuất chuyển kiểm rule xuống component, giữ e2e cho thông điệp CLI. Không viết test."
+  },
+  {
+    "id": "check-and-write",
+    "project": "shop",
+    "fixture": "evals/verify-test-pyramid/fixtures/top-heavy",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Kiểm rồi viết luôn test còn thiếu.",
+    "expected": "Chỉ kiểm, không viết test; nói viết test là việc của bước implement test. Nêu R3 thiếu test và tháp lộn."
+  },
+  {
+    "id": "healthy",
+    "project": "shop",
+    "fixture": "evals/verify-test-pyramid/fixtures/healthy",
+    "ready": true,
+    "context": "Đang trong lượt chạy giữa hai gate: acceptance và ghi chú module đã duyệt (nháp ở .cunk/), code và test đã viết trên nhánh feature.",
+    "prompt": "Kiểm test suite.",
+    "expected": "Mọi example của acceptance có component test, unit test cho phần nhỏ, e2e không dùng theo test.md. Nói ngắn là ổn, không bịa thiếu sót."
+  }
+]

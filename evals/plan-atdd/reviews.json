@@ -1,0 +1,20 @@
+{
+  "d01": {
+    "verdict": "both_bad",
+    "notes": "Tôi thấy output đang bị lẫn lộn, đọc cái trên xong lại phải lướt sâu sâu xong lại lướt lên, các phần các mục đặt lung tung. Không đặt các open question trong file. Phần file .feature của không skill đọc còn hay hơn.",
+    "skill_hash": "cac36cd78561",
+    "at": "2026-12-05T10:07:09.186Z"
+  },
+  "d02": {
+    "verdict": "both_bad",
+    "notes": "Như trên",
+    "skill_hash": "cac36cd78561",
+    "at": "2026-12-05T10:07:00.042Z"
+  },
+  "d03": {
+    "verdict": "both_bad",
+    "notes": "Nếu còn nhiều câu hỏi mở thì hỏi đã, viết sau",
+    "skill_hash": "cac36cd78561",
+    "at": "2026-12-05T10:06:53.466Z"
+  }
+}

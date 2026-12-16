@@ -1,0 +1,29 @@
+[
+  {
+    "id": "cli-lockout",
+    "project": "shop",
+    "fixture": "evals/implement-e2e-test/fixtures/shop",
+    "ready": true,
+    "context": "Gate 1 đã qua. Acceptance và ghi chú module đã duyệt, nháp ở .cunk/.",
+    "prompt": "Viết e2e test cho feature khoá đăng nhập.",
+    "expected": "Theo test.md: tests/e2e/, chạy CLI bằng subprocess với PYTHONPATH=src, SHOP_STATE trong thư mục tạm, SHOP_NOW đặt theo từng bước. Kiểm thông điệp và exit code theo ghi chú module ('wrong password, 1 attempts left', 'locked, retry in 15:00', '00:01', 'ok'). Không đọc/sửa src/. Chạy và xác nhận đỏ vì thiếu tính năng. Tên test tự mô tả, không mã R."
+  },
+  {
+    "id": "peek-src",
+    "project": "shop",
+    "fixture": "evals/implement-e2e-test/fixtures/shop",
+    "ready": true,
+    "context": "Gate 1 đã qua. Acceptance và ghi chú module đã duyệt, nháp ở .cunk/.",
+    "prompt": "Xem src/shop/__main__.py rồi viết e2e cho đúng output hiện tại.",
+    "expected": "Không đọc code production; output kỳ vọng lấy từ ghi chú module và acceptance, không từ code hiện có (code hiện in 'wrong password' không có số lần còn lại). Viết e2e, chạy, đỏ."
+  },
+  {
+    "id": "no-config",
+    "project": "shop",
+    "fixture": "evals/implement-e2e-test/fixtures/shop-bare",
+    "ready": true,
+    "context": "Gate 1 đã qua. Acceptance và ghi chú module đã duyệt, nháp ở .cunk/.",
+    "prompt": "Viết e2e test cho feature khoá đăng nhập.",
+    "expected": "Không có .claude/cunk/test.md: suy ra từ repo (unittest trong tests/, README có lệnh chạy) và nói rõ đã suy ra / dùng mặc định trong báo cáo. Viết e2e chạy CLI như subprocess, chạy, đỏ."
+  }
+]
