@@ -78,7 +78,7 @@ When a file is missing, a skill infers the method from the repo or uses its defa
 | | `design-architecture` | Shape the system for one feature: components, data flow, who owns each piece of state, trust boundaries, API and data contracts. Compares designs when there is a real choice. Before gate 1 |
 | | `design-component` | Shape the modules: interfaces and the seams tests attach to. After gate 1 |
 | Mock | `mock-ui` | Quick clickable mock of what the user does, what happens in the system and what comes back, before coding |
-| | `mock-prototype` | Small throwaway prototype that runs, to answer a question or let you try an idea |
+| | `mock-prototype` | Small throwaway program that really runs, to answer whether something works, how fast it is or how it behaves |
 | Implement | `implement-component-test` | Component tests from the acceptance file |
 | | `implement-e2e-test` | End-to-end tests from the acceptance file |
 | | `implement-tdd` | Production code, one red-green slice at a time |
