@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Reviews code against a standard and reports findings with file:line evidence and severity. Works in any language on a repo, module, feature, diff, PR or single concern such as security or readability. Use when asked to review or audit code, compare it with a reference implementation or coding guide, or find risks, dirty code or dead code. Asks for the scope when the request does not state one.
+description: Reviews code against a standard and lists the problems it finds. Use to review or audit code.
 disable-model-invocation: true
 ---
 
@@ -26,10 +26,12 @@ Take four decisions from the request, the conversation or the repo's docs. Ask o
 | **Lens** | security, correctness and contracts, reliability, readability and dirty code, tests, deployment. Default: all, in risk order |
 | **Output** | see below |
 
+For the tests lens, read `../core-test-behavior/SKILL.md` and judge each test the scope holds against it.
+
 Output:
 
 - Always answer in chat.
-- Add a report file when the scope is large or the user asks. Write it under `.cunk/` unless told where, and never commit it, because old reports in a repo mislead later reviews.
+- Add a report file when the scope is large or the user asks. Write it under `.cunk/` unless told where, and do not commit it unless the user asks, because old reports in a repo mislead later reviews.
 - For a module, feature or whole project, also build an [interactive HTML review map](reference/visual-map.md), unless the user declines.
 
 **Ask before reading code when the request states no scope.** Do not ask if the answer would not change the work:
@@ -161,4 +163,4 @@ Offer the next step, such as fixes or cleanup. Do not start it.
 
 - A finding is one claim, its evidence, and a concrete fix or the question that decides it. No evidence, no finding.
 - Put a candidate you could neither confirm nor rule out in a short list of open leads, with its location and what would decide it.
-- Never modify the code. Do not build or run it unless the user asks, because builds and tests can have side effects.
+- Do not build or run it unless the user asks, because builds and tests can have side effects.

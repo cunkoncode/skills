@@ -1,54 +1,42 @@
 ---
 name: setup
-description: Configures how this project does each step, in .claude/cunk/, and adds the permission rules that stop a run before anything leaves the machine or cannot be undone. Asks only about what is missing. Use once per repo, before the first play.
+description: Records where the repo keeps documents, which tracker it uses and what its CI must check. Use once per repo, before the first play.
 disable-model-invocation: true
 ---
 
-**Reads:** the repo (configs, README, existing tests, CI files, git remote, docs folders); `.claude/cunk/*.md`; `.claude/settings.json`; `.git/info/exclude`.
-**Writes:** the missing files among `.claude/cunk/test.md`, `standards.md`, `ci.md`, `tracker.md`, `storage.md`; `permissions.ask` rules in `.claude/settings.json`; one line in `.git/info/exclude`. Never code, never a commit or a push.
-**Done when:** all five files exist, the gate 2 rules are in place, `.cunk/` is excluded from git, and the report is sent.
-**Stops for the user when:** a file can only be answered by them (where approved documents live, which tracker, whether CI is required).
+# Set up a repo
 
-Other skills read these files instead of guessing, so each one must say how this project does a step, or that it does not use that step. Write replies in the user's language.
+Record the few facts about this repo that an agent cannot find in the repo itself, so that later runs do not ask again. Ask only about what is missing or what the user wants to change.
 
-## 1. Read the repo first
+## What to record
 
-Find the test runner and its command, the CI platform and its jobs, the coding conventions (linter and formatter configs, existing code), the forge and tracker (remote URL, CI file, templates), and any docs folders. Then read what `.claude/cunk/` already holds.
+| Item | What to write |
+|---|---|
+| Where approved documents are kept | The folder for acceptance files and design notes |
+| The tracker | Which tracker the project uses, or that it has none |
+| What the CI pipeline must do | The checks every change must pass, only when the project has no written CI rules |
 
-## 2. The five files
+Do not record what the repo already shows, such as the test runner and its command, the language, the CI config and the code style. An agent finds these each time. The coding standard is not part of this skill.
 
-For each of `test.md`, `standards.md`, `ci.md`, `tracker.md`, `storage.md`:
+## How to do it
 
-- It exists: leave it alone.
-- The repo answers it: write it from what you found, and mark it "inferred" in the report.
-- Only the user can answer it: ask.
+1. Look at what is already recorded and at the repo: the project's CLAUDE.md, `.claude/cunk/`, the README, the docs folders, the git remote, the CI files. Skip every item that these already answer.
+2. Ask about the rest through `../core-interview/SKILL.md`, each question with a recommendation taken from what you found.
+3. Write each answer in a few lines. "This project does not use this" is a valid answer.
 
-Keep each file short: the method in a few lines, or "this project does not use this step". Ask only about what is missing, at most 3 questions a round, each with a recommendation, through `../core-interview/SKILL.md`. Never ask about project context, team size or maturity: no file needs it.
+## Where to record
 
-## 3. Gate 2: permission rules
+Suggest a place and let the user choose. For example, one short file per item in `.claude/cunk/` (`storage.md`, `tracker.md`, `ci.md`), or a short section in the project's CLAUDE.md. Use the place the project already uses for such notes, if it has one.
 
-Gate 2 is the one stop that holds even in autonomous modes, so it is a rule in the repo, not a promise in a skill. Add a `permissions.ask` entry for every action that leaves the machine or cannot be undone: pushing, opening or merging a merge or pull request, writing to the tracker or any outside system (the forge's CLI and HTTP clients this project uses), deploys, force operations.
+## Examples
 
-```json
-{
-  "permissions": {
-    "ask": [
-      "Bash(git push *)",
-      "Bash(git push --force*)",
-      "Bash(gh pr create *)",
-      "Bash(gh pr merge *)",
-      "Bash(curl -X POST *)"
-    ]
-  }
-}
-```
+| What the repo shows | What you do |
+|---|---|
+| `docs/acceptance/` holds acceptance files with an "approved" status | Record that folder and do not ask |
+| The remote is on GitHub, but nothing says where work is tracked | Ask which tracker, and recommend GitHub issues |
+| `.github/workflows/` exists and no CI rules are written anywhere | Ask what the pipeline must do, and recommend the checks its jobs already run |
+| Everything is already recorded | Say so in one line, and change only what the user asks to change |
 
-The names above are examples; use the CLIs this repo actually uses. Merge into an existing `settings.json` without dropping or reordering anything, and skip rules already there. Say in one line why: the run stops there for the user.
+## Reply
 
-## 4. Keep scratch out of git
-
-Add `.cunk/` to `.git/info/exclude` if it is missing. Not `.gitignore`: scratch files should leave no trace in the repo.
-
-## 5. Report
-
-List which files were written (inferred or answered), which already existed, the rules added, and what is still open. If everything was already configured, say so in one line and change nothing else.
+List what you recorded and where, what was already there, and what is still open.

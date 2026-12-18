@@ -1,6 +1,6 @@
 ---
 name: core-unslop-writing
-description: Removes the patterns that make text read as AI-written, and keeps its meaning and facts. Use when the user asks to clean up or humanize text, or before delivering a document.
+description: Removes the patterns that make text read as AI-written. Use to clean up text before delivering it.
 disable-model-invocation: true
 ---
 

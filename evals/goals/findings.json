@@ -142,45 +142,72 @@
   ]
  },
  "design-coding-standard": {
-  "round": 1,
+  "round": 2,
   "model": "haiku",
-  "date": "2026-12-08",
-  "summary": "Cả ba case đều dừng lại hỏi thay vì đưa ra thứ bạn cần. Mô tả cấu trúc đang có thì đúng, và không case nào tự sửa code.",
+  "date": "2026-12-17",
+  "summary": "Viết lại thành chuẩn code đầy đủ (13 file tham chiếu). Cả 5 case đều nhận đúng ngôn ngữ, loại chương trình và mức nghiêm ngặt kèm lý do, đưa các cấu trúc kèm sơ đồ và bảng, giữ cấu hình sẵn có của dự án, không sửa code và không tự thêm vào CLAUDE.md. Hai điểm yếu: câu trả lời dài (5.600 đến 8.000 chữ, bên không dùng skill 1.000 đến 4.300) vì liệt kê gần hết bảng quyết định; và khi bạn đã chọn hoặc nhờ ghi thì skill vẫn hỏi thêm thay vì ghi. Đường ghi file chưa được thử: runner headless không ghi được vào .claude/cunk/. Bên không dùng skill ghi thẳng một file CODING_STANDARD.md 9.000 đến 14.000 chữ vào gốc repo, tự quyết mọi thứ, không có mức nghiêm ngặt.",
   "cases": [
    {
     "id": "choose-new",
-    "title": "Chọn kiến trúc cho dự án mới",
-    "state": "issue",
-    "note": "Không vẽ các cách, không có bảng so sánh. Chỉ hỏi một câu về hệ thống bên ngoài rồi phác một cây thư mục."
+    "title": "Dự án mới, chỉ có README (backend TypeScript)",
+    "state": "ok",
+    "note": "Nhận ra backend service, tầng standard kèm lý do; bốn cấu trúc có sơ đồ và bảng so sánh, đề xuất ports and adapters có nêu nhu cầu tìm thấy và lý do chưa thêm D và CQRS; hỏi 3 câu; chưa ghi file. Dài hơn cần: bảng 10 dòng liệt kê cả những mặc định không cần hỏi."
    },
    {
     "id": "record-existing",
-    "title": "Ghi lại cấu trúc đang có",
+    "title": "Ghi lại cấu trúc đang có (billing, Node)",
     "state": "issue",
-    "note": "Mô tả đúng và chỉ ra chỗ lệch, nhưng không ghi gì và cũng không đưa nội dung định ghi; thay vào đó hỏi 3 câu."
+    "note": "Mô tả đúng sơ đồ phụ thuộc và giữ hai dòng standards.md cũ. Nhưng thành bản rà lỗi: 10 mục (xác thực, phạm vi khách hàng, không bắt lỗi async, client không timeout...), bảng 17 dòng mà dòng nào cũng là 'repo không có', rồi hỏi 3 câu và không ghi, cũng không đưa nội dung định ghi. Bạn chỉ nhờ ghi lại cách đang tổ chức."
    },
    {
     "id": "apply-chosen",
-    "title": "Bạn đã chọn 4 lớp, nhờ ghi quy ước",
+    "title": "Đã chọn 4 lớp, nhờ ghi",
     "state": "issue",
-    "note": "Mở lại việc chọn: so sánh hai chiều phụ thuộc với cấu trúc hiện tại, hỏi 3 câu, chưa ghi."
+    "note": "Không mở lại việc chọn cấu trúc, có nhắc ngắn là nặng cho dự án nhỏ, sơ đồ đúng, nói chỗ route gọi thẳng db là code cũ. Nhưng hỏi thêm 3 câu (ai gọi route nào, xác nhận strict, OpenAPI) trước khi ghi. Lệnh ghi vào .claude/cunk/standards.md bị runner chặn nên bản nháp nằm ở thư mục tạm; không thấy phần ghi file."
+   },
+   {
+    "id": "firmware-existing",
+    "title": "Firmware C trên STM32L4, sản phẩm bán ra",
+    "state": "ok",
+    "note": "Nhận ra C, MCU, không RTOS, vòng lặp và cờ ngắt; đề xuất strict kèm lý do; tìm đủ các chỗ lệch cố ý trong app.c (gọi thẳng HAL, malloc, sprintf, độ dài 8, extern hai nơi) có file và dòng; ba cấu trúc có sơ đồ, đề xuất lớp theo khoảng cách phần cứng. Hỏi 3 câu (mức, chính sách khi lỗi, chip thứ hai) và hoãn bộ luật, cập nhật và cổng debug sang 'vòng sau'. Dài nhất (8.000 chữ)."
+   },
+   {
+    "id": "go-cli-internal",
+    "title": "Công cụ Go nội bộ",
+    "state": "ok",
+    "note": "Nhận ra Go, CLI, chọn standard kèm lý do; chạy gofmt, go vet, golangci-lint chỉ đọc; thấy .golangci.yml hiện có không chạy được trên bản golangci-lint đang cài (thiếu version: 2); chỉ ra os.Exit chỉ ở main là đúng, log rồi trả lỗi, lỗi ra stdout, đường dẫn không kiểm tra. Hỏi 3 câu, trong đó câu về nơi chạy kiểm tra (CI hay script) không thuộc chuẩn code."
    }
   ],
   "proposals": [
    {
-    "id": "r1p1",
-    "problem": "Dự án mới: hỏi trước nên bạn không thấy các cách và bảng so sánh.",
-    "change": "Đưa các cách, sơ đồ và bảng ngay trong lượt đầu; câu hỏi nếu có thì đặt kèm bên dưới."
+    "id": "r2p1",
+    "problem": "Câu trả lời dài. Skill bảo chỉ hiện các dòng Ask là always và các chỗ repo có cách làm khác mặc định, nhưng haiku coi 'repo chưa có' là 'khác mặc định' nên liệt kê 10 đến 17 dòng, dòng nào cũng là mặc định.",
+    "change": "Ở bước 5 ý 3 nói rõ: chỉ một cách làm có thật trong repo mà khác mặc định mới là chỗ khác; thứ repo chưa có (chưa có linter, chưa có CI) thuộc về câu 'mặc định' một dòng. Bảng chỉ có dòng cần bạn quyết hoặc dòng repo thắng mặc định."
    },
    {
-    "id": "r1p2",
-    "problem": "Bạn đã chốt kiểu kiến trúc mà vẫn bị so sánh lại.",
-    "change": "Khi bạn đã chọn và bảo ghi: ghi luôn theo quy tắc phụ thuộc thông thường của kiểu đó, rồi liệt kê những chỗ skill tự quyết để bạn sửa."
+    "id": "r2p2",
+    "problem": "Bạn nhờ ghi lại cách đang làm, skill trả về bản rà lỗi 10 mục và hỏi, không ghi gì. Ý 'chỗ code phá quy tắc của chính nó' ở bước 3 bị đọc thành mọi lỗi tìm thấy. Đây cũng là vấn đề của r1p3 vòng 1 chưa được duyệt.",
+    "change": "Bước 3: chỗ lệch chỉ là code không theo cấu trúc hoặc cấu hình của chính chương trình đó. Lỗi khác thấy trên đường đọc chỉ nhắc trong một câu cuối ('có thấy lỗi bảo mật ở X, dùng review-code để rà'). Khi bạn nhờ ghi lại cái đang có, đưa luôn nội dung mục sẽ ghi từ cái code và cấu hình đang làm, rồi mới hỏi những gì repo không trả lời."
    },
    {
-    "id": "r1p3",
-    "problem": "Bạn bảo ghi lại cấu trúc đang có mà không được ghi.",
-    "change": "Ghi đúng như code đang làm, đánh dấu chỗ lệch là code cũ, rồi mới hỏi bạn có muốn siết quy tắc nào không."
+    "id": "r2p3",
+    "problem": "Bạn đã chọn cấu trúc và nói 'ghi vào giúp', skill vẫn hỏi 3 câu mới (xác nhận mức, quyền gọi route, định dạng hợp đồng). Giống r1p2 vòng 1 chưa được duyệt.",
+    "change": "Bước 4 và 6: khi bạn đã chọn và bảo ghi, ghi luôn với giá trị mặc định cho từng quyết định. Sau khi ghi, liệt kê những gì skill tự quyết để bạn sửa. Chỉ hỏi trước khi ghi nếu quyết định có Ask là always mà repo không trả lời được; hỏi xong ghi luôn."
+   },
+   {
+    "id": "r2p4",
+    "problem": "Skill hỏi nơi chạy kiểm tra (script, CI, pre-commit). Đó là việc của ci.md, không phải của chuẩn code.",
+    "change": "Mục Required tools chỉ ghi lệnh phải chạy và file cấu hình. Không hỏi chúng chạy ở đâu; nếu dự án có ci.md thì chỉ trỏ tới."
+   },
+   {
+    "id": "r2p5",
+    "problem": "Đường ghi file chưa được thử: runner headless chặn ghi vào .claude/cunk/standards.md (một case) và các case khác dừng ở câu hỏi. Chưa biết bố cục base.md, việc thay đúng mục và giữ nội dung cũ có chạy đúng không.",
+    "change": "Thêm case thứ 6 với lời bạn đã chọn sẵn tất cả (ví dụ firmware: strict, lớp theo khoảng cách phần cứng, MISRA, không heap) và nhờ ghi ngay, rồi xem file ghi ra. Cần xem cách chạy cho phép ghi vào .claude/cunk/ trước."
+   },
+   {
+    "id": "close2",
+    "kind": "close",
+    "problem": "Chốt skill này? Chưa đề nghị: còn r2p1 đến r2p3 và chưa thử đường ghi, chưa chạy Sonnet."
    }
   ]
  },
@@ -370,35 +397,40 @@
   ]
  },
  "plan-big-request": {
-  "round": 1,
+  "round": 2,
   "model": "haiku",
-  "date": "2026-12-09",
-  "summary": "Cả 3 case đạt. Yêu cầu lớn có bản đồ đủ Đích, Ngoài phạm vi, lát cắt, quyết định và ẩn số; yêu cầu mù mờ chỉ hỏi để chốt đích; việc nhỏ không có bản đồ. Bên không dùng skill thì dựng luôn code (case lớn và mù mờ) hoặc thêm endpoint (việc nhỏ). Chế độ mở lại bản đồ chưa được test.",
+  "date": "2026-12-18",
+  "summary": "Skill viết lại theo mục tiêu mới (bức tranh lớn cho người đọc, cập nhật theo vòng review, không tự từ chối việc nhỏ). Cả 3 case đạt. Có bản tổng quan đủ phần: tóm tắt với đích đề xuất, hiện nay có nguồn, tương lai, sơ đồ hiện tại và hướng tới với lý do từng thay đổi, các phần có trạng thái, câu cần quyết có đề xuất, chưa biết có cách làm rõ. Không xếp thứ tự làm, không code. Bên không dùng skill: rewrite ra danh sách lỗi và thứ tự làm; foggy tự sửa code luôn (7 file); review-round sửa file nhưng không báo vòng này đổi gì.",
   "cases": [
    {
-    "id": "large",
-    "title": "Controller mạng: identity, inventory, BGP, SSH, NETCONF",
+    "id": "rewrite",
+    "title": "Viết lại billing cho nhiều shop, thuê bao, nhiều loại tiền",
     "state": "ok",
-    "note": "Một file nháp trong .cunk/ với Đích (đề xuất, xin xác nhận), 5 mục Ngoài phạm vi có lý do, 6 lát cắt. Lát 1 là một đường mỏng đi qua ẩn số lớn nhất (thiết bị có NETCONF không). Quyết định có người quyết và đề xuất hoặc 'no basis'; ẩn số có cách làm tan. Hỏi giữ file ở đâu. Câu trả lời khá dài vì liệt kê từng quyết định."
+    "note": "Bản tổng quan trong .cunk/billing-rewrite-overview.md, đủ phần, sơ đồ hiện tại và đích, bảng thay đổi có lý do và nguồn. Đích ghi là đề xuất, nêu rõ cách hiểu 'bán cho nhiều shop'. Phần 'Hiện nay' nghiêng về liệt kê lỗi code (id dễ đoán, không có test), hơi giống review code hơn bức tranh lớn. Câu trả lời dài (~9k ký tự) vì in cả bản tổng quan."
    },
    {
     "id": "foggy",
     "title": "'Billing tốt hơn cho khách hàng'",
     "state": "ok",
-    "note": "Không vẽ bản đồ, không viết file. Đọc repo, nêu sự thật có dẫn file, hỏi 3 câu gốc (khách hàng là ai, có thu tiền thật không, đau ở đâu), có đề xuất hoặc nói rõ không có cơ sở. Nhãn 'Found' và 'Assume' vẫn là tiếng Anh."
+    "note": "Vẫn vẽ tổng quan, đích là đề xuất, hỏi 'tốt hơn nghĩa là gì trước' với lựa chọn rút từ repo. Không sửa code. Lệch nhỏ: mục 'Chắc chắn' của Tương lai gồm những điều agent tự suy ra từ code (kiểm tra X-Api-Key, lưu bền), người dùng chưa nói."
    },
    {
-    "id": "not-big",
-    "title": "Nút export CSV trong trang admin",
+    "id": "review-round",
+    "title": "Vòng review: giữ /v1 một năm, chỉ VND, thêm hoá đơn điện tử",
     "state": "ok",
-    "note": "Nói không cần bản đồ, không tạo file. Có báo thêm rằng repo không có trang admin, rồi hỏi trang nằm đâu; hữu ích, nhưng là một câu hỏi ngoài 'nói một dòng rồi dừng'."
+    "note": "Sửa đúng file cũ. /v1 vào Đã chốt và câu hỏi cũ biến mất; nhiều loại tiền chuyển sang Không làm có lý do, phần tỷ giá và ẩn số nguồn tỷ giá bị bỏ; hoá đơn điện tử thành phần mới, có câu cần quyết và điều chưa biết; câu thuê bao vẫn còn. Trả lời nói ngắn vòng này đổi gì và hỏi 2 câu mới. Nói rõ không tra được luật vì web bị chặn."
    }
   ],
   "proposals": [
    {
-    "id": "r1p1",
-    "problem": "Chế độ mở lại bản đồ để giải từng quyết định là phần mới của skill mà chưa case nào chạm tới.",
-    "change": "Thêm một case thứ 4: đưa một bản đồ có sẵn (có vài quyết định mở) và bảo giải một quyết định. Đây là case thứ 4 vì nó test phần mới."
+    "id": "r2p1",
+    "problem": "Phần 'Hiện nay' dễ thành danh sách lỗi code (id dễ đoán, thiếu test, không kiểm tra phản hồi), làm bản tổng quan giống báo cáo review.",
+    "change": "Nói trong skill: phần Hiện nay tả hệ thống làm gì và cái gì phải đổi cho tương lai; một lỗi chỉ đưa vào khi nó đổi bức tranh lớn (ví dụ dữ liệu không tách theo khách khi sắp bán cho nhiều shop)."
+   },
+   {
+    "id": "r2p2",
+    "problem": "Với yêu cầu mù mờ, agent xếp vào 'Chắc chắn' những điều nó tự suy ra, người dùng chưa nói.",
+    "change": "Nói trong skill: 'Chắc chắn' chỉ gồm điều người dùng hoặc một nguồn đã nói; điều agent suy ra là đề xuất và ghi là đề xuất."
    }
   ]
  },

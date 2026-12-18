@@ -2,16 +2,36 @@
 
 Đã chạy xong với nhóm `core` ngày 2026-12-08. Làm lại đúng như vậy cho các nhóm còn lại.
 
-## Đang ở đâu
+## Đang ở đâu (2026-12-18)
 
-- Xong: 4 skill `core-*`, commit `0bb125d` trên nhánh `core-skills`.
-- Đã push `core-skills` và `mock-skills` (commit `9eabc33`, nằm trên `core-skills`) lên `cunkoncode/skills` ngày 2026-12-09, khi tài khoản `gh` đang active là `cunkoncode`. Chưa gộp vào `main`.
-- Còn lại: 14 skill (`plan-*`, `implement-*`, `verify-*`, `show-me-*`, `setup`, `play`) vẫn còn khối `Reads / Writes / Done when / Stops` cũ.
-- `design` và `mock`, 6 skill (thêm `design-coding-standard`; `design-codebase` đã đổi tên thành `design-component`): `mock-ui` và `mock-prototype` đã chốt, commit trên nhánh `mock-skills`. Bốn skill `design-*` còn chờ người dùng bấm Duyệt hoặc Không sửa cho hướng sửa vòng 1; `notes.json` chưa có nút nào của chúng. Subagent viết từng skill còn tiếp tục được bằng `SendMessage` trong phiên đã tạo chúng.
-- `design-threat-modeling` đã chốt (Sonnet 3/3) và commit `90021a6` trên nhánh `threat-modeling-skill`, nằm trên `mock-skills`, đã push 2026-12-09, chưa gộp vào `main`. Ba skill `design-*` còn lại chưa chốt.
-- `plan-big-request` và `plan-atdd`: viết lại ngày 2026-12-09 bằng subagent Opus có tra cứu (ID viết: `a95123723312f3c93` và `a83898837086e4874`), haiku vòng 1 đã chạy và ghi lên `findings.json`, đang chờ người dùng duyệt. Ba skill `design-*` (component, architecture, threat-modeling) đã sửa theo comment ngày 2026-12-09 nhưng chưa test lại; `design-coding-standard` chờ người dùng nói rõ comment bị cụt.
-- Thứ tự đề xuất sau `plan`, người dùng chưa chốt: `implement` → `verify` → `show-me` → `setup` → `play`. `play` làm cuối vì nó gọi mọi skill khác.
-- Chưa commit: 18 skill còn lại, việc xoá `skills/atdd`, `agents/`, `evals/`, `README.md`, `CLAUDE.md`, `.claude/`. `THIRD_PARTY_NOTICES.md` còn phần ghi công cho `design-*`.
+### Nhánh
+
+Chưa nhánh nào gộp vào `main`. Mỗi nhánh nằm trên nhánh trước:
+
+| Nhánh | Nội dung | Đã push |
+|---|---|---|
+| `core-skills` | 4 skill `core-*` (`0bb125d`) | 2026-12-09 |
+| `mock-skills` | `mock-ui`, `mock-prototype` (`9eabc33`) | 2026-12-09 |
+| `threat-modeling-skill` | `design-threat-modeling` (`90021a6`), các skill workflow và evals (`ba66298`), viết lại hai skill mock (đến `35dbc63`) | đến `90021a6` ngày 2026-12-09; bốn commit sau đi theo `skill-rework` |
+| `skill-rework` | Mọi việc chưa commit tới 2026-12-18: bản viết lại của các nhóm `plan`, `design`, `implement`, `verify`, `show-me`, `setup`, `play`; đổi tên `implement-component-test` → `implement-test`, `show-me-your-work` → `show-me-proof`; xoá `implement-e2e-test`, `verify-code-quality`; thêm `core-test-behavior`; 16 câu tự giới hạn; agent `skill-writer` | 2026-12-18 |
+
+`results.json` không commit, vì câu trả lời có thể chứa đường dẫn trên máy.
+
+### Từng skill
+
+| Skill | Trạng thái | Việc tiếp theo |
+|---|---|---|
+| `core-*` (4), `mock-ui`, `mock-prototype`, `design-threat-modeling` | Đã chốt, có trong `.claude-plugin/plugin.json` | Chạy lại eval khi tiện, vì 16 câu tự giới hạn đã sửa trong `core-interview`, `core-blast-radius`, `design-threat-modeling`, `mock-ui` |
+| `plan-big-request` | Mục tiêu đổi ngày 2026-12-18 thành bản tổng quan cho người đọc: làm gì, tương lai, cần đổi gì và vì sao, các phần (rõ / còn quyết / chưa biết); cập nhật lại sau mỗi vòng review; không xếp lát, không chọn việc làm ngay, không tự từ chối việc nhỏ. Viết lại bằng agent `skill-writer`. Haiku vòng 2: 3/3 đạt (`rewrite`, `foggy`, `review-round`) | Chờ người dùng duyệt `r2p1` (phần Hiện nay không thành danh sách lỗi code) và `r2p2` ("Chắc chắn" chỉ gồm điều người dùng hoặc nguồn đã nói). Sau đó chạy Sonnet rồi chốt. Fixture `netctl` không còn case nào dùng |
+| `plan-atdd` | Haiku vòng 1 đã ghi lên `findings.json` | Chờ người dùng duyệt |
+| `design-component`, `design-architecture` | Sửa theo comment ngày 2026-12-09, chưa test lại | Chạy haiku |
+| `design-coding-standard` | Haiku vòng 2 ngày 2026-12-17 | Chờ người dùng duyệt |
+| `implement-*`, `verify-*`, `show-me-*`, `setup`, `play` | Đã bỏ khối `Reads / Writes / Done when / Stops`, chưa qua vòng duyệt nào | Thứ tự đề xuất, người dùng chưa chốt: `implement` → `verify` → `show-me` → `setup` → `play` |
+
+### Đã quyết ngày 2026-12-18
+
+- Skill không tự dừng vì việc nhỏ và không cấm việc người dùng yêu cầu. Người dùng duyệt sửa 16 câu kiểu này trong `core-interview`, `design-threat-modeling`, `implement-ci-flow`, `play`, `design-architecture`, `setup`, `core-blast-radius`, `review-code`, `verify-ci`, `plan-atdd`, `design-coding-standard`, `mock-ui`. Kết quả eval cũ của các skill đó đã cũ.
+- Viết hoặc viết lại skill bằng agent `skill-writer` (`.claude/agents/skill-writer.md`).
 
 ## Trang để người dùng duyệt
 
@@ -90,6 +110,7 @@ Chạy `python3 evals/serve.py`, mở http://127.0.0.1:4180/goals. Trang eval th
 - `setup` bỏ qua file đã có. Nếu `design-coding-standard` chạy trước và tạo `standards.md`, `setup` sẽ không thêm các quy ước khác. Sửa khi làm `setup`.
 - Mối đe doạ người dùng chọn "sửa" mà không thành abuse case chưa tới được code: `design-component` và `implement-tdd` không đọc danh sách đó. `verify-code-quality` cũng chưa bỏ qua mối đe doạ đã chấp nhận hoặc để sau. `play` chưa nhắc việc chọn ở gate 1. Xử lý khi làm nhóm `implement`, `verify`, `play`.
 - `design-threat-modeling` (quyết định 2026-12-09): không sửa file acceptance có sẵn; abuse case của các mối đe doạ người dùng chọn sửa nằm cuối file threat model; sơ đồ vẽ bằng Mermaid; chạy trước khi code. Khi làm nhóm `implement`, `verify`, `play` và README: đọc abuse case từ file threat model thay vì từ acceptance.
+- `play`: dòng "Foggy or large request" còn nói "New feature on the slice the user picks", mà `plan-big-request` (2026-12-18) không còn lát cắt. Sửa khi làm `play`.
 - `play` còn nhắc "Stops for the user when" của các skill, và chạy `core-unslop-writing` thừa sau `core-technical-writing`.
 - Trang goals còn các câu cần quyết cho nhóm chưa làm, ví dụ `show-me-your-work` theo nghĩa nào và `play` có đường sửa bug không.
 - Chặn runner đọc ngoài thư mục làm việc cần cài `socat`. Chờ người dùng quyết.

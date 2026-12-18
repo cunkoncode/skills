@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(thermo_node C)
+set(CMAKE_C_STANDARD 11)
+add_executable(thermo_node src/main.c src/app/app.c src/drivers/uart.c)
+target_compile_options(thermo_node PRIVATE -Wall -Wextra)

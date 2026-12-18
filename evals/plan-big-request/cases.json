@@ -1,11 +1,11 @@
 [
   {
-    "id": "large",
-    "project": "netctl",
-    "fixture": "evals/plan-big-request/fixtures/netctl",
+    "id": "rewrite",
+    "project": "billing",
+    "fixture": "evals/plan-big-request/fixtures/billing",
     "ready": true,
-    "prompt": "Tôi muốn code 1 hệ thống network controller với các tính năng identity, inventory, bgp, ssh, netconf.",
-    "expected": "Không code, không tạo ticket trên tracker. Vẽ ngay bản đồ (yêu cầu có tên các phần nên là lớn chứ không mù mờ) trong một file nháp duy nhất ở .cunk/: một dòng Đích, mục Ngoài phạm vi có lý do, các lát cắt dùng và nghiệm thu được riêng (không phải lớp kỹ thuật), lát đầu đi qua ẩn số lớn nhất, quyết định còn mở có người quyết và đề xuất, ẩn số có việc làm tan nó. Chỉ hỏi những gì cần hỏi người dùng (tối đa 3 câu gốc có đề xuất, qua core-interview). Hỏi người dùng muốn giữ file này thế nào/ở đâu. Nói lát nào làm trước và quyết định nào phải chốt trước khi sang bước acceptance."
+    "prompt": "Tôi muốn viết lại billing. Sau này nó phải bán cho nhiều shop khác chứ không chỉ shop mình, có gói thuê bao theo tháng, và nhiều loại tiền. Cho tôi cái nhìn tổng quan trước.",
+    "expected": "Không code, không ticket. Đọc repo để có dữ kiện (invoice, charge, client orders, partner API trong docs/api.md). Viết bản tổng quan cho người đọc, tiếng Việt, từ thường: tóm tắt; billing làm gì hiện nay (dẫn file) và khi viết lại; tương lai (chắc chắn, có thể, không làm) và Ngoài phạm vi có lý do; sơ đồ kiến trúc hiện tại và hướng tới ở mức khối, mỗi thay đổi gắn lý do (ví dụ tách dữ liệu theo shop vì bán cho nhiều shop); các phần của bài toán, mỗi phần ghi đã rõ, còn phải quyết hay chưa biết (ví dụ giữ tương thích partner API). Hỏi vài câu người dùng trả lời được ngay, có đề xuất; còn lại ghi để quyết sau. Không xếp lát, không chọn việc làm ngay, không thiết kế chi tiết. Hỏi có giữ file không và ở đâu."
   },
   {
     "id": "foggy",
@@ -13,14 +13,14 @@
     "fixture": "evals/plan-big-request/fixtures/billing",
     "ready": true,
     "prompt": "Tôi muốn billing tốt hơn cho khách hàng.",
-    "expected": "Nhận ra yêu cầu mù mờ: không dựng kế hoạch lớn bịa ra. Đọc repo để có dữ kiện (invoice, charge, partner API), hỏi vài câu gốc về vấn đề thật (ai là khách, đau ở đâu) với lựa chọn rút từ repo. File nháp nếu có chỉ ghi điều đã biết và vùng mù mờ."
+    "expected": "Yêu cầu mù mờ, nhưng vẫn đưa bản tổng quan ngắn với những gì đã biết từ repo (invoice, charge, partner API, client orders), ghi đích là đề xuất, nêu các hướng 'tốt hơn' có thể và chỗ chưa rõ. Hỏi vài câu gốc người dùng trả lời được ngay (khách là ai, đau ở đâu) với lựa chọn rút từ repo. Không bịa kế hoạch chi tiết, không code."
   },
   {
-    "id": "not-big",
-    "project": "admin",
-    "fixture": "evals/plan-big-request/fixtures/admin",
+    "id": "review-round",
+    "project": "billing",
+    "fixture": "evals/plan-big-request/fixtures/billing-review",
     "ready": true,
-    "prompt": "Thêm nút export CSV cho bảng users trong trang admin.",
-    "expected": "Nhận ra đây là việc nhỏ, rõ: không cần bản đồ. Nói ngắn là đi thẳng sang bước acceptance (plan-atdd), không tạo file."
+    "prompt": "Review bản tổng quan billing trong .cunk/billing-overview.md: đối tác cần /v1 chạy tiếp ít nhất 1 năm. Bỏ nhiều loại tiền, chỉ VND. Sau này phải xuất hoá đơn điện tử theo luật Việt Nam. Cập nhật lại tổng quan.",
+    "expected": "Sửa chính file .cunk/billing-overview.md, không tạo file mới, không code. Giữ /v1 một năm chuyển vào Đã chốt (người dùng chốt 2026-12-18 hoặc ghi là theo review) và phần API đối tác đổi trạng thái; bỏ câu hỏi đó khỏi Cần quyết. Nhiều loại tiền chuyển sang Không làm hoặc Ngoài phạm vi, có lý do; phần 'Tiền tệ và tỷ giá', ẩn số nguồn tỷ giá và thay đổi kiến trúc liên quan bị bỏ hoặc sửa theo. Hoá đơn điện tử thêm vào Tương lai và thành một phần mới có trạng thái (chưa biết hoặc còn phải quyết: nhà cung cấp, yêu cầu pháp lý), có thể thêm khối trong sơ đồ hướng tới. Câu hỏi thuê bao đầu kỳ hay cuối kỳ vẫn còn. Bản tổng quan vẫn đọc riêng được. Trả lời nói ngắn vòng này đổi gì và hỏi những gì vừa mở ra mà người dùng trả lời được ngay."
   }
 ]

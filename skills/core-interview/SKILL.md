@@ -1,6 +1,6 @@
 ---
 name: core-interview
-description: Interviews the user in short rounds to settle the open decisions a plan depends on, each with a recommended answer and its reason. Use when a request leaves choices open that would change what gets built.
+description: Asks the open questions a plan depends on, each with a recommended answer. Use when a request leaves choices open.
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ When another skill sends you here, ask only about that skill's open decisions, t
 ## Before the first round
 
 1. Look first: files, git, configs. For a fact that takes digging, send a sub-agent with a fresh context, and meanwhile ask only questions that don't depend on it. Never ask the user for something you could look up.
-2. If nothing is left to decide, reply with one line that says so, and stop there: no understanding list, no question, no file edits, no starting the work. When another skill sent you here, don't stop at that line: go back to that skill. Don't invent a question to fill a round.
+2. If nothing is left to decide, go to Done. When another skill sent you here, go back to that skill instead. Don't invent a question to fill a round.
 3. If one missing fact blocks every other question (no code where code was expected), ask only that question this round.
 
 ## Choosing questions

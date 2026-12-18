@@ -1,19 +1,19 @@
 ---
 name: core-blast-radius
-description: Finds what a code change affects beyond the edited lines and proves it by running the project's code. Use before writing a change, during code review, or when the user asks what a change affects or could break.
+description: Finds what a code change affects beyond the edited lines. Use before a change or during a code review.
 disable-model-invocation: true
 ---
 
 # Blast radius
 
-Find out what this change affects outside the lines it edits. A list of callers is not the answer. The reader wants to know what will behave differently, and how you know. Report only. Never edit the project's code.
+Find out what this change affects outside the lines it edits. A list of callers is not the answer. The reader wants to know what will behave differently, and how you know.
 
 ## Steps
 
 1. **Read the change**, whether it is a diff, a branch or a plan. If you cannot tell which change the user means, ask. If it is not written yet, read the code it would modify. Work out what will behave differently, including side effects the author may not intend.
 2. **Check what leaves the program.** Find everything it sends or saves that contains the changed part, such as API responses, files, messages, database rows and logs. Then find who reads each one: other code, other programs, scheduled jobs or people.
 3. **Check what a code search misses:** data saved before the change, configuration, environment variables, and the source of the libraries the change calls, at the version the project uses.
-4. **Prove the points that decide the answer.** Usually one or two do, such as "every saved order has a whole-number price". Run the project's real code, with a test or a small script, to see whether each is true. `.claude/cunk/test.md` says how to run it. If that file is missing, work it out from the repo. If the change is not written yet, give the current code the input that the change would create.
+4. **Prove the points that decide the answer.** Usually one or two do, such as "every saved order has a whole-number price". Run the project's real code, with a test or a small script, to see whether each is true. If the change is not written yet, give the current code the input that the change would create.
 
 When you prove a point:
 

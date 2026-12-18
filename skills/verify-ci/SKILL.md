@@ -1,37 +1,38 @@
 ---
 name: verify-ci
-description: Checks the CI pipeline against the project's CI rules and reports findings without editing the pipeline. Use after the pipeline was changed, before gate 2.
+description: Checks whether the CI pipeline blocks what the CI rules say it must. Use after the pipeline changes.
 disable-model-invocation: true
 ---
 
-**Reads:** `.claude/cunk/ci.md`; the pipeline config.
-**Writes:** findings in chat and a short draft under `.cunk/` (scratch, never committed).
-**Done when:** every requirement in `ci.md` was checked against the pipeline and the findings, or a plain "nothing significant", are reported.
-**Stops for the user when:** `ci.md` contradicts itself, or two requirements cannot both hold.
+# Check the pipeline against the CI rules
 
-This step sits between the gates: decide and go on. The pipeline has not run yet, so you judge the config by reading it. Say that plainly.
+Tell the user whether the CI pipeline blocks what the project's CI rules say it must block. Report findings only. The user decides what to do with them.
 
-Write replies in the user's language.
+## How to check
 
-## Before you start
+Read the pipeline and compare it with the project's CI rules. When the project states none, use this default: build, tests and lint run on every push and merge request, a failure blocks the merge, versions are pinned, and secrets come from the platform's store. Say which one you used. Judge by reading the pipeline. Trigger a run only when the user asks.
 
-Read `ci.md`. If it says CI is not used, say so in one line and stop. If it is missing, use the default checks below and report that a default was used.
+## What to report
 
-## What to check
+| Finding | What it means |
+|---|---|
+| Step missing | The rules require a step and the pipeline has none. |
+| Failure gets through | The step exists, but a failure does not block the merge. |
+| Secret exposed | A secret can leak, or reaches a step that does not need it. |
+| Version not pinned | An image, action or dependency uses a floating tag such as `latest`. |
 
-Go through `ci.md` line by line, then the pipeline once more for these:
+A failure gets through when the step is allowed to fail, is skipped on some branches or events, is not required to merge, or has its threshold lowered.
 
-- **Missing or soft jobs.** A required job that is absent, or present but allowed to fail, skipped on some branches, or not required to merge.
-- **Unpinned inputs.** An image, action or dependency on a floating tag such as `latest` or a branch name, where an exact version or digest is wanted.
-- **Secrets that can leak.** A secret echoed, passed on a command line, written to an artifact, or exposed to a step or a fork that does not need it.
-- **Too many rights.** A job or token with write access, or a privileged runner, where read would do.
+## Examples
 
-## Findings
+| Pipeline line | What you report |
+|---|---|
+| `ci.yml:14` `continue-on-error: true` on the test job | Failure gets through: a failing test does not block the merge |
+| `ci.yml:30` the test job has `if: github.ref == 'refs/heads/main'` | Failure gets through: merge requests are never tested |
+| `ci.yml:22` `--cov-fail-under=40` while the rules ask for 80 | Failure gets through: the coverage threshold is lowered |
+| `ci.yml:41` `echo $API_TOKEN` in a build step | Secret exposed: the token is written to the log |
+| The rules require lint and the pipeline has no lint step | Step missing |
 
-Each finding has four parts: where (job name, and `file:line` if known), what is wrong, which source it breaks (the `ci.md` line, or "plain risk"), and severity (high, medium, low). Order by severity.
+## Reply
 
-Report a plain risk only if it can leak a secret or let a required check be skipped; leave low-severity notes out. A clean result is a short "nothing significant", and that is a good outcome. Do not pad it with style opinions the pipeline does not owe anyone.
-
-## Scope
-
-Never edit the pipeline, even when asked. The implement step owns it: say so, and stop at the findings. The draft under `.cunk/` is what that step reads. Never push, trigger a run or comment anywhere: that is gate 2.
+List the findings, the worst first. For each one give the pipeline line (`file:line`), what is wrong, and the rule it breaks. When the pipeline blocks everything the rules require, say so in one line and do not invent gaps.

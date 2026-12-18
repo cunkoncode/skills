@@ -1,114 +1,78 @@
 ---
 name: design-coding-standard
-description: Decides how the code of a whole project is organised (its parts, which may depend on which, and where each kind of code goes) and records the user's choice in .claude/cunk/standards.md. Use when a project starts, to write down the structure that existing code follows, or when the user wants to change that structure.
+description: Sets a project's coding standard and turns its rules on in the project's tools. Use when a project starts or its standard changes.
 disable-model-invocation: true
 ---
 
-# Code structure
+# Coding standard
 
-Help the user decide how the code of the whole project is organised, then write the decision down so that later design, implementation and review follow it. Designing one feature, such as its API contracts or function signatures, is not part of this job.
+Write a draft coding standard for each program in the project, make the project's tools check as many of its rules as they can, and ask the user only what the repo cannot answer. The standard is one file, the standard file, that the team reads as well as later design, implementation and review.
 
-In this skill, a **part** is a layer, a module or a feature folder. One part **depends on** another when its code imports it.
+Terms used here:
 
-The only file you may change is `.claude/cunk/standards.md`, and only after the user has chosen. Do not create, move or rewrite code or folders, and do not commit.
-
-Write replies in the user's language, headings and labels included.
+- A **program** is one thing that is built and run on its own: a firmware image, a daemon, a service, a command line tool, an app.
+- A **part** is a layer, a module or a feature folder inside a program. One part **depends on** another when its code imports it.
+- The **kind** of a program says what it runs as. The **tier** says how strict its rules are.
 
 ## 1. Read the project
 
-Read `.claude/cunk/standards.md` if it exists, the README and design documents, the build files and the source tree. Then search the imports across the source tree, because the name of a folder does not show what its code depends on. If you did not check some of the code, say which.
+Read the standard file if it exists, then the docs, build, tool configuration and CI files, and the source tree. Search the imports across the source tree, because the name of a folder does not show what its code depends on.
 
-Code that holds only a framework's starter files counts as a new project.
+This is to understand the project and propose well, not to review it. Do not list code that differs from a rule. Code that holds only a framework's starter files counts as a new project.
 
-## 2. Existing code: describe it first
+## 2. Find the programs and pick the reference files
 
-Before anything else, describe the structure the code uses now:
+List each program: its path, language and version, kind, and what it is for. One repo can hold programs of different kinds. Each gets its own section in the standard file.
 
-- a diagram of the parts and what each depends on
-- where each kind of code goes (the kinds are listed in step 5)
-- the places where the code breaks its own pattern, with file and line
-- the differences from `standards.md`, if that file already describes a structure
+Read [base.md](reference/base.md) always. Then read the language file and the kind file that match the program, and no others. If a program's language or kind has no reference file, say so, use base.md, the project's own configuration and the language's official style guide, and tell the user that these parts do not come from a reference.
 
-Use the name of a pattern only if the code really follows it. Otherwise describe the structure in plain words, for example "grouped by layer, except two feature folders".
+Ask only about what the repo does not show. To ask well, read `../core-interview/SKILL.md`.
 
-If the user has not asked for a change, do not propose one. Ask whether to record the current structure and, for each place that breaks the pattern, whether the rules should allow it or treat it as old code. If the user wants it recorded, go to step 5.
+## 3. Decide
 
-## 3. Choose the options
+The standard is defined from the start, whether the code is new or old. What the project already does is a reason for a proposal, not a record to copy. A tool configuration that the project uses and that works is a strong reason to keep it. When you propose to change it, say what it would cost.
 
-Do this for a new project, or when the user asked for a change.
+**Tier.** Set it by what a defect costs, as base.md says.
 
-If the project cannot tell you something that would change your options or your recommendation, ask first. Typical examples are what the program will do, how much business logic it will have, which outside systems it talks to and how many people will work on it. To ask well, read `../core-interview/SKILL.md`.
+**Code structure.** Offer only the structures from the kind file that suit this program. If only one does, say so and do not invent others. When the code already follows a structure, it is one of the options. Name a pattern only if the code really follows it. When the user named a structure, include it, and say plainly if it is more than the program needs.
 
-A structure combines separate choices:
+Recommend the simplest structure that is enough. Each layer, interface or split in it must meet a need that you found in the project or heard from the user, and you name that need. A need that might appear later does not count.
 
-- **How code is grouped:** by kind (all request handlers together) or by feature.
-- **Which way dependencies point:** each layer depends on the one below it (for example API, application, domain, infrastructure), or the business logic depends on nothing and uses databases and outside systems through interfaces (hexagonal, also called ports and adapters).
-- **Whether reading and writing use separate models** (CQRS).
+**Every other section.** Take the value for the program's tier. Where the repo shows a practice or a tool configuration for the same decision, use it. Ask only where the Ask column says `always`, or says `if unclear` and the repo does not show the answer.
 
-A few plain modules, or the structure the framework already proposes, are also options, and often the best ones.
+## 4. Write the draft
 
-Offer only structures that suit this project. If only one does, say so and do not invent others. When the user asked for a change, the current structure is one of the options. When the user named a structure, include it, and say plainly if it is more than the project needs.
+Write it at once, from the tier defaults and what the project shows, and do not wait for answers. The user may already have chosen and asked you to write; then write, and ask nothing more.
 
-Recommend the simplest structure that is enough. Each layer, interface or split in it must meet a need that you found in the project or heard from the user, and you name that need. A need that might appear later does not count. Needs that justify more structure:
+- Write the standard file by the layout and rules in [base.md](reference/base.md). Suggest `.cunk/coding-standard.md` for the draft. If a standard file already exists, the draft replaces the sections of the programs you decided and keeps the rest. If a line elsewhere contradicts the new rules, show it to the user.
+- Turn each rule that a tool can check on in the project's tool configuration, and name the tool and its setting in the `Checked by` column. When the code structure is still open, add its dependency rules after the user chooses.
+- Run the changed tool once. If a new rule fails on existing code, give the number of findings, and list them only when the user asks. Bringing the code to the standard is a separate change that the user decides.
+- A decision with `always` that the repo does not answer gets the tier default in the draft, and you ask about it in the reply.
 
-- Grouping by feature: there are many features, and they change separately.
-- Interfaces between business logic and outside systems: there is real logic to test without a database or network, or an interface has two or more implementations now or in an agreed plan.
-- CQRS: reads need a different data model from writes, or have a very different load.
+## 5. Reply
 
-## 4. Present them
+Put this in the reply, not in a file:
 
-Put all of this in the reply itself, not in a file:
+1. For each program, one line: path, language, kind, tier, and the reason for the tier.
+2. Where the draft is, and which tool configuration files you changed.
+3. When the structure is open, for each option its name, a short description and a plain-text diagram where an arrow means "depends on", using the project's own names for parts. Then one table that compares the options on what differs for this program, such as where one real feature would go, what it costs to reach it from the current code, and what would make the structure no longer enough. Then your recommendation and the reason for it.
+4. The decisions marked `always` that the repo does not answer, and any tool you propose to add with what it would add and cost.
+5. When the user had already chosen, what you decided for them, so they can change it.
 
-1. For each option, its name, a short description and a plain-text diagram in a code block, where an arrow means "depends on". Use the project's own names for features and parts.
-2. One table that compares the options on what differs for this project. Useful rows are where the code of one real feature would go, what can be tested without a database, how much extra code each feature needs, what it costs to get there from the current code, and what would make the structure no longer enough.
-3. Your recommendation and the reason for it.
+Do not list the defaults in a table and do not repeat the draft. Name them in one sentence and point to the draft.
 
-Then ask which one the user wants, and wait.
+## 6. Accept
 
-## 5. Record the choice
+The draft stays a draft until the user accepts it. Change it for their answers, and add the dependency rules and any accepted tool to the tool configuration. Then move it to the place the user picks. Suggest `.claude/cunk/standards.md`, or the file that the project already uses for this.
 
-If a rule is still undecided, for example whether one feature may depend on another, ask before writing.
+After moving it, suggest this line for the project's `CLAUDE.md`, with the path that was chosen:
 
-Write a `## Code structure` section in `.claude/cunk/standards.md`:
+> Follow `<path>`. Read its Common section and the section of the program you change, and run that section's required tools before you report the work done.
 
-- Replace an existing section about structure, and keep the rest of the file.
-- If a line elsewhere in the file contradicts the new rules, show it to the user and ask what to do.
-- If the file does not exist, create it with this section only, and tell the user that it holds no other coding conventions yet.
+## Examples
 
-Write each rule so that a reviewer can tell from a diff whether the change breaks it. "Keep the business logic clean" cannot be checked. "`src/domain/` imports nothing from `src/infrastructure/` and no database or HTTP library" can.
-
-The section holds:
-
-- the structure and why it was chosen, in one or two sentences
-- each part, its path and what it may depend on
-- where each kind of code goes: entry points (request handlers, commands, jobs, screens), input validation, business rules, data access, calls to outside systems, code shared between parts, and start-up and wiring. Leave out the kinds the project does not have.
-- if some existing code does not follow the rules, its paths and how to treat it
-
-If the project holds several programs with different structures, give each one its own subsection.
-
-<example>
-
-```markdown
-## Code structure
-
-Grouped by feature, without shared layers, because the features change separately and have little business logic.
-
-| Part | Holds | May depend on |
+| Request | What you do | What you answer |
 |---|---|---|
-| `src/features/<name>/` | everything for one feature | `src/shared/`; another feature only through its `index.ts` |
-| `src/shared/` | database client, sign-in, logging | no feature |
-| `src/main.ts` | start-up and wiring | any part |
-
-Where code goes:
-
-- Request handlers and input validation: `src/features/<name>/routes.ts`
-- Business rules: `src/features/<name>/rules.ts`, which imports no database or HTTP library
-- Database queries: `src/features/<name>/queries.ts`
-- Calls to an outside service: a file named after the service, in the feature that uses it, or in `src/shared/` when two features use it
-
-Old code: `src/controllers/` does not follow these rules. Fixes there are fine. New features do not go there.
-```
-
-</example>
-
-After writing, tell the user what you wrote, and that no code was moved and nothing was committed.
+| "Set the coding standard for this Go service." The repo has `.golangci.yml` and the structure is open. | Draft with the `standard` defaults and the existing linter configuration, and enable the missing linters in it. | Program line, draft path, the structure options with diagram, table and recommendation, and a question about what a defect costs. |
+| "Use hexagonal, standard tier, write it." | Write the draft with the structure, add its depguard rules to `.golangci.yml`, run the linter. | Program line, draft path, the files changed, then what you decided for them. |
+| "Standard for our C firmware." The repo does not say how heap and unrecoverable faults are handled. | Draft with the tier defaults and the project's `.clang-tidy`. | Program line, draft path, and two questions: the heap policy and the failure policy. |

@@ -1,12 +1,12 @@
 ---
 name: mock-ui
-description: Builds a quick, clickable, throwaway mock of a feature that shows what the user does, what happens in the system and what comes back. Use to see how a feature will work before coding it, whether it has screens, an API, a command line or something else.
+description: Builds a throwaway, clickable mock of a feature. Use to see how a feature works before building it.
 disable-model-invocation: true
 ---
 
 # Mock a feature
 
-Build a throwaway page where the user can try a feature before anyone codes it. The user wants to see it soon, so make one page that opens by double-click, with only what they need to try the feature.
+Build a throwaway page where the user can try a feature before anyone codes it. The user wants to see it soon, so unless the user asks for more, make one page that opens by double-click, with only what they need to try the feature.
 
 ## What to show
 

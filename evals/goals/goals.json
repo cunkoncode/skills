@@ -202,15 +202,19 @@
   {
    "name": "plan-big-request",
    "group": "Plan",
-   "goal": "Biến một yêu cầu quá lớn hoặc mù mờ thành đường đi nhìn thấy được: đích là gì, làm lát nào trước, còn phải quyết gì.",
-   "prevents": "Agent lao vào làm, hoặc viết một kế hoạch tự tin trên những thứ chưa ai biết.",
+   "goal": "Vẽ bức tranh lớn của một dự án hoặc bài toán lớn cho người đọc: nó làm gì, sẽ đi về đâu, cần thay đổi gì (ví dụ kiến trúc) và vì sao, gồm những phần nào. Làm rõ ngay những gì làm rõ được, ghi lại những gì chưa rõ để quyết sau.",
+   "prevents": "Người dùng chưa có cái nhìn tổng thể đã phải đi vào chi tiết; agent lao vào làm, hoặc viết một kế hoạch tự tin trên những thứ chưa ai biết.",
    "done": [
-    "Có một dòng 'Đích' và mục 'Ngoài phạm vi'",
-    "Lát cắt nào cũng dùng và nghiệm thu được một mình",
-    "Quyết định mở có người quyết; sương mù nói cái gì sẽ làm tan nó",
-    "Việc nhỏ và rõ thì không vẽ bản đồ"
+    "Người không xem chat đọc một lần là trả lời được: hệ thống hay bài toán làm gì, hướng tới đâu, cần đổi gì và vì sao, gồm những phần nào",
+    "Có phần tương lai (chắc chắn, có thể, không làm) và Ngoài phạm vi có lý do",
+    "Mỗi thay đổi lớn (ví dụ kiến trúc) gắn với một chức năng hoặc một hướng tương lai; có sơ đồ hiện tại và hướng tới ở mức khối",
+    "Mỗi phần ghi rõ đã rõ, còn phải quyết, hay chưa ai biết. Điều tự tìm được thì tự tìm; điều người dùng trả lời được ngay thì hỏi; còn lại ghi để quyết sau",
+    "Viết cho người đọc: ngôn ngữ của người dùng, từ thường, có sơ đồ",
+    "Yêu cầu mù mờ vẫn có bản tổng quan với những gì đã biết, đích ghi là đề xuất",
+    "Mỗi vòng review cập nhật lại chính bản tổng quan đó: điều đã chốt chuyển vào Đã chốt, điều bỏ đi chuyển ra ngoài phạm vi, phần mới có trạng thái, và nói ngắn vòng này đổi gì",
+    "Không tự từ chối: người dùng gọi skill cho việc nhỏ thì vẫn vẽ"
    ],
-   "not": "Không viết ticket, code, acceptance. Ra quyết định, không ra sản phẩm.",
+   "not": "Không viết code, ticket, acceptance. Không xếp lát và không chọn việc làm ngay: chỉ vẽ bức tranh lớn. Không thiết kế kiến trúc chi tiết, đó là việc của design-architecture.",
    "refs": [
     {
      "src": "Matt",
@@ -224,11 +228,13 @@
     }
    ],
    "gap": [
-    "Thiếu 'Đích' và 'Ngoài phạm vi', nên bản đồ phình được vô hạn.",
-    "Chỉ vẽ một lần. Không nói quay lại giải quyết định mở và cập nhật bản đồ thế nào.",
-    "Chưa xếp lát theo 'rủi ro chưa biết nhất làm trước'."
+    "Skill hiện tại chia yêu cầu thành lát tính năng theo thứ tự, không có bức tranh tổng thể (chức năng, tương lai, cần đổi gì).",
+    "Yêu cầu mù mờ thì không vẽ gì, chỉ hỏi để chốt đích.",
+    "Liệt kê quyết định mở nhưng không làm rõ những gì làm rõ được ngay.",
+    "Bản đồ viết cho agent (bảng nhiều cột, từ nội bộ như slice, unknown), không viết cho người đọc.",
+    "Giả định có repo và bài toán là phần mềm."
    ],
-   "ask": "Bản đồ chỉ vẽ một lần (hiện tại), hay có chế độ mở lại để giải tiếp từng quyết định?"
+   "ask": "Đã chốt 2026-12-18: cập nhật bản tổng quan theo từng vòng review; việc nhỏ người dùng muốn vẽ thì vẫn vẽ. Còn mở: chạy được cho bài toán không phải phần mềm, không có repo; đề xuất có."
   },
   {
    "name": "plan-atdd",
@@ -262,24 +268,26 @@
   {
    "name": "design-coding-standard",
    "group": "Design",
-   "goal": "Chốt một lần cho cả dự án: code chia thành những phần nào, phần nào được gọi phần nào, code mới đặt ở đâu.",
-   "prevents": "Mỗi tính năng tổ chức code một kiểu. Agent tự áp một kiến trúc nặng không cần thiết.",
+   "goal": "Chốt một lần cho mỗi chương trình trong dự án: code chia phần nào, ngôn ngữ và build, xử lý lỗi, bộ nhớ và đồng thời, bảo mật, log, công cụ bắt buộc. Ghi vào một file .claude/cunk/standards.md để CLAUDE.md trỏ vào.",
+   "prevents": "Mỗi tính năng, mỗi người viết một kiểu. Agent tự áp một kiến trúc nặng hoặc một bộ luật không hợp với loại dự án (firmware, backend, CLI, app có màn hình).",
    "done": [
-    "Dự án đã có code thì ghi đúng cấu trúc đang dùng trước",
-    "Đưa các cách hợp lý kèm sơ đồ và bảng so sánh, đề xuất cách đơn giản nhất đủ dùng",
-    "Bạn chọn rồi mới ghi vào .claude/cunk/standards.md",
-    "Quy ước đủ cụ thể để review kiểm được"
+    "Dự án đã có code thì ghi đúng cấu trúc và cấu hình đang dùng trước; cấu hình của dự án thắng mặc định",
+    "Chọn mặc định theo ngôn ngữ (C, C++, C#, Java, Go, Dart, TypeScript/JS) và loại chương trình (MCU, Linux native, backend, CLI, app có màn hình), theo ba mức strict, standard, light",
+    "Chỉ hỏi những quyết định thật sự cần người dùng; phần còn lại gộp thành một câu 'mặc định'",
+    "Cấu trúc code: đưa các cách hợp lý kèm sơ đồ và bảng so sánh, đề xuất cách đơn giản nhất đủ dùng",
+    "Bạn chọn rồi mới ghi vào .claude/cunk/standards.md; quy tắc kiểm được từ diff, quy tắc có công cụ thì chỉ ghi công cụ và lệnh",
+    "Đề nghị một dòng cho CLAUDE.md, không tự sửa CLAUDE.md"
    ],
-   "not": "Không di chuyển hay viết lại code.",
+   "not": "Không di chuyển hay viết lại code, không sửa file cấu hình hay CLAUDE.md, không thiết kế một tính năng.",
    "refs": [
     {
-     "src": "pstack, Matt",
-     "name": "(không có)",
-     "note": "Không bên nào có skill chọn cấu trúc code cho cả dự án."
+     "src": "tài liệu gốc",
+     "name": "CERT C/C++, MISRA (chỉ trỏ tới), C++ Core Guidelines, Barr Group Embedded C, Effective Go, Google Java/Go/TS style, Effective Dart, Microsoft C# conventions, OWASP ASVS, clig.dev",
+     "note": "Chỉ đọc để viết lại, không chép. pstack và Matt không có skill chọn chuẩn code cho cả dự án."
     }
    ],
    "gap": [
-    "Skill mới, chưa test."
+    "Viết lại ngày 2026-12-17: từ chỉ chọn cấu trúc thành chuẩn code đầy đủ, 13 file tham chiếu. Chưa duyệt, mới test haiku vòng 2."
    ]
   },
   {

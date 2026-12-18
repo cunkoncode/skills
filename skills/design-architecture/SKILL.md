@@ -1,112 +1,66 @@
 ---
 name: design-architecture
-description: Designs one feature at system level before code is written, showing the components it touches, how data moves between them, which component owns each piece of state, the trust boundaries, and the API and data contracts. Compares the designs when there is a real choice. Use after the acceptance file is drafted and before threat modeling.
+description: Shows which parts of the system a feature touches and how data moves between them. Use before writing the code.
 disable-model-invocation: true
 ---
 
 # Design the architecture of one feature
 
-Propose the architecture for the feature and show it to the user, so that they can correct the design while it is still cheap to change. The result is the architecture note. It is shown in the reply and saved as a draft file. Threat modeling later works from its trust boundaries, and the code and tests are later written to its contracts.
+Show the user what the feature touches in the system, so that they can correct the design while it is still cheap to change. A component is a part that runs or stores data on its own, such as a client, service, worker, database, queue or external service; modules and functions are out of scope.
 
-Stay at system level. A component is a part that runs or stores data on its own: a browser or mobile client, a service, a background worker, a database, a queue, a file store, an external service. The project's code layers and dependency direction are decided elsewhere, and so are the modules, function signatures and test seams of this feature. Write no code or tests, even when asked, and say that they come in a later step.
+Write in the user's language, headings included.
 
-Write the reply and the note in the user's language, including headings and table labels. Keep names from the code, such as endpoints and fields, as they are.
+## Size
 
-## 1. Read before designing
+If the feature stays inside one component, write a short note: which component changes, which contract changes and who is affected, and which trust boundaries are added or changed, or that there are none. Otherwise cover the parts below.
 
-Read the acceptance file (a draft under `.cunk/`), the code the feature will touch, configuration and deployment files, any architecture documents the repo keeps, and `.claude/cunk/*.md`. If there is no acceptance file, work from the user's request and say so in the reply. If a project file says how architecture notes are written, follow it instead of the format below.
+## Design
 
-How components talk to each other, where callers are authenticated, where data is stored and how the system is deployed are facts. Find them instead of asking. Use the names the project already uses for its components. If something the design depends on cannot be confirmed by reading, such as whether an external service supports an operation, mark it as unverified and say what experiment would settle it.
+Mark what you cannot confirm by reading, such as whether an external service supports an operation, as unverified, and say what experiment would settle it.
 
-## 2. Decide how long the answer is
+Prefer the simplest design the current components can support. Adding infrastructure and breaking existing callers are the user's decisions: say which criterion needs it, and ask.
 
-If the feature stays inside one component, answer in a few sentences: which component changes, which contract changes and who is affected by that, and which trust boundaries the feature adds or changes, or that there are none. Draw no diagram, skip steps 3 and 4, and save those sentences as the note. A long note for a small change hides the one thing the user needs to read.
+| Part | Write |
+|---|---|
+| Data flow | Each request or event from where it enters to where its data ends up, and the way back. For a step that changes another component: what happens when the call fails, times out or runs twice. |
+| State | For each piece of stored data the feature creates or changes, the one component that writes it. For a copy or cache: the original and how old it may be. When two writers could change one record at once, first try separate records; if that is not possible, name what keeps it correct (a unique constraint, a transaction, a version check). |
+| Trust boundaries | Each point where data moves from a less trusted side to a more trusted one, including a call between your services when the receiver cannot tell who sent it, and data sent out to an external service. For each: what crosses, how the receiver knows the sender, what it checks (including whether this caller may act on this record), and whether the feature adds, changes or keeps it. |
+| Contracts | For each arrow the feature adds or changes. API, message or event: who may call, input and output fields with types, every error, what a repeated call does. Stored data: fields, types, constraints, which fields are personal or secret. Whether existing callers and data keep working, and the order of changes so that old and new versions can run side by side. |
 
-Otherwise work through step 3.
+## Compare designs only for a real choice
 
-## 3. Design
+A choice is real when two or more designs meet the criteria but differ in cost, failure behaviour, effect on existing callers or difficulty of changing later. When the feature needs a workaround, such as a second copy of data kept equal to the first, also consider the design you would pick if the feature had been planned from the start.
 
-Prefer the simplest design that the current components and infrastructure can support. Adding infrastructure (a service, database, queue, cache, gateway, scheduler or external provider) is the user's decision. If a criterion cannot be met without it, say which criterion and why, and ask. Changing a contract in a way that breaks existing callers is also the user's decision.
+Draw each reasonable design and compare them in one table whose rows are where they differ. Recommend one with the reason, and wait for the user to choose. With one reasonable design, present it and invent no alternatives. For other decisions only the user can make, follow `../core-interview/SKILL.md`.
 
-**Data flow.** Follow each request or event from where it enters to where its data ends up, including the way back. Where a step changes something in another component, say what happens when the call fails, times out or runs twice.
+## Check against the acceptance criteria
 
-**State.** State is data that is stored. For each piece of state the feature creates or changes, name its owner: the one component that writes it. Other components read it, or ask the owner to change it. For a copy or a cache, name the original, how the copy is updated and how old it may be. When two requests or components could write the same record at once, first check whether they can write separate records instead. If they cannot, name what keeps the record correct, such as a unique constraint, a transaction or a version check. When data moves through stages, list the stages and the allowed moves between them.
+Follow each criterion through the diagram and contracts: each step has a component that does it, each piece of data has an owner, each outcome (including each refusal) can be returned. Fix the design where it fails. Name the criteria that force something, such as retries or separation between customers, and what each forces. If a criterion cannot be met as written or one is missing, tell the user and let them decide.
 
-**Trust boundaries.** A trust boundary is a point where data moves from a less trusted side to a more trusted side: from a client to a server, from an external service into your system, from an uploaded file into the code that reads it, from one customer's request into data shared with other customers. A call between your own services is one too when the receiver cannot be sure who sent it. Data sent out to an external service also goes on this list, because threat modeling checks what leaves. For each boundary, state what data crosses it, how the receiver knows who sent it, what the receiver checks (including whether this caller may act on this particular record), and whether the feature adds it, changes it or leaves it as it is.
+## The note
 
-**Contracts.** For each arrow the feature adds or changes, write what one side promises the other:
+Put the whole note in the reply and suggest saving the same content as a draft under `.cunk/`. Draw diagrams as text, number the arrows, and use the numbers in the data flow and the trust boundaries. Leave out a part with nothing in it, except trust boundaries, where you write "none". Record the designs the user did not choose and why. Problems seen in untouched code go under "Seen, out of scope", one line each. The note is a draft until the user approves it with the acceptance criteria.
 
-- For an API call, message or event: who may call it, the input and output fields with their types, and every error. Each refusal in the acceptance file needs an outcome here. Say what a repeated call does when repeating it matters.
-- For stored data: the fields, types and constraints, and which fields are personal or secret.
-- For existing callers and existing data: whether they keep working. If stored data or a live contract changes, give the order of the changes so that the old and new versions can run side by side during deployment.
-
-Use the notation the project already uses for contracts. Syntax and naming are not decisions for the user: follow the project's convention.
-
-## 4. Compare designs when there is a real choice
-
-There is a real choice when two or more designs meet the criteria and the user would get different results from them: different cost, behaviour on failure, delay, effect on existing callers, or difficulty of changing later. When adding the feature to the current design needs a workaround, such as a second copy of data that must be kept equal to the first, also consider the design you would choose if this feature had been planned from the start.
-
-When there is a real choice, draw every reasonable design, compare them in one table whose rows are the points where they differ, and recommend one with the reason. Show the API contracts the designs share once, and under each design the API and data contracts that differ, in the reply itself. Then wait for the user to choose, and write the note for the chosen design. When only one design is reasonable, present that one and do not invent alternatives.
-
-<example>
-**A. The api sends the email during the request**
-
-```
-browser ──▶ api ──▶ orders db
-             └────▶ email provider (external)
-```
-
-**B. The api records the email and the existing worker sends it**
-
-```
-browser ──▶ api ──▶ orders db ◀── worker ──▶ email provider (external)
-```
-
-| | A | B |
-|---|---|---|
-| Email provider is down | the order succeeds and the email is lost | the email is sent later |
-| New state | none | a pending email record |
-| Duplicate email | no | possible if the worker stops right after sending |
-| Work | one call in the api | a table and a worker job |
-
-I recommend B: the repo already runs a worker with retries (`jobs/`), so B needs only one table and one job, and no email is lost. Which do you want?
-</example>
-
-For other decisions that only the user can make, read `../core-interview/SKILL.md` and follow it, in the same reply as the comparison when they do not depend on its outcome.
-
-## 5. Check the design against the acceptance file
-
-Follow each acceptance criterion through the diagram and the contracts: every step has a component that does it, every piece of data it needs has an owner, and every outcome can be returned. Fix the design where this fails. Name the criteria that force something in the design, such as retries, removal of duplicates, separation between customers or an audit record, and what each one forces.
-
-If a criterion cannot be met as written, or the design shows that one is missing (for example, nothing says what happens when another customer asks for this data), tell the user and let them decide. Never edit the acceptance file.
-
-## 6. Reply with the note
-
-Put the whole note in the reply, so the user does not have to open a file, and save the same content as a draft under `.cunk/`. Draw diagrams as text in a code block. Number the arrows and use those numbers in the data flow and trust boundaries. Add a sequence diagram when the order of steps matters and the arrow numbers do not make it clear. Draw only what this feature touches.
-
-<example>
-## Architecture: coupon redemption
+### Example
 
 ```
 browser ──1──▶ api ──2──▶ orders db
                 └───3──▶ payment provider (external)
 ```
 
-**Components:** api (changed), orders db (new table), payment provider (unchanged).
-
 **Data flow**
 1. The customer sends a coupon code for their cart; the api returns the discount.
 2. The api records the redemption. A second attempt fails on the unique constraint.
 3. At payment, the api sends the discounted total. A failed payment removes the redemption.
 
-**State:** redemptions are owned by the api and stored in the orders db.
+**State:** redemptions are owned by the api, stored in the orders db (new table).
 
 **Trust boundaries**
 
-| Arrow | Data crossing | Sender known by | Receiver checks | Feature |
+| Arrow | Crossing | Sender known by | Receiver checks | Feature |
 |---|---|---|---|---|
-| 1 browser to api | code, cart id | session cookie | signed in, cart belongs to this customer, code format | adds an endpoint |
-| 3 api to provider, and its reply | order total out, payment result in | API key over TLS | result matches the order | changes the total |
+| 1 | code, cart id | session cookie | signed in, cart is this customer's | adds an endpoint |
+| 3 | total out, result in | API key over TLS | result matches the order | changes the total |
 
 **Contracts**
 
@@ -116,17 +70,9 @@ POST /redemptions        signed-in customer, own cart only
   200  {discount_cents: int}
   404  unknown code or not your cart
   409  already used
-  410  expired
-
-redemptions(user_id uuid, code text, redeemed_at timestamptz)
-  unique (user_id, code)
+redemptions(user_id uuid, code text, redeemed_at timestamptz)  unique (user_id, code)
 ```
 
 Existing callers keep working: the endpoint and the table are new.
 
 **Forced by the criteria:** "a code works once per customer" needs the unique constraint, because a check in code lets two parallel requests both pass.
-</example>
-
-Leave out a part that has nothing in it, except trust boundaries: write "none" there, so the reader knows they were considered. If the user made a choice, record in the note which designs were not chosen and why. List problems you saw in existing code that this feature does not touch under "Seen, out of scope", one line each.
-
-The user approves the note together with the acceptance file. Until then it stays a draft. After approval, keep it where the user says, proposing the place `.claude/cunk/storage.md` names if there is one.

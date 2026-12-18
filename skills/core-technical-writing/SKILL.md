@@ -1,6 +1,6 @@
 ---
 name: core-technical-writing
-description: Writes, rewrites and reviews technical text for a defined reader, such as READMEs, tutorials, how-to guides, references, design documents, error messages, code samples, merge request descriptions and commit messages. Use when the user asks to write, edit or review documentation or other technical text.
+description: Writes and reviews technical text such as READMEs, guides and commit messages. Use to write or check documentation.
 disable-model-invocation: true
 ---
 

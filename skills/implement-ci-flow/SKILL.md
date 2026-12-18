@@ -1,32 +1,36 @@
 ---
 name: implement-ci-flow
-description: Changes the project's CI pipeline so it does what the project's CI rules require, on the platform those rules name, and validates the config locally. Use after the code and tests are done, before the pipeline is checked.
+description: Changes the CI pipeline so it checks what the project's CI rules ask for. Use after the code and tests are done.
 disable-model-invocation: true
 ---
 
-**Reads:** `.claude/cunk/ci.md`; the current pipeline config; the feature's change, to see what the pipeline must now run.
-**Writes:** the pipeline config, where the platform keeps it (committed).
-**Done when:** the pipeline does everything `ci.md` requires, and the config passed a local validation, or you said none was available.
-**Stops for the user when:** `ci.md` requires something the user wants dropped or relaxed, or a requirement needs a secret or setting only the user can supply.
+# Change the CI pipeline
 
-This step sits between the gates: decide and go on. The pipeline only runs after gate 2, once the work is pushed, so nothing you write here has been proven yet. Say so in your report.
+Make the project's CI pipeline do what the project's CI rules require, with the smallest change, on the platform the project already uses.
 
-Write replies in the user's language, even when the project's files are in another.
+## Examples
 
-## Before you start
+| The rules require | The change |
+|---|---|
+| Tests run on every merge request | Add a test job to the pipeline's merge request trigger |
+| A failing lint blocks the merge | Remove `allow_failure` from the lint job, or mark its check as required |
+| Images and actions are pinned | Replace `latest` and floating tags with exact versions |
+| Secrets are not in the repo | Move the token to the platform's secret store and read it from there |
 
-Read `ci.md` for the platform and the requirements: jobs, gates, pinning, secrets handling. If it says CI is not used, say so in one line and stop. If it is missing, infer the platform from the repo, keep to the pipeline's current rules and add nothing new, and report that a default was used.
+## How to change it
 
-## Change
+- Follow the style of the existing pipeline. Add nothing that neither the rules nor the user ask for.
+- Validate the config locally with the platform's own linter or a local runner. Report the command and its result. When none is installed, say the config is not validated.
+- The pipeline only runs once the work is pushed, so say in your reply that the change is not proven yet.
 
-Make the smallest change that meets `ci.md`: add a missing job, make a gate blocking, pin an image or action to an exact version, move a secret to the platform's secret store. Follow the pipeline's existing style. Add nothing `ci.md` does not ask for.
+## Never make the pipeline weaker
 
-Validate with the platform's own linter or a local runner if one is installed. Report what you ran and its result. Never claim a pass you did not see.
+Do not skip a step, allow a failure or lower a threshold to get the pipeline green or fast. When a required step is slow or fails, keep it and offer ways to fix it, such as a cache, parallel jobs or running only on changed files.
 
-## Never weaken
+## When the project states no CI rules
 
-If a requirement is slow or failing, do not remove it, make it optional or allow it to fail, even when asked. Say that `ci.md` requires it, and offer ways that keep it: a cache, parallel jobs, running only on the files that changed. The user decides, and only the user changes `ci.md`. Until they do, change nothing in the pipeline: a request to drop a job is not a licence to tidy others. To ask well, read `../core-interview/SKILL.md`.
+Use the platform the repo already uses, and report that a default was applied. The default pipeline, on every push and merge request:
 
-## Scope
-
-Edit pipeline config only. Never push, open a request or trigger a run: that is gate 2. The next step checks the result, so do not mark your own work verified.
+- builds the project, runs the tests and the linter, and blocks the merge when one fails
+- pins every image, action and tool to an exact version
+- reads secrets from the platform's secret store

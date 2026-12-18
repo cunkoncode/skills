@@ -1,6 +1,6 @@
 ---
 name: mock-prototype
-description: Builds a small throwaway program that really runs, to answer a question before a decision, such as whether something works, how fast it is or how it behaves. Use when the user needs to try something for real before deciding.
+description: Builds a small throwaway program to answer a question before a decision. Use to try something for real before deciding.
 disable-model-invocation: true
 ---
 

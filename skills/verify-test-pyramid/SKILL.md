@@ -1,39 +1,43 @@
 ---
 name: verify-test-pyramid
-description: Checks the shape and coverage of the test suite for one feature against the project's test rules and the approved acceptance file, and reports gaps without writing tests. Use after the implement steps, before the pipeline is touched.
+description: Checks whether a feature's tests prove every acceptance rule. Use after the tests are written.
 disable-model-invocation: true
 ---
 
-**Reads:** the approved acceptance file (under `.cunk/` or where the user kept it); the feature's tests; `.claude/cunk/test.md`.
-**Writes:** findings in chat and a short draft under `.cunk/` (scratch, never committed).
-**Done when:** every acceptance example was matched to a test, or to a gap, and the findings, or a plain "nothing significant", are reported.
-**Stops for the user when:** an example cannot be tested at any level, so the acceptance file itself needs a decision.
+# Check the tests against the rules
 
-This step sits between the gates: decide and go on. Nothing leaves the machine.
+Tell the user whether the tests prove every acceptance rule of the feature, and whether each rule is proven at the right level. Report findings only. The user decides what to do with them.
 
-Write replies in the user's language.
+## How to check
 
-## Before you start
+For each acceptance rule, find the tests that prove it by what they do, not by their names. Read what each test sets up, what it runs and what it asserts, and judge whether it proves the rule by `../core-test-behavior/SKILL.md`. Run the suite only when reading cannot settle a doubt.
 
-Read `test.md`: it says which kind of test covers which kind of rule. If it says this step is not used, say so in one line and stop. If it is missing, use the default (fast unit tests for logic, component tests for a module's rules, a few end-to-end tests for whole journeys) and report that a default was used.
+## What to report
 
-## What to check
+| Finding | What it means |
+|---|---|
+| No test | No test exercises the rule. This matters most. |
+| Looks covered | A test carries the rule's name or runs its code, but asserts nothing about the outcome the rule states. |
+| Wrong level | The rule is proven at a level that does not fit it. |
 
-Walk the acceptance file example by example and find its test, by behaviour, not by name.
+The right level for a rule:
 
-- **No test.** An example nothing exercises. This is the most important finding.
-- **Wrong level.** A rule only reachable through a slow end-to-end test when a component test would do. Slow suites get skipped.
-- **Wrong shape.** Many end-to-end tests and few fast ones, or the reverse, against what `test.md` asks.
-- **Empty tests.** A test that runs but asserts nothing about the example.
+| Level | Should hold |
+|---|---|
+| End-to-end | A few key user journeys, from the user's action to the visible result |
+| Component | The rules of one module, through its public interface |
+| Unit | The code writer's details, such as one function's edge cases |
 
-Reading is enough; run the suite only for evidence.
+A rule that is proven only by a slow end-to-end test, when a component test would do, is at the wrong level. So is a user journey that has no end-to-end test. A suite made mostly of end-to-end tests is too slow and too fragile, and the user should hear that.
 
-## Findings
+## Examples
 
-Each finding has four parts: where (`file:line` of the test, or the example with no test), what is wrong, which source it breaks (the acceptance example, the `test.md` line, or "plain risk"), and severity (high for an untested example, otherwise medium or low). Order by severity.
+| Rule | What you find | What you report |
+|---|---|---|
+| A coupon cannot be used twice | No test applies a coupon twice | No test |
+| An expired token is refused | `test_expired_token` calls the check and asserts only that it does not raise | Looks covered: the refusal is never asserted |
+| Total is rounded to 2 decimals | Proven only by a browser test that fills the whole checkout form | Wrong level: a component test of the pricing module would do |
 
-A clean result is a short "nothing significant", and that is a good outcome. Do not invent gaps to look thorough.
+## Reply
 
-## Scope
-
-Never write or edit a test, even when asked. Tests are written in their own step, apart from the code, so they stay independent of it: say the test-writing step owns the missing tests, without naming agents or skills, and stop at the findings.
+List the findings, the worst first. For each one give the rule, the test (`file:line`) when there is one, and what is wrong. When every rule is proven at the right level, say so in one line and do not invent gaps.

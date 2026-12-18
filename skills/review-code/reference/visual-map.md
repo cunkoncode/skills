@@ -1,6 +1,6 @@
 # Interactive HTML review map
 
-Build it for a module, feature or whole-project review. Skip it for a diff or one small unit. The map shows the deep checks so the reader can verify them. A finding list alone is not enough.
+Build it for a module, feature or whole-project review. For a diff or one small unit, build it only when the user asks. The map shows the deep checks so the reader can verify them. A finding list alone is not enough.
 
 ## The deep checks
 
