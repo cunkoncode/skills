@@ -22,6 +22,7 @@ The reader of a skill is Claude in a later session. Write what that reader follo
 - Say in the first sentence what to do. Write direct instructions in everyday words.
 - Give examples in a table or in lists that have the same parts each time.
 - Spend words on what Claude would get wrong without being told, and leave out what it does anyway.
+- Keep a heading over each part, such as Examples. When you delete sentences, keep the headings.
 - When a sentence is wrong, first ask whether the skill needs it at all. Delete it instead of rewording it when Claude would do the job right without it.
 - When one of Claude's habits costs the user, such as testing its own output at length, say what to do instead. Deleting the sentence that asked for it does not stop the habit.
 - Teach the job and leave the rest to the agent. Add no rule that stops the agent from doing what the user asks, such as "never edit code, even when asked" or "do not commit". Keep such a rule only when the job fails without it, such as a test writer not reading production code.

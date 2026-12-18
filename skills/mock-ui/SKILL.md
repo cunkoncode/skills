@@ -8,11 +8,15 @@ disable-model-invocation: true
 
 Build a throwaway page where the user can try a feature before anyone codes it. The user wants to see it soon, so make one page that opens by double-click, with only what they need to try the feature.
 
+## What to show
+
 The mock shows three things:
 
 1. **What the user does.** They use a screen, send an API request or run a command. When there is no screen, give them a button for each request or command.
 2. **What happens in the system.** A database row appears, a Kafka message is sent, a node joins. Draw this and change the drawing on each click, because it is what the user cannot otherwise see.
 3. **What comes back.** A new screen, a response, command output or an error.
+
+## Examples
 
 | The user clicks | What happens | What comes back |
 |---|---|---|
@@ -20,6 +24,11 @@ The mock shows three things:
 | "Run `k8s-add-node worker-3`" | `worker-3` joins the cluster and becomes ready. | The command output, or an error when the node cannot be reached |
 | "Export" on the orders screen | A job enters the queue and builds the file. | A download link, or an error when there are too many rows |
 
-Use the project's theme, or any theme if it has none. When you do not know how something behaves, choose what is reasonable instead of asking.
+## How to build it
+
+- Use the project's theme, or any theme if it has none.
+- When you do not know how something behaves, choose what is reasonable instead of asking.
+
+## Hand over
 
 Hand the mock over as soon as it is built, because trying it is the user's part. Tell them what you chose for them.
