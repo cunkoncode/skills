@@ -43,4 +43,4 @@ Show three things:
 - Where the requirements say nothing, choose what is reasonable instead of asking.
 - You can save the mock in `.cunk/tmp/<short-name>/`.
 
-Try the mock yourself. Then tell the user what to open and what to try, and change the mock from their feedback.
+When the mock is ready, tell the user what to open and what to try, and change the mock from their feedback.
