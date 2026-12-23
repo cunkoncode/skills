@@ -1,42 +1,44 @@
 ---
 name: setup
-description: Records where the repo keeps documents, which tracker it uses and what its CI must check. Use once per repo, before the first play.
+description: Writes into the project's CLAUDE.md what is different about this project, such as how it is tested, run, deployed and committed. Use once per project, and again when one of these changes.
 disable-model-invocation: true
 ---
 
-# Set up a repo
+# Record what is different about this project
 
-Record the few facts about this repo that an agent cannot find in the repo itself, so that later runs do not ask again. Ask only about what is missing or what the user wants to change.
+Write into the project's `CLAUDE.md` the facts that a new session needs and cannot find quickly by itself. Every session reads that file, so the user does not have to repeat them.
 
 ## What to record
 
-| Item | What to write |
+| Fact | What to write |
 |---|---|
-| Where approved documents are kept | The folder for acceptance files and design notes |
-| The tracker | Which tracker the project uses, or that it has none |
-| What the CI pipeline must do | The checks every change must pass, only when the project has no written CI rules |
+| Test | The command for each kind of test, how long it takes, and what it needs, such as a database or lab equipment |
+| Run | How to start the system, and where the deployed one is |
+| Check for real | How to see that a change works, such as the address to call and the test account to use, without its password |
+| Pipeline and deploy | What must pass before a merge, how a deploy happens, and who may start one |
+| Commit and push | The branch to start from, the form of the message, and what must not be in it |
+| Documents | Where they are kept, and where the coding standard is |
+| Do not touch | What must not be changed or run, with the reason |
 
-Do not record what the repo already shows, such as the test runner and its command, the language, the CI config and the code style. An agent finds these each time. The coding standard is not part of this skill.
+Record only the facts that this project has. A missing row is fine. Leave out what the code shows at once, such as the language, and what holds for every project, such as "write clean code".
 
 ## How to do it
 
-1. Look at what is already recorded and at the repo: the project's CLAUDE.md, `.claude/cunk/`, the README, the docs folders, the git remote, the CI files. Skip every item that these already answer.
-2. Ask about the rest through `../core-interview/SKILL.md`, each question with a recommendation taken from what you found.
-3. Write each answer in a few lines. "This project does not use this" is a valid answer.
+1. Read what is already there: `CLAUDE.md`, the README, the build and pipeline files, and the messages of the last commits.
+2. Run the test command once when it is quick and changes nothing outside the project, because a command that was never run is a guess.
+3. Ask about what you did not find, each question with a recommended answer. Also ask which instruction the user keeps repeating to agents in this project.
+4. Show the lines you want to add, then write them into `CLAUDE.md` where they fit. Leave the rest of the file as it is.
 
-## Where to record
-
-Suggest a place and let the user choose. For example, one short file per item in `.claude/cunk/` (`storage.md`, `tracker.md`, `ci.md`), or a short section in the project's CLAUDE.md. Use the place the project already uses for such notes, if it has one.
+Write one line for each fact. When a fact needs more than a few lines, link to the document that has it.
 
 ## Examples
 
-| What the repo shows | What you do |
+| What you find | What you write |
 |---|---|
-| `docs/acceptance/` holds acceptance files with an "approved" status | Record that folder and do not ask |
-| The remote is on GitHub, but nothing says where work is tracked | Ask which tracker, and recommend GitHub issues |
-| `.github/workflows/` exists and no CI rules are written anywhere | Ask what the pipeline must do, and recommend the checks its jobs already run |
-| Everything is already recorded | Say so in one line, and change only what the user asks to change |
+| Some tests are always skipped on this machine | `make test` runs everything that needs no lab, in 40 s. The tests in `tests/lab` need the lab and are skipped elsewhere |
+| The user says that commits must not name a co-author | Commit message: `<ticket>: <what changed>`. No co-author line |
+| There is no pipeline | There is no CI. Run `make test` before every push |
 
 ## Reply
 
-List what you recorded and where, what was already there, and what is still open.
+Give the lines you added, the commands you did not run, and what is still open.

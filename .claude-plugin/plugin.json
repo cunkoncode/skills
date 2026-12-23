@@ -1,22 +1,12 @@
 {
   "name": "cunk",
   "version": "0.1.0",
-  "description": "Hand-run skills, agents, and playbooks for DevSecOps practice: spec, threat model, acceptance tests, TDD, CI checks, and writing.",
+  "description": "Single-purpose skills for DevSecOps practice, from a vague request to proven code, and flow skills that join them.",
   "author": {
     "name": "cunkoncode",
     "url": "https://github.com/cunkoncode"
   },
   "homepage": "https://github.com/cunkoncode/skills",
   "repository": "https://github.com/cunkoncode/skills",
-  "keywords": ["devsecops", "atdd", "tdd", "threat-modeling", "ci", "technical-writing"],
-  "skills": [
-    "./skills/core-blast-radius",
-    "./skills/core-interview",
-    "./skills/core-technical-writing",
-    "./skills/core-unslop-writing",
-    "./skills/design-threat-modeling",
-    "./skills/mock-prototype",
-    "./skills/mock-ui",
-    "./skills/review-code"
-  ]
+  "keywords": ["devsecops", "atdd", "tdd", "threat-modeling", "ci", "technical-writing"]
 }

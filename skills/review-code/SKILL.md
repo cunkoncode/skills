@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Reviews code against a standard and lists the problems it finds. Use to review or audit code.
+description: Reviews code against a standard and lists the problems it finds, with an HTML map for a module or larger. Use to review or audit a diff, a feature, a module or a whole project.
 disable-model-invocation: true
 ---
 
@@ -26,7 +26,7 @@ Take four decisions from the request, the conversation or the repo's docs. Ask o
 | **Lens** | security, correctness and contracts, reliability, readability and dirty code, tests, deployment. Default: all, in risk order |
 | **Output** | see below |
 
-For the tests lens, read `../core-test-behavior/SKILL.md` and judge each test the scope holds against it.
+For the tests lens, ask two things about each test in the scope: would it fail if the behaviour broke, and would it still pass if only the internals changed? A test that fails either question is a finding.
 
 Output:
 
@@ -67,7 +67,7 @@ Write the scope, and what it leaves out, in the report header.
 
 Read the standard before the code, so you judge against it and not against taste.
 
-- **Find it.** Use the one the user named. Otherwise look in `.claude/cunk/standards.md`, `docs/`, ADR folders and coding guides, and for a reference repository in sibling folders, parent folders and the user's home folder. If you find none, use the repo's own conventions, then general best practice. Say what you chose and why.
+- **Find it.** Use the one the user named. Otherwise look in what `CLAUDE.md` points to, `docs/`, ADR folders and coding guides, and for a reference repository in sibling folders, parent folders and the user's home folder. If you find none, use the repo's own conventions, then general best practice. Say what you chose and why.
 - **Say which sections apply,** which you skipped and why.
   - A rule does not apply when its subject is absent, such as message rules in a service without messaging.
   - A rule still applies when the code solves the same problem another way. Folder layout, layer separation, error model and naming gaps are violations, not "a different architecture".

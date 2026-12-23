@@ -61,7 +61,7 @@ The standard file is read by the team as well as by agents. It is a complete cod
 - **Programs** lists each program once. The tier column holds a word and, when it is not obvious, a short reason.
 - **Common** holds what is the same for every program. A program section may repeat a heading from Common when the program differs, and then the program section wins.
 - **Exceptions** holds each deliberate deviation from a rule that is made later: the place, the rule, the reason, the owner and the date. The standard itself does not list code that differs from it.
-- Each program has its own section, in the order above. Leave out a heading that the program has nothing to say about. Keep the heading names exactly as listed, because other skills look for them.
+- Each program has its own section, in the order above. Leave out a heading that the program has nothing to say about. Keep the heading names exactly as listed, so that a rule is easy to find in every project.
 - Under each heading, write the rules as a table of two columns: `Rule` and `Checked by`. Under Code structure, put the table of parts first (see the example).
 
 ## Writing a rule
@@ -76,7 +76,7 @@ The standard file is read by the team as well as by agents. It is a complete cod
 
 The `Checked by` column says what fails when the rule is broken. In this order:
 
-1. **A tool.** For each rule that a tool can check, the draft turns the rule on in the project's tool configuration, and the column names the tool, the setting and the command or the CI job. Do not copy a tool's whole rule list into the standard. State each rule the team relies on, once, in words.
+1. **A tool.** For each rule that a tool can check, the column names the tool, the setting and the command or the CI job. Write "not on yet" after a setting that the project's tool configuration does not have. Do not copy a tool's whole rule list into the standard. State each rule the team relies on, once, in words.
 2. **Review.** For a rule no tool can check, write `Review:` and what the reviewer looks for in a diff.
 
 | The rule covers | Check with |

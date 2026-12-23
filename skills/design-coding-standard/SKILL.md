@@ -1,12 +1,12 @@
 ---
 name: design-coding-standard
-description: Sets a project's coding standard and turns its rules on in the project's tools. Use when a project starts or its standard changes.
+description: Writes a project's coding standard, where each rule names the tool or the review that checks it. Use when a project starts or when its standard changes.
 disable-model-invocation: true
 ---
 
 # Coding standard
 
-Write a draft coding standard for each program in the project, make the project's tools check as many of its rules as they can, and ask the user only what the repo cannot answer. The standard is one file, the standard file, that the team reads as well as later design, implementation and review.
+Write the coding standard for each program in the project, name what checks each rule, and ask the user only what the repo cannot answer. The standard is one file, the standard file, that developers and agents follow when they write and review code.
 
 Terms used here:
 
@@ -26,7 +26,7 @@ List each program: its path, language and version, kind, and what it is for. One
 
 Read [base.md](reference/base.md) always. Then read the language file and the kind file that match the program, and no others. If a program's language or kind has no reference file, say so, use base.md, the project's own configuration and the language's official style guide, and tell the user that these parts do not come from a reference.
 
-Ask only about what the repo does not show. To ask well, read `../core-interview/SKILL.md`.
+Ask only about what the repo does not show, each question with a recommended answer.
 
 ## 3. Decide
 
@@ -44,9 +44,9 @@ Recommend the simplest structure that is enough. Each layer, interface or split 
 
 Write it at once, from the tier defaults and what the project shows, and do not wait for answers. The user may already have chosen and asked you to write; then write, and ask nothing more.
 
-- Write the standard file by the layout and rules in [base.md](reference/base.md). Suggest `.cunk/coding-standard.md` for the draft. If a standard file already exists, the draft replaces the sections of the programs you decided and keeps the rest. If a line elsewhere contradicts the new rules, show it to the user.
-- Turn each rule that a tool can check on in the project's tool configuration, and name the tool and its setting in the `Checked by` column. When the code structure is still open, add its dependency rules after the user chooses.
-- Run the changed tool once. If a new rule fails on existing code, give the number of findings, and list them only when the user asks. Bringing the code to the standard is a separate change that the user decides.
+- Write the standard file by the layout and rules in [base.md](reference/base.md). Keep it where the project keeps its documents, or suggest a place, and write "Status: draft" at the top. If a standard file already exists, replace the sections of the programs you decided and keep the rest. If a line elsewhere contradicts the new rules, show it to the user.
+- Include a rule because this program needs it, and not because a tool happens to have it.
+- For a rule that a tool can check, name the tool and its setting in the `Checked by` column, and say whether the setting is already on. Turning it on changes the project's build, so offer it in the reply as the next step. When the code structure is still open, add its dependency rules after the user chooses.
 - A decision with `always` that the repo does not answer gets the tier default in the draft, and you ask about it in the reply.
 
 ## 5. Reply
@@ -54,7 +54,7 @@ Write it at once, from the tier defaults and what the project shows, and do not 
 Put this in the reply, not in a file:
 
 1. For each program, one line: path, language, kind, tier, and the reason for the tier.
-2. Where the draft is, and which tool configuration files you changed.
+2. Where the draft is, and which tool settings its rules need that are not on yet.
 3. When the structure is open, for each option its name, a short description and a plain-text diagram where an arrow means "depends on", using the project's own names for parts. Then one table that compares the options on what differs for this program, such as where one real feature would go, what it costs to reach it from the current code, and what would make the structure no longer enough. Then your recommendation and the reason for it.
 4. The decisions marked `always` that the repo does not answer, and any tool you propose to add with what it would add and cost.
 5. When the user had already chosen, what you decided for them, so they can change it.
@@ -63,9 +63,7 @@ Do not list the defaults in a table and do not repeat the draft. Name them in on
 
 ## 6. Accept
 
-The draft stays a draft until the user accepts it. Change it for their answers, and add the dependency rules and any accepted tool to the tool configuration. Then move it to the place the user picks. Suggest `.claude/cunk/standards.md`, or the file that the project already uses for this.
-
-After moving it, suggest this line for the project's `CLAUDE.md`, with the path that was chosen:
+The draft stays a draft until the user accepts it. Change it for their answers, and add the dependency rules. Then remove the status line and suggest this line for the project's `CLAUDE.md`, with the path of the file:
 
 > Follow `<path>`. Read its Common section and the section of the program you change, and run that section's required tools before you report the work done.
 
@@ -73,6 +71,6 @@ After moving it, suggest this line for the project's `CLAUDE.md`, with the path 
 
 | Request | What you do | What you answer |
 |---|---|---|
-| "Set the coding standard for this Go service." The repo has `.golangci.yml` and the structure is open. | Draft with the `standard` defaults and the existing linter configuration, and enable the missing linters in it. | Program line, draft path, the structure options with diagram, table and recommendation, and a question about what a defect costs. |
-| "Use hexagonal, standard tier, write it." | Write the draft with the structure, add its depguard rules to `.golangci.yml`, run the linter. | Program line, draft path, the files changed, then what you decided for them. |
+| "Set the coding standard for this Go service." The repo has `.golangci.yml` and the structure is open. | Draft with the `standard` defaults and the existing linter configuration, and mark the linters that are not on yet. | Program line, draft path, the structure options with diagram, table and recommendation, the settings to turn on, and a question about what a defect costs. |
+| "Use hexagonal, standard tier, write it." | Write the draft with the structure, and name the depguard rule that checks each dependency. | Program line, draft path, the settings to turn on, then what you decided for them. |
 | "Standard for our C firmware." The repo does not say how heap and unrecoverable faults are handled. | Draft with the tier defaults and the project's `.clang-tidy`. | Program line, draft path, and two questions: the heap policy and the failure policy. |

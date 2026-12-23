@@ -1,6 +1,6 @@
 # Third-party notices
 
-`skills/core-technical-writing`, `skills/core-unslop-writing` and `skills/core-blast-radius` adapt the `technical-writing`, `unslop` and `blast-radius` skills of pstack (https://github.com/cursor/plugins), under this license:
+`skills/write-document`, `skills/write-unslop` and `skills/verify-blast-radius` adapt the `technical-writing`, `unslop` and `blast-radius` skills of pstack (https://github.com/cursor/plugins), under this license:
 
 ```
 MIT License
@@ -28,9 +28,9 @@ SOFTWARE.
 
 `skills/plan-big-request` adapts ideas and structure from the `wayfinder` and `to-tickets` skills of Matt Pocock and the `figure-it-out` skill of pstack, and `skills/plan-atdd` adapts ideas from the `domain-modeling` and `to-spec` skills of Matt Pocock and the `principle-test-behavior-not-implementation` skill of pstack, under the licenses below. `skills/plan-big-request` also uses ideas from Shape Up (Basecamp), story mapping (Jeff Patton) and the walking skeleton; `skills/plan-atdd` paraphrases Example Mapping (Matt Wynne, Cucumber), Specification by Example (Gojko Adzic) and one check from Cucumber's "Writing better Gherkin" guide. No text of these is copied.
 
-`skills/design-architecture`, `skills/design-component` and `skills/mock-prototype` also adapt ideas and wording from pstack skills (`architect`, `benchmark-checklist` and several `principle-*` skills), under the same license. `skills/core-test-behavior` adapts the `principle-test-behavior-not-implementation` skill of pstack, and `skills/implement-tdd` adapts its `tdd`, `principle-subtract-before-you-add`, `principle-laziness-protocol` and `principle-fix-root-causes` skills, under the same license.
+`skills/design-architecture`, `skills/design-approach` and `skills/mock-prototype` also adapt ideas and wording from pstack skills (`architect`, `benchmark-checklist` and several `principle-*` skills), under the same license. `skills/principle-test-behavior`, `skills/principle-subtract` and `skills/principle-first-principles` adapt the `principle-test-behavior-not-implementation`, `principle-subtract-before-you-add`, `principle-laziness-protocol` and `principle-redesign-from-first-principles` skills of pstack, `skills/show-me-cause` adapts its `principle-fix-root-causes` skill, and `skills/implement-tdd` adapts its `tdd` skill, under the same license.
 
-`skills/design-component`, `skills/design-coding-standard`, `skills/mock-ui`, `skills/mock-prototype`, `skills/core-test-behavior` and `skills/implement-tdd` adapt parts of the `codebase-design`, `tdd` and `prototype` skills of Matt Pocock (https://github.com/mattpocock/skills), under this license:
+`skills/design-coding-standard`, `skills/mock-ui`, `skills/mock-prototype`, `skills/principle-test-behavior`, `skills/implement-tdd`, `skills/show-me-cause` and `skills/plan-split` adapt parts of the `codebase-design`, `tdd`, `prototype`, `diagnosing-bugs` and `to-tickets` skills of Matt Pocock (https://github.com/mattpocock/skills), under this license:
 
 ```
 MIT License
@@ -56,4 +56,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-`skills/core-technical-writing` also draws on the technical writing courses at https://developers.google.com/tech-writing by Google, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The guidance is rewritten, not copied.
+`skills/write-document` also draws on the technical writing courses at https://developers.google.com/tech-writing by Google, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The guidance is rewritten, not copied.

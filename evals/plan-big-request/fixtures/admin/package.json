@@ -1,6 +1,0 @@
-{
-  "name": "admin",
-  "private": true,
-  "scripts": { "start": "node src/server.js", "test": "node --test test/" },
-  "dependencies": { "express": "^4.19.2" }
-}

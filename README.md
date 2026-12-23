@@ -1,112 +1,114 @@
 # cunk
 
-Hand-run skills, agents, and playbooks for DevSecOps practice, from a request to a green merge request: Plan, Design, Code, Build, and Test. Each skill does one job, each agent holds one role, and the `play` skill joins them into playbooks.
+A toolbox of Claude Code skills for building software the DevSecOps way: plan, design, build, test, check and prove, with security in each stage. Each skill does one job and works on its own. A few flow skills join them so that a whole job runs with only two gates.
 
 ```
 /plugin marketplace add cunkoncode/skills
 /plugin install cunk@cunkoncode
-/cunk:setup
-/cunk:play
 ```
 
 To try a local clone: `claude --plugin-dir /path/to/skills`.
 
-## How a run goes
+## Which one to type
 
-The user enters at the start and at two gates. Between the gates the agent runs without asking.
+| You have | Type |
+|---|---|
+| A feature or a change, vague or exact | `/cunk:flow-feature` |
+| Something broken | `/cunk:flow-bugfix` |
+| A text that other people will read | `/cunk:flow-document` |
+| One step of a job | the skill for that step, from the [table below](#skills) |
+| A feeling that the agent is going the wrong way | a `principle-*` skill |
+| A project where you repeat the same instructions | `/cunk:setup` |
 
-```
- [IN] a request
-   ├─ big picture first ──► plan-big-request ──► one overview file
-   ▼
- plan-atdd ──► design-architecture ──► design-threat-modeling ──► mock-ui / mock-prototype (if needed)
-   │
- ═══ Gate 1: the user approves the acceptance file, and says whether and where to keep it ═══
-   │
- design-component
-   ──► implement-test (tester) ‖ implement-tdd (devops)
-   ──► review-code, verify-test-pyramid
-   ──► implement-ci-flow ──► verify-ci
-   │
- ═══ Gate 2: before anything leaves the machine (push, merge request, deploy) ═══
-   ▼
- [OUT] code and tests, committed; any document the user approved, where the project keeps it
-```
+## Three kinds of skill
 
-`design-coding-standard` is outside this run: you use it about once per project, to set the coding standard of each program. `review-code` also runs on its own, to audit code that already exists.
-
-A step the project does not use is skipped (see [Project files](#project-files)).
-
-## Rules
-
-- **You start every skill.** Every skill sets `disable-model-invocation: true`.
-- **One skill, one job.** A skill teaches its job. The agent finds the project's tools and files in the repo, so a skill never hardcodes a project's tracker, test runner, CI, or coding standard, and gives a default for when the project says nothing.
-- **Two layers.** Any skill may read a `core-*` skill's `SKILL.md`. A `core-*` skill reads no other skill, except `core-technical-writing`, which reads `core-unslop-writing`. Workflow skills never read each other: only `play` joins them, and only `play` names agents.
-- **Two gates.** The user approves the acceptance file at gate 1. Gate 2 is enforced by the `permissions.ask` rules that `play` adds to the repo's `.claude/settings.json` when they are missing.
-- **Only code and tests go into the codebase.** A skill adds no documents or other extra files to the code. Scratch files go under `.cunk/`. A document is kept only when the user approves it, where the project keeps its documents, and it stays short. Losing scratch files costs a rerun, nothing more.
-- **Tests and code are written apart.** `implement-test` never reads production code. `implement-tdd` never edits those tests. During a run the acceptance file decides when they disagree, and the user settles it if a criterion is unclear.
-- **Tests describe themselves.** A test names the behaviour in domain words and cites no criterion ID, so it still reads right after the acceptance file is gone.
-
-## Project files
-
-What the repo already shows (test runner, language, CI config, code style) the agent finds each time. `setup` records once only what the repo cannot tell, and asks only about what is missing. The suggested place is `.claude/cunk/` or a short section in the project's `CLAUDE.md`.
-
-| Record | Says | Written by |
+| Kind | Holds | Knows other skills |
 |---|---|---|
-| Documents | where each kind of approved document is kept (repo path, Confluence, ...) | `setup` |
-| Tracker | the forge and tracker (GitHub, GitLab, ...) | `setup` |
-| CI rules | what the pipeline must do, when the project has no written CI rules | `setup` |
-| Coding standard | how the code of each program is written | `design-coding-standard` |
+| Single skill | How to do one job well | No |
+| `flow-*` | The order of the steps, who does each, and where to stop. It teaches no job itself | Yes, it is the only kind that does |
+| `principle-*` | One way of thinking, with questions to ask and what to show | No |
 
-When the project says nothing, a skill uses its default, and the run reports what it assumed at the next gate.
+When a job needs two skills, a flow skill joins them. A single skill never calls, reads or expects another one.
+
+What differs between projects, such as the test command, the pipeline, the deploy and the form of a commit message, stays in the project's `CLAUDE.md`. Every session reads that file, so a skill does not have to ask for it. `setup` writes it.
+
+## How a feature goes through
+
+```
+ a request: vague, exact, or a change to something half built
+   │
+   │  plan-interview     only when something is open
+   │  plan-atdd          rules with real examples
+   │  design-approach    the ways to build it, after principle-first-principles
+   │  design-architecture, design-threat-modeling   when the change needs them
+   ▼
+ ═══ Gate 1: you agree on the rules, the approach, the files it touches and how it will be proven ═══
+   │
+   │  implement-test     a new agent, which does not see the plan for the code
+   │  implement-tdd      after principle-subtract
+   │  review-code, verify-security   new agents, at the same time
+   │  show-me-proof      on the running system
+   ▼
+ ═══ Gate 2: you see the proof and what was not checked, before a push, a merge request or a deploy ═══
+```
+
+- **It starts where the work is.** A step whose result already exists is not done again.
+- **It shows what it skipped.** A step that was left out, and a review finding that was not fixed, is listed at the gate with the reason.
+- **The request may change on the way.** The flow goes back to the first step whose result changes, and removes the code that became useless.
+- **It works in its own git worktree,** so that several sessions can work on one project.
+- **Results stay in the chat.** A file is written only when it is the thing you asked for, or when work goes on in another session, as with `plan-split`. When a session is lost, run it again.
 
 ## Skills
 
-| Group | Skill | Job |
+| Stage | Skill | Its one job |
 |---|---|---|
-| Entry | `play` | Take one request to a merge request: pick the playbook (bug fix included), run its steps here or through agents, add the gate 2 rules, stop only at the two gates |
-| | `setup` | Record once what the repo cannot tell an agent: where approved documents are kept, the tracker, and what CI must do |
-| Core | `core-interview` | Settle decisions with the user in short rounds |
-| | `core-blast-radius` | Check what else a change can break, and prove it by running code |
-| | `core-technical-writing` | Write a document to the doc standard |
-| | `core-unslop-writing` | Strip AI tells from prose |
-| | `core-test-behavior` | Judge whether a test fails when the behaviour breaks and keeps passing when only the internals change |
-| Plan | `plan-big-request` | Draw the big picture of a large project or problem as a document a person can read later: what it does today, where it is heading, what has to change and why, the parts and their status, decided items, questions to decide and what nobody knows yet. Updates the same overview in every review round |
-| | `plan-atdd` | Settle what "done" means for one feature: business rules with real-value examples, so tests can be written without asking back |
-| Design | `design-coding-standard` | Set the coding standard of each program from reference profiles: one for the language (C, C++, C#, Java, Go, Dart, TypeScript and JavaScript) and one for the kind of program (microcontroller firmware, native Linux, backend service, command line tool, app with a screen), at a strict, standard or light tier. Writes a draft standard for the team and agents, turns each rule a tool can check on in the project's tool configuration, and asks only what the repo cannot answer. About once per project |
-| | `design-threat-modeling` | Model a feature's design with STRIDE before any code, rank the threats, have you decide fix, accept or later and name owners, then write abuse cases for the fixes. Leaves the acceptance file as it is |
-| | `design-architecture` | Shape the system for one feature: components, data flow, who owns each piece of state, trust boundaries, API and data contracts. Compares designs when there is a real choice. Before gate 1 |
-| | `design-component` | Shape the modules for one approved feature: signatures, errors and the seams tests plug into, so tests and code are written apart at the same time. After gate 1 |
-| Mock | `mock-ui` | Quick clickable mock of what the user does, what happens in the system and what comes back, before coding |
-| | `mock-prototype` | Small throwaway program that really runs, to answer whether something works, how fast it is or how it behaves |
-| Implement | `implement-test` | Black-box end-to-end and component tests for the acceptance rules, written before the code and kept apart by kind |
-| | `implement-tdd` | Production code for an approved feature or a bug fix by red-green-refactor, removing before adding and fixing bugs at their cause, until the whole suite passes; writes the unit tests |
-| | `implement-ci-flow` | Change the pipeline so it does what the project's CI rules require, without weakening it |
-| Verify | `verify-test-pyramid` | Check that the tests prove every acceptance rule, each at the right level, and report the gaps |
-| | `verify-ci` | Check that the pipeline blocks what the project's CI rules require |
-| Review | `review-code` | Audit existing code against a standard or a reference: a module, feature, diff or whole project. Asks for the scope when you name none. A module or larger also gets an HTML review map. For C#, Go and C it first runs its own `scripts/code-check`, which uses the .NET SDK, `golangci-lint` and `gcc` where they are installed |
-| Show me | `show-me-proof` | Run the real system to prove a claim, a fix or an acceptance rule works or fails |
-| | `show-me-how` | Trace the real path code takes when it runs, with file:line at each step |
-| | `show-me-why` | Find why code or a decision is the way it is, from the record |
+| Whole job | `flow-feature` | From a request to tested, reviewed and proven code |
+| | `flow-bugfix` | From a bug to a proven fix |
+| | `flow-document` | Write a document, then remove what reads as AI-written |
+| Project | `setup` | Write into `CLAUDE.md` what is different about this project |
+| Plan | `plan-big-request` | Draw the big picture of a large project or problem for a person to read |
+| | `plan-interview` | Settle the open questions behind a request |
+| | `plan-atdd` | Say what "done" means, as rules with real examples |
+| | `plan-split` | Cut large work into cards that separate sessions can finish |
+| Design | `design-approach` | Show the ways to build it and what each costs, for you to choose |
+| | `design-architecture` | Design how a feature fits into the system: data flow, owners, contracts |
+| | `design-threat-modeling` | Find how a design can be attacked, and rank the threats |
+| | `design-coding-standard` | Write the project's coding standard, with what checks each rule |
+| Mock | `mock-ui` | A clickable page that shows how a feature will work |
+| | `mock-prototype` | Answer a question by running a small throwaway program |
+| Build | `implement-test` | End-to-end and component tests, written without reading the code |
+| | `implement-tdd` | Code, written test-first |
+| | `implement-ci-flow` | Write or change the pipeline |
+| Check | `review-code` | Review code against a standard, with an HTML map for a module or larger |
+| | `verify-security` | Find secrets, vulnerable dependencies and holes in written code |
+| | `verify-blast-radius` | Find what a change affects beyond the edited lines |
+| | `verify-ci` | Find what the pipeline lets through |
+| Understand | `show-me-why` | Why the code is the way it is |
+| | `show-me-cause` | Where a bug comes from |
+| | `show-me-proof` | Whether it really works |
+| Write | `write-document` | Write a text that its reader understands |
+| | `write-unslop` | Remove what makes a text read as AI-written |
+| Think | `principle-subtract` | Remove before you add, and leave out what nobody asked for |
+| | `principle-first-principles` | Start from the need and not from what is there |
+| | `principle-test-behavior` | Test what the caller sees |
+
+Deploy and operation have no skill. How they are done differs in every project, so they belong in its `CLAUDE.md`.
+
+## Principles
+
+A principle is more than a reminder in two ways:
+
+- **It works at any moment.** Before the work it steers what comes next. When a plan or a diff already exists, it checks that.
+- **It has to show something.** The reply says what was changed because of it, or that nothing had to change. This way you can see whether it had an effect.
+
+There are three ways to use one:
+
+| You want | Do |
+|---|---|
+| To remind the agent now | Type `/cunk:principle-subtract` |
+| To have it noticed at the right moment | Nothing. Claude may start `principle-subtract` and `principle-test-behavior` by itself |
+| To have it apply always in one project | Add a line to that project's `CLAUDE.md`, such as "Apply cunk:principle-subtract to every code change" |
+
+Every other skill runs only when you type it or when a flow reaches it. `principle-first-principles` is one of them, because it can reopen a design that you already agreed on.
 
 Each `SKILL.md` is the source of truth for its skill.
-
-## Agents
-
-| Agent | Owns | Never |
-|---|---|---|
-| `tester` | Component and e2e tests, verdicts against the acceptance file | Edits production code |
-| `devops` | Frontend, backend, unit tests, CI | Edits acceptance tests |
-| `support-po` | Documents for people | Makes a product decision; edits code or tests |
-
-Agents name no skills and cannot invoke them (`disallowedTools: Skill`). Each one runs only when you or a playbook names it, for example `@agent-cunk:tester`.
-
-## Files a repo gets
-
-```
-.claude/cunk/            setup and design-coding-standard: what the repo cannot tell (suggested place)
-.claude/settings.json    play adds the gate 2 permissions.ask rules
-.cunk/                   scratch: drafts, the acceptance file before approval, mocks (never committed)
-```
-
-Approved documents go where the project keeps its documents.

@@ -1,45 +1,55 @@
 ---
 name: implement-test
-description: Writes the end-to-end and component tests of a feature before its code exists. Use after the acceptance rules are approved.
+description: Writes end-to-end and component tests from what the system must do, without looking at how the code does it. Use before the code exists, or to add an independent check to code that already does.
 disable-model-invocation: true
 ---
 
-# Write the tests before the code
+# Write tests from the outside
 
-Write tests that prove each rule of the approved acceptance file, before the code exists. Someone else writes the code at the same time and never sees these tests, so the tests must come only from what the user was promised.
+Write tests that prove what the system must do. Work from the rules, which can be in the chat, a ticket or a document, and from the public interface.
 
-## Do not read production code
+## What to read
 
-Work from the acceptance rules and the module note (and the UI mock, if there is one). A test written from the code repeats the code's mistakes. This also holds for expected text, labels, screens, selectors and routes: take them from the acceptance file, the note or the mock, never from the source or a running build. When one is missing there, say so in the report instead of looking it up.
+A test written from the code repeats the mistakes of the code. So take what you expect from the rules, and only the names from the code.
+
+| Read | Leave closed |
+|---|---|
+| The rules, an interface description, a mock | The bodies of functions |
+| Names a test has to use: signatures, types, routes, commands, screen labels | Private helpers |
+| The existing tests, which show how this project tests | The code's own calculations of the expected value |
+
+When you had to read a function body to make a test run, say which one in the reply. When the rules do not say what should happen, list that as a gap instead of taking the answer from the code.
 
 ## Choose the level
 
 Test each rule at the lowest level that still proves it.
 
-| Kind | What it does | How many |
+| Kind | What it does | What belongs here |
 |---|---|---|
-| End-to-end | Drives the whole running system as its user does, such as a browser, a command line or HTTP | Only a few key user journeys, refusals included |
-| Component | Calls one module through its public interface, with the fakes the note names | Every other rule |
+| End-to-end | Drives the whole running system as its user does, such as a browser, a command line or HTTP | The few journeys that matter most, with one refusal |
+| Component | Calls one module through its public interface, with fakes only for what is outside the project | Every other rule |
 
-Unit tests are not written here. The code writer writes them, test-first.
+Leave unit tests to whoever writes the code.
 
 ## Write
 
-Read `../core-test-behavior/SKILL.md` first, and check each test you write against it.
+- Cover each example in the rules, with its real values. When a rule has no example, test both sides of its limit and a refusal.
+- Check what a caller or a user sees: returned values, errors, and what an outside system receives.
+- Make each test fail when the behaviour breaks and still pass when only the internals change.
+- Name each test for the behaviour, such as "a used code is refused".
+- Keep the two kinds apart, in the project's own folders or in `e2e/` and `component/`.
 
-- One test per example of the acceptance file, with its concrete values. Expected values come from the file.
-- Test both sides of each boundary and each refusal the file has.
-- Component tests assert what a caller sees: returned values, raised errors, effects visible through the fakes. End-to-end tests assert what the user sees.
-- Name each test for the behaviour in domain words, such as "a used code is refused". Cite no criterion ID.
+## Examples
 
-## Keep the kinds apart
-
-It must be clear at a glance which tests are end-to-end and which are component tests. Follow the project's folders and naming. When it has none, use `e2e/` and `component/` folders under the tests folder, and never put both kinds in one file. Take the runner, the way to drive the system and the run command from the project's test notes; when there are none, infer them from the existing tests and report that you did.
+| Rule | Kind | Test |
+|---|---|---|
+| A customer can use a coupon once | Component | Redeem SAVE10 twice for Ana. The second one is refused as already used |
+| A customer pays with a coupon | End-to-end | Sign in, add an item of 200.00, enter SAVE10, pay. The receipt shows 180.00 |
 
 ## Run
 
-Start the system if the end-to-end tests need it, then run both kinds. A failure because the feature is missing is right. A failure from a typo, an import, a bad selector or a broken fake is a bug in the test: fix it and run again. Reply with the command and the real result, listed by kind, and never a result you did not see.
+Run both kinds. Before the code exists, a failure because the feature is missing is right. A failure from a typo, an import or a wrong selector is a mistake in the test, so fix it and run again.
 
-## Conflicts
+## Reply
 
-The acceptance file decides. When the note or the mock disagrees with it, or a rule cannot be tested as written, stop and say which two things disagree; to ask well, read `../core-interview/SKILL.md`. Otherwise choose and go on, because this step runs between two approvals.
+Give the command and the real result for each kind, the rules that have no test with the reason, and the gaps and contradictions you found in the rules.

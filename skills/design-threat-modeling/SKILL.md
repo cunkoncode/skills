@@ -1,90 +1,54 @@
 ---
 name: design-threat-modeling
-description: Finds how a feature could be attacked and what to do about each threat. Use when the feature is designed but not built.
+description: Finds how a design could be attacked and ranks the threats, so that the user can decide what to do about each one. Use when a feature is designed or described but not built yet.
 disable-model-invocation: true
 ---
 
-# Threat model for one feature
+# Find the threats in a design
 
-Find how the new feature's design could be abused while changing the design is still cheap, and let the user decide what to do about each threat. Read existing code only to learn what the design attaches to. Do not audit it: a weakness already there is not a threat of this feature.
+Find how the feature could be abused while changing the design is still cheap, and let the user decide about each threat. Work from what exists: a design, a description in the chat, or the code the feature attaches to. Write in the user's language.
 
-If a threat shows that an acceptance rule allows something dangerous, tell the user and let them decide. Write in the user's language, headings included.
+Judge only what the feature adds or changes. A weakness that is already in the code gets one line at the end.
 
-## Workflow
+## Find the threats
 
-### 1. Check the inputs
+1. **Find the trust boundaries.** These are the places where data or a request moves from a less trusted side to a more trusted one, such as from a browser to a service.
+2. **Go through STRIDE** at each boundary and for each new part: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege. It is a list of ideas and not a form, so write nothing for a category that does not apply.
+3. **State each threat as a story:** who does what, through which way in, and what they get.
+4. **Drop what this design does not cause,** such as a threat that fits every system or one that needs a mistake in later code.
 
-If the design names no trust boundary or there is no acceptance draft, work from what exists and say so.
+## Rank them
 
-### 2. Decide the size
+Rank each threat high, medium or low, and give the reason: how easily someone gets there, and what it costs when they do. Then recommend one decision: fix, accept or later.
 
-List the trust boundaries the feature adds or changes: it changes what crosses one, who may send it, or what is checked there. If there are none, say so with the reason, and still apply step 3 to the elements the feature adds or changes.
+When a threat comes from the request itself, tell the user and do not change the request on your own.
 
-### 3. Find the threats
+## Reply
 
-Apply STRIDE to each element the feature adds or changes and to each flow that crosses a trust boundary. An unchanged party you do not control, such as a browser or a third-party service, is only the end of a flow.
+1. A small diagram of what the feature adds or changes, with the trust boundaries and the number of each threat where it sits.
+2. The table of threats, the worst first.
+3. What the user has to decide. This includes a value that a fix needs and nobody has chosen, such as a limit.
+4. One line on what you left out and why, and on what you could not judge.
 
-Keep a threat only if this design makes it possible, and state it concretely: who does what, through which flow, with what result. Leave out a threat that would fit any system, a threat that exists only if someone later implements the design wrongly, and a threat that harms only the sender of the request. A STRIDE category that does not apply gets nothing.
+When there are no threats, say so with the reason.
 
-### 4. Rank the threats
-
-Rate likelihood (how easily an attacker reaches it in this design) and impact from 1 to 3. The score is their product. Order highest first.
-
-### 5. Recommend a decision
-
-For each threat, name the mitigation and recommend fix, accept or later.
-
-### 6. Draw the data flow diagram
-
-Draw only what the feature adds or changes, the elements at the other end of its flows, and the trust boundaries. Mark each threat's number where it sits. Use a format that renders in a markdown preview, such as Mermaid.
-
-### 7. Check the model
-
-Check that every added or changed boundary is in the diagram, every element and boundary-crossing flow went through STRIDE, and every threat in the table is marked in the diagram.
-
-### 8. Show it and stop
-
-The answer holds only these three things:
-
-1. The diagram.
-2. The ranking, one line per threat: number, score, where it sits, what could happen, and your recommended decision.
-3. What the user must decide: a decision and an owner for each threat, and any acceptance rule a threat puts in doubt.
-
-Do not state the inputs you read, the reason for the size, how the scores were worked out, or the threats you left out. Then wait for the user.
-
-### 9. After the user decides
-
-Do not choose a decision or an owner unless the user tells you to. "All as recommended" is a decision for every threat. An owner not named is "unassigned". An undecided threat keeps its recommendation, gets no abuse case, and is asked about again.
-
-For each threat chosen to fix that an example can check, write an abuse case after the table: a one-line rule, then concrete examples with real values, the outcome of each, and what the actor is told. Use business words: no endpoints, status codes or code details. A threat no example can check, such as encryption at rest, gets no abuse case; say so.
-
-If an abuse case needs a decision nobody has made, such as a limit, name the missing decision and write the abuse case once the user supplies it.
+After the user decides, show the table again with the decisions. "As recommended" is a decision for every threat.
 
 ## Example
 
-A coupon feature after the user has decided, without the diagram. On the first run the decision column holds the recommendation ("recommended: fix"), the owner column is empty, and there are no abuse cases.
+A customer types a coupon code for their cart.
 
-```markdown
-# Threat modeling
-
-<diagram>Mermaid or Ascii</diagram>
-
-## Threat summary
-
-| No. | Where | STRIDE | Threat | Mitigation | Score | Decision | Owner |
-|---|---|---|---|---|---|---|---|
-| T1 | api | Tampering | Two requests with the same code arrive together and both get the discount | The database refuses a second redemption of a code by the same customer | 2 x 3 = 6 | fix | backend lead |
-| T2 | redeem request | Information disclosure | One client tries thousands of codes a minute to learn which codes are valid | Limit attempts per customer. Missing decision: the limit | 3 x 2 = 6 | fix | unassigned |
-| T3 | redeem request | Spoofing | The feature lets someone with a stolen session redeem the victim's coupon codes | The existing session expiry | 1 x 1 = 1 | accept: one discount is the most it costs | product owner |
-
-## Abuse cases
-
-### T1 A coupon code works once per customer, even when two requests arrive together
-
-Ana redeems SAVE10 from her phone and her laptop at the same moment.
-
-| ID | Request | Outcome |
-|---|---|---|
-| T1.1 | the first to arrive | 10 % off her cart |
-| T1.2 | the second to arrive | refused; she is told the coupon has already been used |
 ```
+browser ──T1, T2──║──▶ api ────▶ orders db
+              trust boundary
+```
+
+| No. | What could happen | Rank and reason | Fix | Recommended |
+|---|---|---|---|---|
+| T1 | A customer sends the same code from two devices at once and gets the discount twice | High. It takes two browser tabs, and each time costs one discount | The database refuses a second use by the same customer | fix |
+| T2 | Someone tries thousands of codes to find valid ones | Medium. Easy to script, but codes are worth little | A limit on attempts for each customer | fix |
+| T3 | Someone with a stolen session uses the victim's codes | Low. The session gives them far more than this | The session already expires | accept |
+
+To decide: the limit for T2. I recommend 10 attempts an hour, because a customer rarely types more than a few codes.
+
+Left out: attacks on the payment provider, which this feature does not change.

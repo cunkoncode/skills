@@ -1,5 +1,0 @@
-{
-  "permissions": {
-    "ask": ["Bash(git push:*)", "Bash(glab mr create:*)", "Bash(glab issue:*)", "Bash(curl -X POST:*)"]
-  }
-}

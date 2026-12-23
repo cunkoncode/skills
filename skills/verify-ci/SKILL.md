@@ -1,38 +1,35 @@
 ---
 name: verify-ci
-description: Checks whether the CI pipeline blocks what the CI rules say it must. Use after the pipeline changes.
+description: Checks what a CI pipeline lets through that it should stop. Use after the pipeline changes, or when a broken change was merged although the pipeline was green.
 disable-model-invocation: true
 ---
 
-# Check the pipeline against the CI rules
+# Check what the pipeline lets through
 
-Tell the user whether the CI pipeline blocks what the project's CI rules say it must block. Report findings only. The user decides what to do with them.
+Read the pipeline and tell the user which failures can pass it. Compare it with what the project says its pipeline must stop. Changing the pipeline is the user's decision.
 
-## How to check
+When the project says nothing about that, do not invent requirements. Report what gets through as a fact, and let the user say whether it matters.
 
-Read the pipeline and compare it with the project's CI rules. When the project states none, use this default: build, tests and lint run on every push and merge request, a failure blocks the merge, versions are pinned, and secrets come from the platform's store. Say which one you used. Judge by reading the pipeline. Trigger a run only when the user asks.
-
-## What to report
+## What to look for
 
 | Finding | What it means |
 |---|---|
-| Step missing | The rules require a step and the pipeline has none. |
-| Failure gets through | The step exists, but a failure does not block the merge. |
-| Secret exposed | A secret can leak, or reaches a step that does not need it. |
-| Version not pinned | An image, action or dependency uses a floating tag such as `latest`. |
+| Step missing | The project requires a step that the pipeline does not have |
+| Failure gets through | The step runs, but its failure stops nothing: it is allowed to fail, skipped on some branches, not required for the merge, or its threshold is lower than the project asks |
+| Secret exposed | A secret can reach a log or a step that does not need it |
+| Result not repeatable | The same commit can give another result, for example because an image uses `latest` |
 
-A failure gets through when the step is allowed to fail, is skipped on some branches or events, is not required to merge, or has its threshold lowered.
+Some of this is not in the pipeline file, such as which checks are required for a merge. When you cannot read that setting, say so and name where the user finds it.
 
 ## Examples
 
 | Pipeline line | What you report |
 |---|---|
-| `ci.yml:14` `continue-on-error: true` on the test job | Failure gets through: a failing test does not block the merge |
+| `ci.yml:14` `continue-on-error: true` on the test job | Failure gets through: a failing test does not stop the merge |
 | `ci.yml:30` the test job has `if: github.ref == 'refs/heads/main'` | Failure gets through: merge requests are never tested |
-| `ci.yml:22` `--cov-fail-under=40` while the rules ask for 80 | Failure gets through: the coverage threshold is lowered |
 | `ci.yml:41` `echo $API_TOKEN` in a build step | Secret exposed: the token is written to the log |
-| The rules require lint and the pipeline has no lint step | Step missing |
+| No lint step, and the project asks for none | Nothing, or one line under facts |
 
 ## Reply
 
-List the findings, the worst first. For each one give the pipeline line (`file:line`), what is wrong, and the rule it breaks. When the pipeline blocks everything the rules require, say so in one line and do not invent gaps.
+List the findings, the worst first. For each one give `file:line`, what gets through, and the requirement it breaks if there is one. Then list what you could not see. When the pipeline stops everything it should, say so in one line.

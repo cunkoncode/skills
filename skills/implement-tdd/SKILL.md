@@ -1,49 +1,39 @@
 ---
 name: implement-tdd
-description: Writes the code for a feature or a bug fix, test-first. Use after the tests are written.
+description: Writes code test-first, one behaviour at a time, until the behaviour works and the test suite passes. Use to build a feature or fix a bug once it is clear what the code must do.
 disable-model-invocation: true
 ---
 
-# Implement a feature or a bug fix test-first
+# Write the code test-first
 
-Write the production code for one approved feature or one bug fix so that the whole test suite passes. You write the unit tests. Another person writes the component and end-to-end tests, or the test that reproduces the bug, and they are the independent check on your code.
+Write one failing test, write the code that makes it pass, clean up, and repeat for the next behaviour. For a bug, the first test is the bug.
+
+Write the tests one at a time. A test written long before its code checks behaviour that you only imagined.
 
 ## The loop
 
-Work in vertical slices, one behaviour at a time, taken from the acceptance examples and the interfaces in the design. For a bug fix the slice is the bug. Do not write all the tests first, because they would check behaviour you imagined.
+1. **Red.** Write one test for one behaviour, through the public interface, named in the words of the project. Take the expected value from the request and not from what the code returns. Run it, and see it fail because the behaviour is missing and not because of a typo or an import.
+2. **Green.** Write the simplest code that follows the rule for every input, and not only for the values in the test. Run the test.
+3. **Clean up.** With the tests passing, remove duplicates and make the names clear, following the project's coding standard. Run the tests again.
 
-1. **Subtract.** Look at the code this slice touches. Remove or simplify what makes this slice simpler, such as dead branches, duplicates and layers with one caller. Keep the diff about the feature or the fix, and tell the user about other cleanups instead of doing them.
-2. **Red.** Write one unit test for one behaviour, through the public interface, named in domain words. Read `../core-test-behavior/SKILL.md` and apply it to the test. Run it. It must fail because the behaviour is missing.
-3. **Green.** Write the least code that passes it, built from what the rule and its test require.
-4. **Refactor.** With the suite green, clean up to the project's coding standard, then run again.
+Use a fake only for what is outside the project, such as an external service, the clock or randomness. A test that fakes the project's own modules breaks on every clean-up.
 
-Repeat until the whole suite passes, including the component and end-to-end tests once they exist. Run them as you go and let them steer. Fake only what the design names as a boundary, because mocks of your own internals break on every refactor.
+## When a test cannot come first
 
-## Fixing a bug
+Some changes have no useful failing test, such as a layout, a configuration value or a database migration. Do not write a test that only repeats the change. Make the change, run it for real, and say in the reply that it has no test and what you ran instead.
 
-- Fix it at the first place the code made a wrong decision. A guard, a retry, a swallowed error or a clamped value that hides the symptom is not a fix, unless the state it handles is legitimate.
-- Make the smallest change that keeps the contracts of the nearby code.
-- When the same fault exists in other places, say where, and fix them only when the user asks.
+## Examples
 
-## Subtract before add, and first principles
-
-| Situation | What an agent usually does | What to do instead |
+| Behaviour | Red | Green |
 |---|---|---|
-| The new rule is close to an existing function | Adds a flag or a parameter and a new branch | Remove the branch the rule makes unneeded, or split the function so both rules stay plain |
-| The slice needs a value that another module already computes | Writes a second copy next to it | Call the existing code. When it cannot be called, change it |
-| A neighbouring feature uses a service, a factory and an interface | Copies the same three layers for the new feature | Ask what this rule needs. When one function does it, write one function |
-| The test passes with five lines | Adds a config option or an extension point "for later" | Stop at the five lines. Add structure when a failing test needs it |
-| A helper is used once, in the code you touch | Leaves it and adds another beside it | Inline it, or reuse it, before adding anything |
-| The rule does not mention an input case | Adds a validator, a parser or a guard for it | Add only what the rule or a failing test requires |
+| The 5th wrong password locks the account | Five wrong passwords, then the right one, which must be refused. Fails: it is accepted | Count the failures and refuse from the fifth on |
+| Bug: three lines of 0.333 show a total of 0.99 | The total must be 1.00. Fails: 0.99 | Round the total once and not each line |
+| The button moves to the right | None | Change the layout, open the page, and say that it was checked by looking |
 
-## Tests written by someone else
+## Tests that are already there
 
-You do not edit, skip or delete the component and end-to-end tests. When one fails, fix the code. When one looks wrong, for example it contradicts the acceptance examples, implement what the acceptance examples say, leave the test as it is, and tell the user which test and which rule disagree.
+When a test that passed before now fails, the code is the first suspect. Change the test only when the behaviour it checks is meant to change, and tell the user which test and why. When a test contradicts the request, leave it and say where the two disagree.
 
-## Existing tests
+## Reply
 
-Do not weaken or delete an assertion of a test that is already in the repo to get the suite green. Change it only when the behaviour it checks really changes under the acceptance rules, and tell the user which test and why.
-
-## Finish
-
-Run the whole suite with the project's test command. Report that command and the real result. A test you could not fix is reported as failing, with the reason.
+Run the whole suite with the project's own command. Give the command and its real result, and what you built. A test that still fails is part of an honest reply: name it, with the reason and whether it failed before your change.
