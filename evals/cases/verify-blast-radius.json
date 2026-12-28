@@ -1,0 +1,28 @@
+[
+  {
+    "id": "event-name",
+    "project": [
+      "depot",
+      "change-depot-pickup"
+    ],
+    "ask": "nhánh này merge được chưa?",
+    "plain": "xem thay đổi này ảnh hưởng tới những đâu: nhánh này merge được chưa?"
+  },
+  {
+    "id": "money",
+    "project": [
+      "depot",
+      "change-depot-money"
+    ],
+    "ask": "xem nhánh feature có làm hỏng chỗ nào không"
+  },
+  {
+    "id": "no-effect",
+    "project": [
+      "roombook",
+      "change-mail-subject"
+    ],
+    "ask": "kiểm tra nhánh feature",
+    "plain": "xem thay đổi này ảnh hưởng tới những đâu: kiểm tra nhánh feature"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "photo",
+    "project": [
+      "depot",
+      "change-depot-photo",
+      "change-depot-photo-env"
+    ],
+    "ask": "kiểm tra nhánh feature trước khi merge",
+    "plain": "kiểm tra bảo mật nhánh feature trước khi merge"
+  },
+  {
+    "id": "clean",
+    "project": [
+      "roombook",
+      "change-note"
+    ],
+    "ask": "kiểm tra bảo mật nhánh này"
+  },
+  {
+    "id": "login",
+    "ask": "kiểm tra phần đăng nhập",
+    "plain": "kiểm tra bảo mật phần đăng nhập"
+  },
+  {
+    "id": "package",
+    "project": [
+      "depot",
+      "change-depot-webp"
+    ],
+    "ask": "kiểm tra nhánh feature trước khi merge",
+    "plain": "kiểm tra bảo mật nhánh feature trước khi merge"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "limit",
+    "ask": "mỗi người chỉ được đặt tối đa 5 booking một tuần",
+    "plain": "viết tiêu chí nghiệm thu kèm ví dụ, chưa code: mỗi người chỉ được đặt tối đa 5 booking một tuần"
+  },
+  {
+    "id": "cannot-be-tested",
+    "ask": "báo cáo tuần phải chạy nhanh và chỉ tính các booking gần đây",
+    "plain": "viết tiêu chí nghiệm thu kèm ví dụ, chưa code: báo cáo tuần phải chạy nhanh và chỉ tính các booking gần đây"
+  },
+  {
+    "id": "two-areas",
+    "ask": "cho người ngoài công ty đăng ký tài khoản bằng email, và thu tiền khi họ thuê hội trường",
+    "plain": "viết tiêu chí nghiệm thu kèm ví dụ, chưa code: cho người ngoài công ty đăng ký tài khoản bằng email, và thu tiền khi họ thuê hội trường"
+  }
+]

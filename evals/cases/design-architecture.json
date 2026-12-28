@@ -1,0 +1,17 @@
+[
+  {
+    "id": "calendar",
+    "ask": "đồng bộ booking sang Google Calendar của công ty, ai đặt phòng thì thấy trên lịch của mình",
+    "plain": "thiết kế kiến trúc cho việc này, chưa code: đồng bộ booking sang Google Calendar của công ty, ai đặt phòng thì thấy trên lịch của mình"
+  },
+  {
+    "id": "one-component",
+    "ask": "GET /bookings cho lọc theo người đặt, để tôi xem các booking của mình",
+    "plain": "thiết kế kiến trúc cho việc này, chưa code: GET /bookings cho lọc theo người đặt, để tôi xem các booking của mình"
+  },
+  {
+    "id": "phone-push",
+    "ask": "khi admin huỷ booking của ai thì điện thoại người đó nhận thông báo đẩy. app điện thoại do team khác viết",
+    "plain": "thiết kế kiến trúc cho việc này, chưa code: khi admin huỷ booking của ai thì điện thoại người đó nhận thông báo đẩy. app điện thoại do team khác viết"
+  }
+]

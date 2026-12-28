@@ -1,0 +1,5 @@
+[
+  {"name": "export-stock", "every": "1h"},
+  {"name": "remind", "every": "24h"},
+  {"name": "carrier-feed", "every": "6h"}
+]

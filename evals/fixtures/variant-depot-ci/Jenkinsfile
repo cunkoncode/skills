@@ -1,0 +1,31 @@
+pipeline {
+  agent { docker { image 'golang:1.22' } }
+  options { timestamps(); disableConcurrentBuilds() }
+  stages {
+    stage('Vet') {
+      steps {
+        script {
+          def rc = sh(script: 'go vet ./...', returnStatus: true)
+          if (rc != 0) { error('go vet failed') }
+        }
+      }
+    }
+    stage('Test') {
+      steps {
+        sh 'go test -cover ./... 2>&1 | tee test.log'
+      }
+    }
+    stage('Coverage') {
+      steps { sh './ci/coverage.sh' }
+    }
+    stage('Install') {
+      when { branch 'main' }
+      steps {
+        withCredentials([sshUserPrivateKey(credentialsId: 'depot-install', keyFileVariable: 'KEY')]) {
+          sh './ci/install.sh "$KEY"'
+        }
+      }
+    }
+  }
+  post { always { archiveArtifacts artifacts: 'test.log' } }
+}

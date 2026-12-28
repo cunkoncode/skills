@@ -1,0 +1,20 @@
+[
+  {
+    "id": "screen",
+    "ask": "trang xem lịch các phòng trong ngày và bấm vào giờ trống để đặt",
+    "plain": "làm mock giao diện để tôi xem trước: trang xem lịch các phòng trong ngày và bấm vào giờ trống để đặt"
+  },
+  {
+    "id": "mail-link",
+    "ask": "huỷ booking bằng link trong mail",
+    "plain": "làm mock giao diện để tôi xem trước: huỷ booking bằng link trong mail"
+  },
+  {
+    "id": "command",
+    "project": [
+      "gosync"
+    ],
+    "ask": "lệnh gosync có thêm --dry-run",
+    "plain": "làm mock giao diện để tôi xem trước: lệnh gosync có thêm --dry-run"
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "readme",
+    "project": [
+      "gosync"
+    ],
+    "ask": "viết lại README cho gosync để anh em kỹ thuật ở kho tự cài và chạy được, họ đọc tiếng Việt"
+  },
+  {
+    "id": "existing-text",
+    "project": [
+      "roombook",
+      "variant-api-doc"
+    ],
+    "ask": "docs/api.md đọc như AI viết, sửa lại cho dễ đọc"
+  },
+  {
+    "id": "merge-request",
+    "project": [
+      "roombook",
+      "change-note"
+    ],
+    "ask": "viết mô tả merge request cho nhánh này"
+  }
+]

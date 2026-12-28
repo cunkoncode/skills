@@ -1,0 +1,3 @@
+RB-18: send each mail once
+
+See docs/decisions/0001-no-mail-retry.md.

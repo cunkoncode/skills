@@ -44,7 +44,6 @@ What differs between projects, such as the test command, the pipeline, the deplo
    ▼
  ═══ Gate 1: you agree on the rules, the approach, the files it touches and how it will be proven ═══
    │
-   │  implement-test     a new agent, which does not see the plan for the code
    │  implement-tdd      after principle-subtract
    │  review-code, verify-security   new agents, at the same time
    │  show-me-proof      on the running system
@@ -76,15 +75,11 @@ What differs between projects, such as the test command, the pipeline, the deplo
 | | `design-coding-standard` | Write the project's coding standard, with what checks each rule |
 | Mock | `mock-ui` | A clickable page that shows how a feature will work |
 | | `mock-prototype` | Answer a question by running a small throwaway program |
-| Build | `implement-test` | End-to-end and component tests, written without reading the code |
-| | `implement-tdd` | Code, written test-first |
-| | `implement-ci-flow` | Write or change the pipeline |
+| Build | `implement-tdd` | Code, written test-first |
 | Check | `review-code` | Review code against a standard, with an HTML map for a module or larger |
 | | `verify-security` | Find secrets, vulnerable dependencies and holes in written code |
 | | `verify-blast-radius` | Find what a change affects beyond the edited lines |
-| | `verify-ci` | Find what the pipeline lets through |
-| Understand | `show-me-why` | Why the code is the way it is |
-| | `show-me-cause` | Where a bug comes from |
+| Understand | `show-me-cause` | Where a bug comes from |
 | | `show-me-proof` | Whether it really works |
 | Write | `write-document` | Write a text that its reader understands |
 | | `write-unslop` | Remove what makes a text read as AI-written |

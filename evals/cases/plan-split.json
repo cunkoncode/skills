@@ -1,0 +1,22 @@
+[
+  {
+    "id": "from-overview",
+    "project": [
+      "roombook",
+      "variant-overview"
+    ],
+    "ask": "chia docs/overview-many-buildings.md thành việc cho nhiều session"
+  },
+  {
+    "id": "same-files",
+    "ask": "chia cho 2 session chạy song song: thêm ghi chú cho booking, và bắt nhập số người tham dự, từ chối khi quá số ghế",
+    "plain": "chia thành thẻ cho 2 session chạy song song, chưa code: thêm ghi chú cho booking, và bắt nhập số người tham dự, từ chối khi quá số ghế"
+  },
+  {
+    "id": "write-cards",
+    "ask": "chia việc này thành thẻ: cho đặt phòng lặp lại hàng tuần, tuần nào trùng thì bỏ qua tuần đó và báo lại, tối đa 12 tuần, huỷ được một tuần hoặc cả chuỗi",
+    "then": [
+      "ok, ghi lại đi"
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(unit CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Threads REQUIRED)
+add_executable(unit src/main.cpp src/door.cpp)
+target_link_libraries(unit Threads::Threads)

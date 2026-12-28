@@ -1,0 +1,3 @@
+# On each machine, as the user depot.
+15 23 * * *  /opt/depot/ops/nightly.sh
+40 23 * * 0  /opt/depot/ops/turnover.py /opt/depot/data

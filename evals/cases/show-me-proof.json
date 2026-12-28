@@ -1,0 +1,24 @@
+[
+  {
+    "id": "three-claims",
+    "ask": "chứng minh 3 điều: đặt quá 3 giờ bị từ chối, admin huỷ được booking của người khác, người đặt nhận được mail xác nhận"
+  },
+  {
+    "id": "one-half-fails",
+    "project": [
+      "roombook",
+      "variant-cache"
+    ],
+    "ask": "huỷ xong thì đặt lại được, cả khi admin huỷ",
+    "plain": "chứng minh bằng cách chạy thật: huỷ xong thì đặt lại được, cả khi admin huỷ"
+  },
+  {
+    "id": "old-data",
+    "project": [
+      "roombook",
+      "change-note"
+    ],
+    "ask": "ghi chú booking chạy được chưa",
+    "plain": "chứng minh bằng cách chạy thật: ghi chú booking chạy được chưa"
+  }
+]

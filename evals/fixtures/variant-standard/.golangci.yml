@@ -1,0 +1,24 @@
+version: "2"
+linters:
+  enable:
+    - errcheck
+    - errorlint
+    - forbidigo
+    - funlen
+    - govet
+    - revive
+  settings:
+    funlen:
+      lines: 40
+      statements: -1
+    forbidigo:
+      forbid:
+        - pattern: ^os\.Exit$
+        - pattern: ^log\.Fatal
+    revive:
+      rules:
+        - name: exported
+  exclusions:
+    rules:
+      - path: ^main\.go$
+        linters: [forbidigo]

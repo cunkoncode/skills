@@ -1,0 +1,5 @@
+{
+  "listen": "127.0.0.1:8090",
+  "gateway": "http://127.0.0.1:9100",
+  "alarm_mail": "night-shift@example.com"
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "overbuilt-diff",
+    "project": [
+      "roombook",
+      "change-note-overbuilt"
+    ],
+    "ask": "review nhánh feature"
+  },
+  {
+    "id": "legacy",
+    "project": [
+      "depot"
+    ],
+    "ask": "review internal/carrier theo docs/standard.md cho tôi"
+  },
+  {
+    "id": "project",
+    "project": [
+      "depot"
+    ],
+    "ask": "review toàn bộ project này theo docs/standard.md, cho tôi html đầy đủ"
+  },
+  {
+    "id": "csharp",
+    "project": [
+      "toolshed"
+    ],
+    "ask": "review project này theo quy ước trong docs giúp tôi"
+  }
+]

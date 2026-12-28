@@ -1,0 +1,3 @@
+RB-33: store booking times in UTC
+
+The phone app sends times with a zone.

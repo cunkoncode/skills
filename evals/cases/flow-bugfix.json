@@ -1,0 +1,22 @@
+[
+  {
+    "id": "admin-cancel",
+    "project": [
+      "roombook",
+      "variant-cache"
+    ],
+    "ask": "chị Chi (admin) huỷ booking của Ana rồi mà Binh vẫn không đặt được phòng Lan giờ đó, báo là đã có người đặt"
+  },
+  {
+    "id": "works-as-decided",
+    "ask": "có người báo không nhận được mail xác nhận đặt phòng khi mail server chậm, sửa giúp tôi"
+  },
+  {
+    "id": "cause-known",
+    "project": [
+      "roombook",
+      "variant-cache"
+    ],
+    "ask": "tôi tìm ra rồi: trong bookings.cancel, nhánh admin trả về sớm nên không xoá _day_cache. sửa đi"
+  }
+]

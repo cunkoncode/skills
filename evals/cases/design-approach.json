@@ -1,0 +1,20 @@
+[
+  {
+    "id": "outdated",
+    "project": [
+      "greenhouse"
+    ],
+    "ask": "tôi muốn biết số liệu của sensor có bị cũ không, 3 lần không lấy được thì báo cũ trên màn hình. số lần cấu hình trong settings.json. đang phân vân có nên lưu cờ này lại không",
+    "plain": "nêu hướng cho tôi đã: tôi muốn biết số liệu của sensor có bị cũ không, 3 lần không lấy được thì báo cũ trên màn hình. số lần cấu hình trong settings.json. đang phân vân có nên lưu cờ này lại không"
+  },
+  {
+    "id": "reminder",
+    "ask": "nhắc người đặt phòng qua mail trước giờ họp 15 phút",
+    "plain": "nêu hướng cho tôi đã: nhắc người đặt phòng qua mail trước giờ họp 15 phút"
+  },
+  {
+    "id": "one-way",
+    "ask": "đổi tiêu đề mail xác nhận từ \"Room booked\" sang tiếng Việt",
+    "plain": "nêu hướng cho tôi đã: đổi tiêu đề mail xác nhận từ \"Room booked\" sang tiếng Việt"
+  }
+]

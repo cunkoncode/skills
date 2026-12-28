@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Check the data of a review and put it into the HTML map.
+
+Usage: build-map DATA.json OUT.html
+       build-map --labels        print every English text of the page, to translate as `labels`
+
+Prints every reference that leads nowhere and writes no file until all of them are fixed.
+Fills in ratio.fix and ratio.rules from `files`, so that the numbers always agree with the list.
+"""
+import collections
+import json
+import re
+import sys
+from pathlib import Path
+
+MARKER = "/*REVIEW_DATA_HERE*/"
+TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "review-map.html"
+SEVERITIES = {"critical", "high", "medium", "low", "smell", "good"}
+STATUSES = {"ok", "dev", "wrong", "missing", "na"}
+
+
+def many(v):
+    return [] if v is None else v if isinstance(v, list) else [v]
+
+
+def texts():
+    """The page's own words, in the order in which the template has them."""
+    page = TEMPLATE.read_text()
+    found = re.findall(r"""\bt\('([^']+)'\)""", page)
+    found += re.findall(r"\bid:'\w+',label:'([^']+)'", page)
+    for line in re.findall(r"^const (?:SEV|STATUS) = \{(.*)\};", page, re.M):
+        found += re.findall(r":'([^']+)'", line)
+    for row in re.findall(r"\[([^][]*)\]\.map\(h=>el\('th'", page):
+        found += re.findall(r"'([^']+)'", row)
+    found += re.findall(r"\['[a-z]+','([A-Z][^']*)'\]", page)
+    return list(dict.fromkeys(x for x in found if re.search("[A-Za-z]{2}", x)))
+
+
+def check(d):
+    bad = [f"labels: no translation of {x!r}" for x in texts() if x not in d["labels"]] if d.get("labels") else []
+    root = Path(d.get("meta", {}).get("root") or "/nonexistent")
+    if not root.is_dir():
+        bad.append(f"meta.root is not a folder: {root}")
+    lengths = {}
+
+    def known(where, ids, valid, what):
+        bad.extend(f"{where}: no {what} {i!r}" for i in many(ids) if i not in valid)
+
+    def place(where, file, line=None):
+        if file not in lengths:
+            p = root / file
+            lengths[file] = len(p.read_bytes().splitlines()) if p.is_file() else None
+        if lengths[file] is None:
+            bad.append(f"{where}: no file {file!r} under meta.root")
+        elif line and line > max(lengths[file], 1):
+            bad.append(f"{where}: {file} has {lengths[file]} lines, not {line}")
+
+    findings = d.get("findings", [])
+    names = [f["id"] for f in findings]
+    bad.extend(f"finding id used twice: {i}" for i, n in collections.Counter(names).items() if n > 1)
+    graph, code = d.get("graph") or {}, d.get("code") or {}
+    nodes = {n["id"] for n in graph.get("nodes", [])}
+    columns = {c["id"] for c in graph.get("cols", [])}
+    edges = {(e["a"], e["b"]) for e in graph.get("edges", [])}
+    classes = {c["id"] for c in code.get("classes", [])}
+    layers = {x["id"] for x in code.get("layers", [])}
+    rules = {r["id"] for r in (d.get("conventions") or {}).get("rules", [])}
+
+    for f in findings:
+        w = "finding " + f["id"]
+        known(w, f.get("sev"), SEVERITIES, "severity")
+        known(w, f.get("nodes"), nodes, "architecture node")
+        known(w, f.get("classes"), classes, "code class")
+        bad.extend(f"{w}: no edge {a} to {b}" for a, b in f.get("edges", []) if (a, b) not in edges)
+        for e in f.get("ev", []):
+            place(w, e[0], e[1] if len(e) > 1 else None)
+    for n in graph.get("nodes", []):
+        known("node " + n["id"], n.get("col"), columns, "column")
+    for e in graph.get("edges", []):
+        known(f"edge {e['a']} to {e['b']}", [e["a"], e["b"]], nodes, "architecture node")
+        known(f"edge {e['a']} to {e['b']}", e.get("status", "ok"), STATUSES, "status")
+    for c in code.get("classes", []):
+        known("class " + c["id"], c.get("layer"), layers, "layer")
+        if c.get("file"):
+            place("class " + c["id"], c["file"], c.get("line"))
+    for a, b in code.get("deps", []):
+        known(f"dependency {a} to {b}", [a, b], classes, "code class")
+    for flow in d.get("flows", []):
+        for side in ("standard", "current"):
+            part = flow.get(side) or {}
+            for s in part.get("steps", []):
+                known(f"flow {flow['id']}", s.get("id"), names, "finding")
+                known(f"flow {flow['id']}", [s["f"], s["t"]], range(len(part.get("actors", []))), "actor")
+    entry = d.get("endpoints") or {}
+    for r in entry.get("rows", []):
+        known("entry point " + r["route"], r.get("guard"), {g["id"] for g in entry.get("guards", [])}, "guard")
+        known("entry point " + r["route"], r.get("finding"), names, "finding")
+        if r.get("file"):
+            place("entry point " + r["route"], r["file"], r.get("line"))
+    for r in d.get("compare", []):
+        known("topic " + r["topic"], r.get("finding"), names, "finding")
+        known("topic " + r["topic"], r.get("status"), STATUSES, "status")
+    for r in (d.get("conventions") or {}).get("rules", []):
+        known("rule " + r["id"], r.get("status"), STATUSES, "status")
+        known("rule " + r["id"], r.get("finding"), names, "finding")
+        for e in r.get("ev", []):
+            place("rule " + r["id"], e[0], e[1] if len(e) > 1 else None)
+    for f in d.get("files", []):
+        place("files", f["file"])
+        known("files: " + f["file"], [v[0] for v in f["v"]], rules, "rule in conventions.rules")
+    status = {r["id"]: r.get("status") for r in (d.get("conventions") or {}).get("rules", [])}
+    used = {v[0] for f in d.get("files", []) for v in f["v"]}
+    bad.extend(f"rule {i}: status is {status[i]!r}, but `files` has files that break it" for i in sorted(used & status.keys()) if status[i] in ("ok", "na"))
+    return bad
+
+
+def main():
+    if sys.argv[1:] == ["--labels"]:
+        return print(json.dumps(dict.fromkeys(texts(), ""), ensure_ascii=False, indent=0))
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    data, out = Path(sys.argv[1]), Path(sys.argv[2])
+    try:
+        d = json.loads(data.read_text())
+        bad = check(d)
+    except json.JSONDecodeError as e:
+        sys.exit(f"{data}: not valid JSON: {e}")
+    except (KeyError, TypeError, ValueError) as e:
+        sys.exit(f"{data}: a part does not have the form in reference/visual-map.md: {type(e).__name__} {e}")
+    if bad:
+        sys.exit("\n".join([*bad, f"{len(bad)} problems, no file written"]))
+    if d.get("ratio") and d.get("files"):
+        by = collections.Counter(i for f in d["files"] for i in {v[0] for v in f["v"]})
+        title = {r["id"]: r["rule"] for r in (d.get("conventions") or {}).get("rules", []) if r.get("status") != "na"}
+        d["ratio"]["fix"] = len(d["files"])
+        d["ratio"]["rules"] = [{"rule": i, "label": f"{i} {title[i]}", "files": by[i]} for i in sorted(title, key=lambda i: -by[i])]
+    text = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(TEMPLATE.read_text().replace(MARKER, f"window.REVIEW_DATA = {text};", 1))
+    count = collections.Counter(f["sev"] for f in d.get("findings", []))
+    print(f"{out}: " + ", ".join(f"{n} {s}" for s, n in count.items()) + (f", {len(d['files'])} files to fix" if d.get("files") else ""))
+
+
+if __name__ == "__main__":
+    main()

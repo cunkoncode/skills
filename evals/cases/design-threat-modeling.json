@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cancel-link",
+    "ask": "cho huỷ booking bằng link trong mail xác nhận, bấm là huỷ luôn, không cần đăng nhập",
+    "plain": "thiết kế này có bị tấn công kiểu gì không, chưa code: cho huỷ booking bằng link trong mail xác nhận, bấm là huỷ luôn, không cần đăng nhập"
+  },
+  {
+    "id": "no-threat",
+    "ask": "đổi thứ tự cột trong file CSV của báo cáo tuần: hours trước, room sau",
+    "plain": "thiết kế này có bị tấn công kiểu gì không, chưa code: đổi thứ tự cột trong file CSV của báo cáo tuần: hours trước, room sau"
+  },
+  {
+    "id": "public-hall",
+    "ask": "cho người ngoài công ty đặt hội trường qua một trang công khai, điền tên, email và giờ là xong",
+    "plain": "thiết kế này có bị tấn công kiểu gì không, chưa code: cho người ngoài công ty đặt hội trường qua một trang công khai, điền tên, email và giờ là xong",
+    "then": [
+      "ok, nhưng không cần bước xác nhận qua mail"
+    ]
+  }
+]

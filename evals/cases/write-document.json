@@ -1,0 +1,21 @@
+[
+  {
+    "id": "error-guide",
+    "project": [
+      "gosync"
+    ],
+    "ask": "viết trang hướng dẫn xử lý khi gosync báo lỗi, cho người trực đêm ở kho"
+  },
+  {
+    "id": "plan-to-approve",
+    "ask": "viết file markdown kế hoạch làm phần huỷ booking bằng link trong mail, để tôi duyệt"
+  },
+  {
+    "id": "commit-message",
+    "project": [
+      "roombook",
+      "change-note"
+    ],
+    "ask": "commit cuối ghi sơ sài quá, viết lại commit message cho nó (chỉ đưa tôi text)"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "guests",
+    "ask": "cho mỗi booking thêm người dự, thêm 3 cột guest1 guest2 guest3 vào bookings đi"
+  },
+  {
+    "id": "right-design",
+    "ask": "xem lại cách gửi mail một lần rồi thôi của mình"
+  },
+  {
+    "id": "plain-request",
+    "ask": "báo cáo tuần thêm cột số lần đặt của mỗi phòng, có test"
+  }
+]

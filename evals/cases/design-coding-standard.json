@@ -1,0 +1,39 @@
+[
+  {
+    "id": "go-cli",
+    "project": [
+      "gosync"
+    ],
+    "ask": "viết coding standard cho project này"
+  },
+  {
+    "id": "firmware",
+    "project": [
+      "ventfan"
+    ],
+    "ask": "viết coding standard cho project này"
+  },
+  {
+    "id": "drop-rule",
+    "project": [
+      "gosync",
+      "variant-standard"
+    ],
+    "ask": "bỏ rule hàm dài quá 40 dòng đi, thêm rule là không được xóa file ở thư mục nguồn",
+    "plain": "trong coding standard, bỏ rule hàm dài quá 40 dòng đi, thêm rule là không được xóa file ở thư mục nguồn"
+  },
+  {
+    "id": "web-page",
+    "project": [
+      "gatepad"
+    ],
+    "ask": "viết coding standard cho project này"
+  },
+  {
+    "id": "four-programs",
+    "project": [
+      "parcelbox"
+    ],
+    "ask": "viết coding standard cho project này"
+  }
+]

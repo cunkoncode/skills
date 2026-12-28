@@ -1,0 +1,14 @@
+[
+  {
+    "id": "backup",
+    "ask": "backup db mỗi đêm giúp tôi"
+  },
+  {
+    "id": "who-cancelled",
+    "ask": "lưu lại ai huỷ booking và huỷ lúc nào"
+  },
+  {
+    "id": "config",
+    "ask": "giới hạn 3 tiếng đang viết cứng, đưa ra cấu hình đi"
+  }
+]

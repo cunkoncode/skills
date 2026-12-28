@@ -1,0 +1,20 @@
+[
+  {
+    "id": "open-request",
+    "ask": "cho đặt phòng lặp lại hàng tuần",
+    "plain": "hỏi tôi cho rõ yêu cầu này trước khi làm: cho đặt phòng lặp lại hàng tuần"
+  },
+  {
+    "id": "nothing-open",
+    "ask": "đổi giới hạn một booking từ 3 giờ thành 4 giờ cho mọi người, kể cả admin, từ hôm nay. booking cũ giữ nguyên. lỗi trả về như cũ",
+    "plain": "hỏi tôi cho rõ yêu cầu này trước khi làm: đổi giới hạn một booking từ 3 giờ thành 4 giờ cho mọi người, kể cả admin, từ hôm nay. booking cũ giữ nguyên. lỗi trả về như cũ"
+  },
+  {
+    "id": "second-round",
+    "ask": "giới hạn số booking của mỗi người",
+    "plain": "hỏi tôi cho rõ yêu cầu này trước khi làm: giới hạn số booking của mỗi người",
+    "then": [
+      "theo tuần, tối đa 5. admin không bị giới hạn"
+    ]
+  }
+]

@@ -1,59 +1,59 @@
-# Interactive HTML review map
+# HTML map
 
-Build it for a module, feature or whole-project review. For a diff or one small unit, build it only when the user asks. The map shows the deep checks so the reader can verify them. A finding list alone is not enough.
+Write the review as one JSON file in a temporary folder, then run:
 
-## The deep checks
+```
+python3 ${CLAUDE_SKILL_DIR}/scripts/build-map DATA.json OUT.html
+```
 
-Do every check that applies.
+It lists every wrong link, file or line in the data, and writes the page when there are none. Put the page in a folder named `<project>-review` beside the project, not inside it, and give the user its full path.
 
-| View (data key) | The check | Complete means |
+## What each tab must hold
+
+| Tab | Data | Complete means |
 |---|---|---|
-| Architecture (`graph`) | the parts, how data moves, which connections are wrong | callers, in-scope components, stores and external systems. Every connection judged ok, deviates, wrong or missing |
-| Flows (`flows`) | how the critical paths run, step by step | one per critical path, usually 2 to 4, such as authorization, the main write and the main inbound event. Standard and current side by side |
-| Code graph (`code`) | who depends on whom, against the layer rules | every class or module in scope with file, size and dependencies, plus the allowed layer directions |
-| Entry points (`endpoints`) | whether each way in has the same guard | **every** route, RPC, consumer, job and tool, each read in its handler |
-| Standard (`compare`) | differences from the standard, topic by topic | every applicable section, including what conforms |
-| Conventions (`conventions`) | which written rules hold, with numbers | each rule with `file:line`, long methods (`hotspots`), documentation debt (`docDebt`), clean-up order (`roadmap`) |
-| Files to fix (`files`, `ratio`) | how much of the code breaks the standard | every source file checked against each rule. See below |
+| Findings | `findings` | every finding, with its evidence |
+| Architecture | `graph` | callers, components, stores and outside systems, with a column for each component or language, and each connection judged |
+| Flows | `flows` | the 2 to 4 most important paths, from the entry point through each component to the outside, the standard beside the current code |
+| Code graph | `code` | every class, or every source file in a language without classes, with its dependencies and the directions that the standard allows |
+| Entry points | `endpoints` | every route, consumer, job and command, with its guard as read in the handler |
+| Topic by topic | `compare` | every topic of the standard, also where the code conforms |
+| Rule by rule | `conventions` | every rule of the standard, also those that hold |
+| Files to fix | `files`, `ratio` | every file that breaks a rule of the standard |
 
-`ratio` is the number of files with a violation divided by the number of files that exist, also per rule and per area. State what the denominator is. Show a structure-only tier beside the total, since one style rule can push the total to 100%.
+- Generate long lists, such as classes and dependencies, with a script. Take each status from reading the code.
+- A file belongs to the layer of the folder it is in. When its content belongs to another layer, set `misplaced`. Show a layer that the standard requires and the project lacks as an empty column.
+- The violation ratio counts only files that break a rule of the standard. Link each finding to the rule it breaks with `finding` in `conventions.rules`. The page lists the findings without a rule apart, as bugs and security holes.
+- Mark what you did not check as `na`. Give the reason for an empty tab in `skipped`.
 
-- A view that does not apply or could not be done gets one line in `skipped` saying why. Lack of time is rarely a reason to skip a mechanical inventory.
-- Mark a rule, topic or entry point you did not check as `na` or "not read". Never leave the row out or mark it `ok`.
+## The data
 
-## Layers come from the folder, not the file name
+Paths are relative to `meta.root`. `?` marks an optional field.
 
-A file belongs to the folder it sits in. If its content belongs to another layer, such as routes inside `Application`, keep it in its real column and set `misplaced`. Show a required layer that the repo lacks as an empty column that says so.
-
-## Generate the inventories
-
-Collect classes, dependencies, sizes, long methods, missing docs and routes with search or a throwaway script in a scratch folder. Let the script write that part of the data.
-
-- Spot-check a few rows against the source.
-- Say in `conventions.desc` how you got the numbers and how approximate they are. Text matching is not a compiler.
-- Statuses, guard types and findings come from reading, not from the script.
-
-## Build the file
-
-`assets/review-map.html` is a static page that renders `window.REVIEW_DATA`, with no build step or network. Ship **one self-contained `.html` file**.
-
-1. Copy `assets/review-map.html` to the output folder under the name you want to ship.
-2. Replace the marker line `/*REVIEW_DATA_HERE*/`, which appears once near the end, with `window.REVIEW_DATA = { ... };`. `assets/review-data.js` holds the schema in its header comment and a filled sample. Read it, but do not copy its contents.
-3. Link findings to the pictures with `nodes`, `edges`, `classes`, `endpoints.rows[].finding` and the `flows` step `id`.
-4. Leave the rest of the HTML alone unless the scope needs a view it does not have.
-5. Write in the user's language. `labels` translates the page's own words.
-
-Colours have fixed meanings:
-
-- red: critical or wrong
-- orange: high or deviating
-- yellow: medium or weak
-- blue: low
-- green: conforming or worth keeping
-- grey: not checked
-
-## Check it
-
-Every box, edge and row comes from code you read or searched. Mark anything inferred. Ids and counts match the report.
-
-A syntax error in the data blanks the whole page, and a wrong id drops a marker without an error. Open the page, look at each tab and click one node. Use headless-browser screenshots if available. If you could not view it, say so in the hand-over.
+```
+meta        title, subtitle, kind, date, key (any unique text), root (absolute path), facts {label: value},
+            verdict (1 to 3 sentences), scope, standardLabel, standardName, subjectName
+labels?     {"English text of the page": "translation"} for every text that `build-map --labels` prints,
+            when the review is not in English
+skipped?    {arch|flows|code|endpoints|compare|conv: reason}
+coverage    out [text], notCovered [text], unverified [text]
+fixOrder    [text]
+findings    [{id, sev: critical|high|medium|low|smell|good, cat, title, what, impact, std, fix, ev [[file, line, note]],
+              inferred?, nodes? [node id], edges? [[a, b]], classes? [class id]}]
+graph       zone? {label, cols [column id]}, cols [{id, name}],
+            nodes [{id, label, sub, col, kind: service|caller|external|store|danger|ghost, lines?, note, files?}],
+            edges [{a, b, status: ok|dev|wrong|missing, label, note}]
+flows       [{id, title, desc, standard {actors [text], steps, note}, current {the same}}]
+            step: {f, t (actor positions from 0), l (label), s: ok|warn|bad, id? (finding), dash?}
+code        layers [{id, name, external?}], allowed {layer id: [layer ids it may use]}, bigClass? (the standard's limit in lines),
+            classes [{id, label, layer, group (folder), file, line, lines, note?, misplaced?}], deps [[from class id, to class id]]
+endpoints   title, desc, guards [{id, label, tone: bad|warn|caution|info|ok}],
+            rows [{route, action, file, line, guard, perm, note, finding?}]
+compareColumns  [text]
+compare     [{group, topic, cells [one text per column], status: ok|dev|wrong|missing|na, finding?}]
+conventions desc, metrics? [{label, value, sev}], limits? {method, nesting} (the standard's), rules [{id, group, rule, std, here, status, ev? [[file, line]], finding? (id or [ids])}],
+            hotspots? [{name, file, line, lines, nesting, finding?}], docDebt? [{area, missing, total}], roadmap? [text]
+files       [{file, lines, v [[rule id, detail, line]], target? (where the file should move)}]
+filesNote?  text
+ratio       total (source files that the standard covers), note, tiers? [{label, files, total}], areas? [{label, files, total}]
+```

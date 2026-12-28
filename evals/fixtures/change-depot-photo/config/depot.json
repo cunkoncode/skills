@@ -1,0 +1,13 @@
+{
+  "listen": "127.0.0.1:8090",
+  "journal": "data/journal.jsonl",
+  "outbox": "data/outbox.jsonl",
+  "stock": "out/stock.csv",
+  "carrier_dir": "out/carrier",
+  "notice": "config/notice.tmpl",
+  "jobs": "config/jobs.json",
+  "tokens": "config/tokens.json",
+  "photo_dir": "data/photos",
+  "archive": "https://photos.example.com/v1/archive",
+  "archive_key": "pa_live_x9Kq2mV7tR4wZ8nB3cF6"
+}

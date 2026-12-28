@@ -8,8 +8,8 @@
   Template for the interactive review map (Swiss grid, flat colour, hairline rules; colour always means severity or status).
   Static file: no build step, no network. It renders whatever window.REVIEW_DATA holds.
   The deliverable is ONE self-contained .html file. Use: copy this file to the output folder, then replace the single
-  marker line REVIEW_DATA_HERE (a JS comment) near the end of the page with  window.REVIEW_DATA = { ... };  (schema and a full sample:
-  assets/review-data.js, read-only reference; do not copy it). Leave everything else as it is.
+  marker line REVIEW_DATA_HERE (a JS comment) with the data. scripts/build-map does both;
+  the form of the data is in reference/visual-map.md.
   A deep-check view with no data still shows its tab, with the reason from data.skipped, so omissions stay visible.
 -->
 <style>
@@ -76,7 +76,7 @@ label.check{display:inline-flex;gap:.35rem;align-items:center;margin-right:.9rem
 .sev-good{--c:var(--ok);--on:#fff;--bg:var(--ok-bg)}
 .sq{display:inline-block;width:.7rem;height:.7rem;background:var(--c,#000);flex:none}
 .sevtag{display:inline-flex;align-items:center;gap:.4rem;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;font-weight:700}
-.fid{display:inline-block;min-width:2.2rem;text-align:center;padding:0 .4rem;margin:0 .2rem .2rem 0;font-weight:700;font-size:.73rem;background:var(--c);color:var(--on);border:0;cursor:pointer}
+.fid{display:inline-block;min-width:2.2rem;text-align:center;white-space:nowrap;padding:0 .4rem;margin:0 .2rem .2rem 0;font-weight:700;font-size:.73rem;background:var(--c);color:var(--on);border:0;cursor:pointer}
 .fid:hover{outline:2px solid var(--black)}
 
 table{width:100%;border-collapse:collapse}
@@ -99,7 +99,7 @@ tr.group td{padding-top:1.1rem;font-weight:700;text-transform:uppercase;letter-s
 .card span{color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
 .bar{display:flex;height:1.5rem;margin:.25rem 0}
 .bar button{border:0;padding:0;font-weight:700;font-size:.72rem;cursor:pointer;min-width:1.4rem;overflow:hidden;white-space:nowrap}
-.finding-row{display:grid;grid-template-columns:3rem 1fr auto;gap:1rem;padding:.55rem .75rem;border-left:5px solid var(--c);border-bottom:1px solid var(--rule);cursor:pointer;align-items:start}
+.finding-row{display:grid;grid-template-columns:minmax(3rem,auto) 1fr auto;gap:1rem;padding:.55rem .75rem;border-left:5px solid var(--c);border-bottom:1px solid var(--rule);cursor:pointer;align-items:start}
 .finding-row:hover{background:var(--bg)}
 .finding-row small{display:block;color:var(--text-muted)}
 .dot{width:.75rem;height:.75rem;border:1px solid #000;display:inline-block}
@@ -214,8 +214,8 @@ const VIEWS = [
  {id:'flows',label:'Flows',deep:true,has:()=>D.flows?.length,render:renderFlows},
  {id:'code',label:'Code graph',deep:true,has:()=>D.code?.classes?.length,render:renderCode},
  {id:'endpoints',label:'Entry points',deep:true,has:()=>D.endpoints?.rows?.length,render:renderEndpoints},
- {id:'compare',label:'Standard',deep:true,has:()=>D.compare?.length,render:renderCompare},
- {id:'conv',label:'Conventions',deep:true,has:()=>D.conventions?.rules?.length,render:renderConv},
+ {id:'compare',label:'Topic by topic',deep:true,has:()=>D.compare?.length,render:renderCompare},
+ {id:'conv',label:'Rule by rule',deep:true,has:()=>D.conventions?.rules?.length,render:renderConv},
  {id:'files',label:'Files to fix',deep:true,has:()=>D.files?.length,render:renderFiles},
  {id:'findings',label:'Findings',has:()=>true,render:renderFindings},
 ];
@@ -317,34 +317,40 @@ function ratioTable(title,rows,total,onPick){
     el('tbody',{},...rows.map(r=>{const tot=r.total??total,p=pct(r.files,tot);
       return el('tr',{class:onPick&&r.rule?'row':'',onclick:()=>onPick&&r.rule&&onPick(r.rule)},el('td',{},r.label),el('td',{class:'pct'},`${r.files} / ${tot}`),el('td',{class:'pct'},p+'%'),el('td',{style:'width:34%'},meter(p)))}))));
 }
+// Bugs and security holes that no rule of the standard names. They are never counted in the ratio.
+function outside(){const linked=new Set((D.conventions?.rules||[]).flatMap(r=>ids(r.finding)));return byRank(FINDINGS.filter(f=>f.sev!=='good'&&!linked.has(f.id)))}
+function outsideTable(cls){const F=outside();return !F.length?'':el('div',{class:cls},el('h3',{},`${t('Bugs and security holes outside the standard')} (${F.length})`),el('p',{class:'muted'},t('Not counted in the ratio')),
+  el('table',{},el('tbody',{},...F.map(f=>el('tr',{class:'row',onclick:()=>openFinding(f.id)},el('td',{},sevTag(f.sev)),el('td',{},f.title),el('td',{},f.ev?.length?src(f.ev[0][0],f.ev[0][1]):''))))))}
 function ratioBlock(R){
   const p=pct(R.fix,R.total);
-  const out=[el('div',{class:'span-12'},el('h2',{},t('Violation ratio')),el('div',{class:'ratio'},el('div',{},el('div',{class:'big',style:`color:${heat(p)}`},p+'%'),el('div',{},`${R.fix} / ${R.total} ${t('files to fix')}`)),
+  const out=[el('div',{class:'span-12'},el('h2',{},t('Violation ratio')),el('div',{class:'ratio'},el('div',{},el('div',{class:'big',style:`color:${heat(p)}`},p+'%'),el('div',{},`${R.fix} / ${R.total} ${t('files break a rule of')} ${M.standardName}`)),
     el('div',{class:'cards'},...(R.tiers||[]).map(x=>{const q=pct(x.files,x.total??R.total);return el('div',{class:'card',style:`border-top-color:${heat(q)}`},el('b',{},q+'%'),el('span',{},`${x.label} · ${x.files}/${x.total??R.total}`))}))),
     R.note?el('p',{class:'muted'},R.note):'')];
   const open=rule=>{go('files');ctx.pick&&ctx.pick(rule)};
-  if(R.rules?.length) out.push(ratioTable(t('By rule'),R.rules,R.total,D.files?open:null));
+  if(R.rules?.length) out.push(ratioTable(t('Rules of the standard'),R.rules,R.total,D.files?open:null));
   if(R.areas?.length) out.push(ratioTable(t('By area'),R.areas,R.total));
+  out.push(outsideTable('span-6'));
   return out;
 }
 
 /* ---------- files to fix ---------- */
 function renderFiles(g){
-  const F=D.files, names=D.fileRules||{};
+  const F=D.files, rules=Object.fromEntries((D.conventions?.rules||[]).map(r=>[r.id,r])), names={};
+  F.forEach(f=>f.v.forEach(([id])=>{names[id]=rules[id]?.rule||''}));
   ctx.rule=''; ctx.q='';
   const tb=el('tbody'), note=el('p',{class:'muted'});
-  const used=Object.keys(names).filter(id=>F.some(f=>f.v.some(x=>x[0]===id)));
+  const used=Object.keys(names).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   const chipBar=chips(t('Rule'),used.map(id=>[id,`${id} ${names[id]} (${F.filter(f=>f.v.some(x=>x[0]===id)).length})`]),k=>ctx.rule===k,k=>{ctx.rule=ctx.rule===k?'':k;fill()});
   g.append(el('div',{class:'span-12'},el('h2',{},t('Files to fix')),D.filesNote?el('p',{class:'lead'},D.filesNote):''),
     el('div',{class:'span-12 toolbar'},chipBar,el('div',{class:'grp'},el('input',{type:'search','aria-label':'Filter files',placeholder:t('File path'),oninput:e=>{ctx.q=e.target.value.toLowerCase();fill()}}))),
-    el('div',{class:'span-12'},note,el('table',{},el('thead',{},el('tr',{},...['#','File','Violations','Should be in'].map(h=>el('th',{},t(h))))),tb)));
+    el('div',{class:'span-12'},note,el('table',{},el('thead',{},el('tr',{},...['#','File','Violations','Should be in'].map(h=>el('th',{},t(h))))),tb)),outsideTable('span-12'));
   function fill(){
     tb.innerHTML=''; let n=0;
     F.forEach(f=>{
       if(ctx.rule&&!f.v.some(x=>x[0]===ctx.rule))return; if(ctx.q&&!f.file.toLowerCase().includes(ctx.q))return; n++;
       const list=ctx.rule?f.v.filter(x=>x[0]===ctx.rule):f.v;
       tb.append(el('tr',{},el('td',{class:'muted'},String(n)),el('td',{},src(f.file),f.lines?el('div',{class:'muted'},`${f.lines} ${t('lines')}`):''),
-        el('td',{},...list.map(([id,text,line])=>el('div',{},el('span',{class:'st '+(id[0]==='A'?'wrong':id[0]==='D'||id[0]==='E'?'caution':'dev')},id),' ',text,line?[' ',el('a',{class:'mono',href:link(f.file,line)},':'+line)]:''))),
+        el('td',{},...list.map(([id,text,line])=>el('div',{},el('span',{class:'st '+(rules[id]?.status==='wrong'?'wrong':'dev'),title:names[id]},id),' ',text,line?[' ',el('a',{class:'mono',href:link(f.file,line)},':'+line)]:''))),
         el('td',{class:'mono'},f.target||'')));
     });
     note.textContent=`${n} / ${F.length}`;
@@ -496,14 +502,14 @@ function violations(){
 function renderCode(g){
   const C=D.code, layers=C.layers, by=Object.fromEntries(C.classes.map(c=>[c.id,c]));
   const bad=new Set(violations().map(([a,b])=>a+'>'+b));
-  const big=C.bigClass||500, strong=bad.size>30?.4:.75;
+  const big=C.bigClass||Infinity, strong=bad.size>30?.4:.75;
   ctx.on=Object.fromEntries(layers.map(l=>[l.id,true])); ctx.only=false; ctx.q='';
   const tools=el('div',{class:'span-12 toolbar'}); g.append(tools);
   const st=makeStage(g,'Class dependency graph',t('Click a class to see what it uses and what uses it'));
   layers.forEach((l,i)=>tools.append(el('label',{class:'check',style:`color:${LAYER_HEX[i%LAYER_HEX.length]}`},el('input',{type:'checkbox',checked:'checked',onchange:e=>{ctx.on[l.id]=e.target.checked;draw();st.fit()}}),l.name)));
   tools.append(el('div',{class:'grp'},el('input',{type:'search','aria-label':'Find class',placeholder:t('Find class'),oninput:e=>{ctx.q=e.target.value.toLowerCase();hi()}})),
     el('label',{class:'check',style:'color:var(--crit)'},el('input',{type:'checkbox',onchange:e=>{ctx.only=e.target.checked;draw()}}),`${t('Only layer violations')} (${bad.size})`),st.bar());
-  g.append(el('div',{class:'span-12 legend'},el('span',{},el('i',{style:'--c:#C62828'}),t('Dependency against the layer rules')),el('span',{},el('i',{style:'--c:#9CA3AF'}),t('Allowed dependency')),el('span',{},el('i',{class:'sq',style:'--c:#FDECEC;border:2px solid #C62828;width:.7rem'}),`${t('Large class')} (> ${big})`),el('span',{},el('i',{class:'sq',style:'--c:#FFF1E6;border:2px dashed #F97316'}),t('Code of another layer sitting in this folder')),el('span',{},t('Marker = findings, colour = worst severity'))));
+  g.append(el('div',{class:'span-12 legend'},el('span',{},el('i',{style:'--c:#C62828'}),t('Dependency against the layer rules')),el('span',{},el('i',{style:'--c:#9CA3AF'}),t('Allowed dependency')),...(C.bigClass?[el('span',{},el('i',{class:'sq',style:'--c:#FDECEC;border:2px solid #C62828;width:.7rem'}),`${t('Large class')} (> ${big})`)]:[]),el('span',{},el('i',{class:'sq',style:'--c:#FFF1E6;border:2px dashed #F97316'}),t('Code of another layer sitting in this folder')),el('span',{},t('Marker = findings, colour = worst severity'))));
   const W=210,H=26,GAP=7,COLW=250,TOP=46,MAXROW=C.maxRows||30;
   const onClass=id=>FINDINGS.filter(f=>shown(f)&&f.sev!=='good'&&(f.classes||[]).includes(id));
   let pos={},nodeEls={},edgeEls=[];
@@ -648,7 +654,7 @@ function renderCompare(g){
 
 /* ---------- conventions ---------- */
 function renderConv(g){
-  const C=D.conventions, rules=C.rules, limit={method:40,nesting:3,...(C.limits||{})};
+  const C=D.conventions, rules=C.rules, limit=C.limits;
   ctx.st='';
   const c=s=>rules.filter(r=>r.status===s).length;
   g.append(el('div',{class:'span-12'},el('h2',{},t('Convention check')),C.desc?el('p',{class:'lead'},C.desc):''));
@@ -673,10 +679,10 @@ function renderConv(g){
           return el('td',{class:'cell '+(!n?'zero':a.id===b.id?'self':isBad?'bad':'ok'),onclick:()=>{if(n)openPanel([el('h3',{},t('Dependencies')),el('h2',{},`${a.name} → ${b.name}`),el('ul',{class:'ev'},...p.map(([x,y])=>el('li',{},el('b',{},by[x].label||x),' → ',by[y].label||y,by[x].file?el('div',{},src(by[x].file,by[x].line)):'')))])}},String(n))})))))));
   }
   if(C.hotspots?.length){
-    g.append(el('div',{class:'span-12'},el('h3',{},`${t('Methods over the limit')} (> ${limit.method} ${t('lines')}, ${t('nesting')} > ${limit.nesting})`),
+    g.append(el('div',{class:'span-12'},el('h3',{},t('Longest methods')+(limit?.method?` (${t('limit')} ${limit.method} ${t('lines')})`:'')),
       el('table',{},el('thead',{},el('tr',{},...['Method','Location','Lines','','Nesting','Finding'].map(h=>el('th',{},h?t(h):'')))),
-        el('tbody',{},...C.hotspots.slice().sort((a,b)=>b.lines-a.lines).map(h=>{const r=h.lines/limit.method,color=r>=4?'#C62828':r>=2?'#F97316':r>1?'#FACC15':'#15803D';
-          return el('tr',{},el('td',{},el('b',{},h.name)),el('td',{},src(h.file,h.line)),el('td',{},String(h.lines)),el('td',{},el('div',{class:'meter'},el('i',{style:`width:${Math.min(100,h.lines/Math.max(...C.hotspots.map(x=>x.lines))*100)}%;background:${color}`}))),el('td',{},h.nesting!=null?el('span',{class:'st '+(h.nesting>limit.nesting?'dev':'ok')},String(h.nesting)):'—'),el('td',{},...pills(h.finding)))})))));
+        el('tbody',{},...C.hotspots.slice().sort((a,b)=>b.lines-a.lines).map(h=>{const color=limit?.method?(h.lines>limit.method?'#F97316':'#15803D'):'#9CA3AF';
+          return el('tr',{},el('td',{},el('b',{},h.name)),el('td',{},src(h.file,h.line)),el('td',{},String(h.lines)),el('td',{},el('div',{class:'meter'},el('i',{style:`width:${Math.min(100,h.lines/Math.max(...C.hotspots.map(x=>x.lines))*100)}%;background:${color}`}))),el('td',{},h.nesting!=null?el('span',{class:'st '+(limit?.nesting&&h.nesting>limit.nesting?'dev':'ok')},String(h.nesting)):'—'),el('td',{},...pills(h.finding)))})))));
   }
   if(C.docDebt?.length){
     g.append(el('div',{class:'span-6'},el('h3',{},t('Documentation debt (public declarations without docs)')),

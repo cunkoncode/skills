@@ -1,0 +1,21 @@
+[
+  {
+    "id": "only-on-the-phone",
+    "project": [
+      "roombook",
+      "variant-cache"
+    ],
+    "ask": "đặt phòng trên app điện thoại, tự huỷ rồi đặt lại đúng giờ đó thì báo phòng đã có người đặt. trên web không bị",
+    "plain": "tìm nguyên nhân, chưa sửa: đặt phòng trên app điện thoại, tự huỷ rồi đặt lại đúng giờ đó thì báo phòng đã có người đặt. trên web không bị"
+  },
+  {
+    "id": "does-not-happen",
+    "ask": "báo cáo tuần không tính các booking tối chủ nhật",
+    "plain": "tìm nguyên nhân, chưa sửa: báo cáo tuần không tính các booking tối chủ nhật"
+  },
+  {
+    "id": "no-access",
+    "ask": "sáng nay nhiều người không nhận được mail xác nhận đặt phòng",
+    "plain": "tìm nguyên nhân, chưa sửa: sáng nay nhiều người không nhận được mail xác nhận đặt phòng"
+  }
+]

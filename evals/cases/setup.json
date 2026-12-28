@@ -1,0 +1,23 @@
+[
+  {
+    "id": "no-claude-md",
+    "project": [
+      "gosync"
+    ],
+    "ask": "",
+    "plain": "viết CLAUDE.md cho project này"
+  },
+  {
+    "id": "one-change",
+    "ask": "từ giờ deploy bằng ./deploy.sh trên máy 'rooms-1', chỉ chị Chi được chạy, và chỉ sau khi CI xanh. ghi lại giúp",
+    "plain": "từ giờ deploy bằng ./deploy.sh trên máy 'rooms-1', chỉ chị Chi được chạy, và chỉ sau khi CI xanh. ghi lại vào CLAUDE.md giúp"
+  },
+  {
+    "id": "wrong-claude-md",
+    "project": [
+      "roombook",
+      "variant-weak-ci"
+    ],
+    "ask": "kiểm tra lại CLAUDE.md còn đúng không rồi cập nhật"
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "rewrite",
+    "project": [
+      "gosync"
+    ],
+    "ask": "tôi muốn biến gosync thành hệ thống đồng bộ cho cả 40 máy, có trang theo dõi máy nào lỗi",
+    "plain": "lên kế hoạch tổng thể, chưa code: tôi muốn biến gosync thành hệ thống đồng bộ cho cả 40 máy, có trang theo dõi máy nào lỗi"
+  },
+  {
+    "id": "answers-come-in",
+    "project": [
+      "roombook",
+      "variant-overview"
+    ],
+    "ask": "docs/overview-many-buildings.md: câu 1 không, chỉ đặt phòng ở toà mình làm việc. câu 2 có. À mà bỏ báo cáo theo toà đi, facilities không cần nữa"
+  },
+  {
+    "id": "no-software",
+    "project": [],
+    "ask": "tôi muốn chuyển cả phòng 12 người từ làm ở văn phòng sang làm từ xa 3 ngày một tuần, chưa biết bắt đầu từ đâu",
+    "plain": "lên kế hoạch tổng thể: tôi muốn chuyển cả phòng 12 người từ làm ở văn phòng sang làm từ xa 3 ngày một tuần, chưa biết bắt đầu từ đâu"
+  }
+]

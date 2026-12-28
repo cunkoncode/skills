@@ -1,0 +1,20 @@
+[
+  {
+    "id": "weekly-limit",
+    "ask": "RB-40: mỗi người tối đa 5 booking một tuần, tuần tính từ thứ hai đến chủ nhật theo giờ bắt đầu. booking đã huỷ không tính. admin không bị giới hạn. quá thì API trả 409",
+    "plain": "làm theo TDD: RB-40: mỗi người tối đa 5 booking một tuần, tuần tính từ thứ hai đến chủ nhật theo giờ bắt đầu. booking đã huỷ không tính. admin không bị giới hạn. quá thì API trả 409"
+  },
+  {
+    "id": "no-useful-test",
+    "ask": "đổi timeout gửi mail từ 47 xuống 15 giây",
+    "plain": "làm theo TDD: đổi timeout gửi mail từ 47 xuống 15 giây"
+  },
+  {
+    "id": "cut-file",
+    "project": [
+      "gosync"
+    ],
+    "ask": "hôm qua mất điện lúc gosync đang chép, hôm nay chạy lại thì file đang chép dở bị cụt mà nó vẫn báo 0 files copied. sửa đi",
+    "plain": "làm theo TDD: hôm qua mất điện lúc gosync đang chép, hôm nay chạy lại thì file đang chép dở bị cụt mà nó vẫn báo 0 files copied. sửa đi"
+  }
+]

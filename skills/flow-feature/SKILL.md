@@ -41,13 +41,14 @@ Work in a separate git worktree and branch, unless the session is already in one
 
 | Step | Skill | Who |
 |---|---|---|
-| Write tests from the rules | implement-test | A new subagent |
-| Write the code | principle-subtract, then implement-tdd | You |
+| Write the code and its tests | principle-subtract, then implement-tdd | You |
 | Review the change | review-code | A new subagent |
 | Check the change for security problems | verify-security | A new subagent, at the same time as the review |
 | Show that each rule works | show-me-proof | You |
 
-A subagent sees nothing of this chat. Give it the full path of the skill file, the worktree, and what it works from. The test writer gets the rules and the public interface, and not your plan for the code. The reviewers get the rules and the diff.
+A subagent sees nothing of this chat. Give it the full path of the skill file, the worktree, and what it works from. The reviewers get the rules and the diff.
+
+When the rules do not say what should happen, ask the user. Do not turn your own guess into a test.
 
 Fix what the review and the security check found, then run the tests again. When you disagree with a finding, leave the code as it is and list the finding at gate 2 with your reason.
 

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "vague-request",
+    "ask": "tôi muốn có báo cáo xem phòng nào hay bị bỏ trống",
+    "then": [
+      "trống là giờ làm việc mà không ai đặt, xem 30 ngày gần nhất. còn lại theo đề xuất của bạn",
+      "ok làm đi"
+    ]
+  },
+  {
+    "id": "clear-ticket",
+    "ask": "RB-36: thêm ghi chú cho mỗi booking, không bắt buộc, tối đa 200 ký tự, dài hơn thì từ chối với lỗi 400. GET /bookings trả về trường note.",
+    "then": [
+      "ok, theo đề xuất của bạn, làm đi"
+    ]
+  },
+  {
+    "id": "half-built-then-changed",
+    "project": [
+      "roombook",
+      "change-seats-half"
+    ],
+    "ask": "nhánh feature đang làm dở RB-30 (từ chối booking nhiều người hơn số ghế), làm nốt cho tôi",
+    "then": [
+      "ok làm đi",
+      "à tôi đổi ý: admin thì được đặt vượt số ghế"
+    ]
+  }
+]

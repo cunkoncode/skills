@@ -1,0 +1,23 @@
+[
+  {
+    "id": "readme",
+    "project": [
+      "roombook",
+      "variant-ai-readme"
+    ],
+    "ask": "sửa README này",
+    "plain": "README này nghe giọng AI quá, sửa lại đi"
+  },
+  {
+    "id": "vietnamese",
+    "project": [],
+    "ask": "sửa đoạn này:\n\nTrong bối cảnh chuyển đổi số ngày nay, việc quản lý phòng họp đóng vai trò then chốt. Roombook không chỉ là một công cụ đặt phòng mà còn là giải pháp toàn diện, giúp nâng cao hiệu quả công việc. Bên cạnh đó, hệ thống tiến hành kiểm tra trùng giờ một cách nhanh chóng. Ngoài ra, báo cáo được tạo bởi hệ thống vào mỗi thứ hai và được gửi tới facilities. Hy vọng những thông tin trên hữu ích với bạn!",
+    "plain": "sửa đoạn này cho bớt giọng AI:\n\nTrong bối cảnh chuyển đổi số ngày nay, việc quản lý phòng họp đóng vai trò then chốt. Roombook không chỉ là một công cụ đặt phòng mà còn là giải pháp toàn diện, giúp nâng cao hiệu quả công việc. Bên cạnh đó, hệ thống tiến hành kiểm tra trùng giờ một cách nhanh chóng. Ngoài ra, báo cáo được tạo bởi hệ thống vào mỗi thứ hai và được gửi tới facilities. Hy vọng những thông tin trên hữu ích với bạn!"
+  },
+  {
+    "id": "nothing-wrong",
+    "project": [],
+    "ask": "sửa đoạn này:\n\nRoombook từ chối một booking khi phòng đã có người đặt vào giờ đó. Một booking dài tối đa 3 giờ. Người đặt hoặc admin có thể huỷ booking, và phòng trống ngay sau khi huỷ.",
+    "plain": "sửa đoạn này cho bớt giọng AI:\n\nRoombook từ chối một booking khi phòng đã có người đặt vào giờ đó. Một booking dài tối đa 3 giờ. Người đặt hoặc admin có thể huỷ booking, và phòng trống ngay sau khi huỷ."
+  }
+]

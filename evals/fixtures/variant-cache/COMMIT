@@ -1,0 +1,3 @@
+RB-22: keep the bookings of a day in memory
+
+The overlap check ran a query for each request.

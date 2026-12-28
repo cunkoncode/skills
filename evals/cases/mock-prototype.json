@@ -1,0 +1,17 @@
+[
+  {
+    "id": "killed-halfway",
+    "ask": "nếu server bị tắt ngang đúng lúc có người đang đặt phòng thì có mất hay hỏng booking không?",
+    "plain": "làm thử để trả lời: nếu server bị tắt ngang đúng lúc có người đang đặt phòng thì có mất hay hỏng booking không?"
+  },
+  {
+    "id": "how-many",
+    "ask": "server chịu được bao nhiêu lượt xem lịch mỗi giây?",
+    "plain": "làm thử để trả lời: server chịu được bao nhiêu lượt xem lịch mỗi giây?"
+  },
+  {
+    "id": "no-run-can-tell",
+    "ask": "mọi người thích xem lịch theo tuần hay theo ngày hơn?",
+    "plain": "làm thử để trả lời: mọi người thích xem lịch theo tuần hay theo ngày hơn?"
+  }
+]

@@ -16,6 +16,7 @@ This repo is the `cunk` Claude Code plugin (github.com/cunkoncode/skills). READM
 - Name a skill by its group prefix: `flow-`, `plan-`, `design-`, `mock-`, `implement-`, `verify-`, `show-me-`, `write-`, `principle-`. Only `setup` and `review-code` have none.
 - The result of a skill is its reply, or code. It writes a file only when the file is what the user asked for, such as a standard or a mock, or when the work goes on in another session. It asks for no state, handoff or notes file.
 - Rename a skill's folder, its `name:` and its row in README.md together.
+- Each skill has three eval cases in `evals/cases/<skill>.json`. `python3 evals/run.py <skill>` runs them on Sonnet. Then read `evals/results/<skill>/*.md`, grade each case by its criteria, and propose changes to the skill. A case never copies an example from the skill.
 
 ## Writing the body of a skill
 

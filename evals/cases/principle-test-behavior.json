@@ -1,0 +1,14 @@
+[
+  {
+    "id": "refactor",
+    "project": [
+      "roombook",
+      "change-bad-tests"
+    ],
+    "ask": "report.py: main làm cả tính lẫn gửi, tách phần gửi mail ra hàm riêng, to_csv gộp luôn vào hours_by_room cho gọn"
+  },
+  {
+    "id": "mail",
+    "ask": "viết test cho phần gửi mail khi đặt phòng"
+  }
+]
